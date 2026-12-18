@@ -364,7 +364,170 @@ function missao() {
     <path d="M58,-58 L6,-6" stroke="${COR.um}" stroke-width="7" stroke-linecap="round"/><path d="M58,-58 l4,-20 l12,8 z M58,-58 l20,-4 l-8,12 z" fill="${COR.um}"/>`));
 }
 
+
+// ---------------- Arduino x FPGA: do código até a placa funcionar ----------------
+// Mesmo cenário nas duas: computador -> cabo -> placa -> botão (sensor) e LED.
+const txt = (x, y, s, tam, cor, peso = 700, anc = 'middle', fam = 'var(--ui)') =>
+  `<text x="${x}" y="${y}" text-anchor="${anc}" style="font:${peso} ${tam}px ${fam};fill:${cor}">${s}</text>`;
+const halo = (x, y, w, h, r = 10) => `<rect x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${h + 10}" rx="${r + 4}" fill="none" stroke="#ffd83d" stroke-width="5" class="halo"/>`;
+function barraPassos(nomes, atual, W) {
+  const n = nomes.length, gap = 5, w = (W - 12 - gap * (n - 1)) / n;
+  return nomes.map((s, i) => {
+    const x = 6 + i * (w + gap), on = i === atual, feito = i < atual;
+    return `<rect x="${x}" y="4" width="${w}" height="24" rx="12" fill="${on ? COR.teal : feito ? '#bfe6ea' : '#e6eef6'}"/>` +
+      txt(x + w / 2, 21, `${i + 1} ${s}`, 12, on ? '#fff' : feito ? COR.tealEsc : COR.suave, 800);
+  }).join('');
+}
+function legenda(linhas, W, y) {
+  const h = 14 + linhas.length * 19;
+  return `<rect x="6" y="${y}" width="${W - 12}" height="${h}" rx="12" fill="${COR.texto}"/>` +
+    linhas.map((l, i) => txt(W / 2, y + 23 + i * 19, l, 14.5, '#fff', 700)).join('');
+}
+function computador(tela, destaque) {
+  return (destaque ? halo(10, 52, 140, 96) : '') +
+    `<rect x="10" y="52" width="140" height="96" rx="10" fill="#263445"/><rect x="18" y="60" width="124" height="76" rx="5" fill="#0f1b28"/>` +
+    `<rect x="66" y="148" width="28" height="13" fill="#5d6b79"/><rect x="44" y="160" width="72" height="7" rx="3" fill="#5d6b79"/>` +
+    txt(80, 186, 'computador', 13, COR.suave) + tela;
+}
+const telaCodigo = linhas => linhas.map((l, i) => txt(24, 78 + i * 15, l.replace(/ /g, '\u00a0'), 11.5, '#9fe3ff', 600, 'start', 'var(--mono)')).join('');
+const telaBits = rotulo => ['10110010', '01101110', '11000101'].map((l, i) => txt(80, 82 + i * 17, l, 14, i % 2 ? '#7fb0ff' : '#ffb04d', 800, 'middle', 'var(--mono)')).join('') + txt(80, 131, rotulo, 11, '#cfe2f3', 700);
+function botaoPlaca(x, y, apertado, nome, s = 1) {
+  return em(x, y, s, `<rect x="-18" y="-18" width="36" height="36" rx="7" fill="#3c4a59"/><circle r="${apertado ? 10 : 12}" fill="${apertado ? '#c22d63' : '#ff6f9f'}" stroke="#fff" stroke-width="${apertado ? 4 : 2}"/>`) +
+    (nome ? txt(x, y + 30 * s + 4, nome, 12, '#fff', 700) : '');
+}
+// placa do Arduino Uno (desenho simplificado)
+const PASSOS_ARD = ['Escrever', 'Compilar', 'Enviar', 'CH340', 'Gravar', 'Rodar'];
+const RECEITA = ['ler o botão', 'é 1?', 'acender LED', 'voltar ao 1'];
+const LEG_ARD = [
+  ['Você escreve o programa no computador,', 'em C++: "se o botão for 1, acende o LED".'],
+  ['O computador traduz o texto para 0 e 1 (compilar).', 'Agora o programa é uma fila de bits: o arquivo .hex.'],
+  ['Os bits viajam pelo cabo USB', 'como energia: passa (1), não passa (0).'],
+  ['O CH340 é um tradutor de "tomada": muda USB para serial.', 'Ele não muda os bits: eles saem iguais.'],
+  ['O ATmega guarda o programa na memória,', 'uma instrução em cada prateleira. Agora é a receita.'],
+  ['A setinha lê UMA instrução de cada vez.', 'Instrução 1: ler o sensor. O botão está apertado: chega 1.'],
+  ['Instrução 2: comparar. "O bit é 1?"', 'Sim! Então o processador decide acender.'],
+  ['Instrução 3: fazer. O ATmega manda 1 para o LED.', 'Energia no fio, o LED acende.'],
+  ['Instrução 4: voltar ao começo (o loop).', 'Ele repete a receita para sempre, muito rápido.'],
+];
+function arduinoEnvio(t) {
+  const W = 540, passo = Math.min(t, 5), rodando = t >= 5, ptr = t - 5;
+  let c = barraPassos(PASSOS_ARD, passo, W);
+  const tela = t === 0 ? telaCodigo(['void loop() {', ' if (botao == 1)', '   acende(LED);', '}']) : telaBits(t === 1 ? 'arquivo .hex' : t <= 3 ? 'enviando...' : 'enviado ✓');
+  c += computador(tela, t <= 1);
+  // placa
+  c += `<rect x="196" y="44" width="336" height="206" rx="14" fill="#0b7f8f"/>`;
+  for (let i = 0; i < 9; i++) c += `<rect x="${330 + i * 10}" y="48" width="6" height="8" fill="#1d2b3a"/>`;
+  c += txt(257, 236, 'Arduino Uno', 13, '#d8f5f8', 800);
+  c += `<rect x="188" y="86" width="28" height="28" rx="3" fill="#b8c4cf"/>`;
+  // cabo
+  const caboV = t === 2 || t === 3 ? 1 : 0;
+  c += (t === 2 ? halo(150, 92, 46, 16, 6) : '') + fioArte('M150,100 H188', caboV, 8);
+  if (t === 2) c += etiquetaBit(169, 75, 1);
+  // CH340
+  c += (t === 3 ? halo(230, 80, 60, 40, 6) : '') + `<rect x="230" y="80" width="60" height="40" rx="6" fill="#263445"/>` + txt(260, 105, 'CH340', 12.5, '#fff', 800) + txt(260, 138, 'tradutor USB', 12, '#fff', 700);
+  c += fioArte('M216,100 H230', t === 3 ? 1 : 0, 5) + fioArte('M290,100 H318', t === 3 ? 1 : 0, 5);
+  // ATmega com a memória (prateleiras)
+  c += (t === 4 ? halo(318, 58, 128, 170) : '') + `<rect x="318" y="58" width="128" height="170" rx="10" fill="#1d2b3a"/>` + txt(382, 78, 'ATmega328P', 12.5, '#fff', 800);
+  RECEITA.forEach((r, k) => {
+    const y = 90 + k * 33, cheio = t >= 4, atual = rodando && ptr === k;
+    c += `<rect x="338" y="${y}" width="100" height="27" rx="5" fill="${atual ? '#ffd83d' : cheio ? '#fff' : '#34475b'}"/>`;
+    if (cheio) c += txt(388, y + 18, `${k + 1}. ${r}`, 12, COR.texto, 800);
+  });
+  if (rodando) { const y = 103 + ptr * 33; c += `<path d="M323,${y - 8} L335,${y} L323,${y + 8} Z" fill="#ffd83d"/>`; }
+  if (t === 8) c += `<path d="M444,${103 + 3 * 33} q14,-50 0,-99" fill="none" stroke="#ffd83d" stroke-width="3" stroke-dasharray="5 4"/>` + `<path d="M438,98 l8,6 l3,-9 z" fill="#ffd83d"/>`;
+  // sensor e LED
+  const apertado = t >= 5, ledOn = t >= 7;
+  c += fioArte('M446,100 H472', apertado ? 1 : 0, 5) + botaoPlaca(490, 100, apertado, 'botão') + txt(490, 146, '(sensor)', 11, '#d8f5f8', 700);
+  c += fioArte('M446,190 H470', ledOn ? 1 : 0, 5) + em(490, 192, 0.6, ledArte(ledOn)) + txt(490, 228, 'LED', 12, '#fff', 800);
+  if (t === 6) c += `<circle cx="459" cy="66" r="15" fill="#fff"/>` + txt(459, 72, '1?', 14, COR.texto, 900);
+  c += legenda(LEG_ARD[t], W, 256);
+  return fig(W, 312, c);
+}
+
+// FPGA: o código vira um circuito montado dentro do chip
+const PASSOS_FPGA = ['Desenhar', 'Sintetizar', 'Encaixar', 'Enviar', 'Montar', 'Funcionar'];
+const LEG_FPGA = [
+  ['Você desenha o circuito (como na Oficina) ou escreve', 'em Verilog: "LED = A E B".'],
+  ['O computador transforma o desenho em portas lógicas', '(sintetizar). Aqui: uma porta E (AND).'],
+  ['O computador escolhe QUAIS pecinhas da FPGA vão ser usadas', 'e POR ONDE os fios vão passar.'],
+  ['Vai pelo cabo a "planta" do circuito: o bitstream.', 'Cada bit diz: "liga este fio" (1) ou "deixa solto" (0).'],
+  ['Dentro da FPGA as chavinhas vão se fechando', 'e os fios aparecem um a um...'],
+  ['...até o circuito ficar MONTADO dentro do chip.', 'Agora a placa É o circuito que você desenhou.'],
+  ['Ninguém lê instrução nenhuma. Aperte A e B:', 'a energia corre pelo caminho montado e o LED acende na hora.'],
+  ['Soltou o B? A porta E recebe 0', 'e o LED apaga no mesmo instante.'],
+];
+function fpgaEnvio(t) {
+  const W = 540, passo = Math.min(t, 5);
+  let c = barraPassos(PASSOS_FPGA, passo, W);
+  let tela;
+  if (t === 0) tela = telaCodigo(['// Verilog', 'assign LED =', '     A & B;']) + txt(80, 128, 'ou o desenho da Oficina', 10.5, '#cfe2f3', 700);
+  else if (t === 1) tela = txt(34, 84, 'A', 13, '#fff', 800) + txt(34, 116, 'B', 13, '#fff', 800) + `<path d="M42,80 H62 M42,112 H62" stroke="#9fe3ff" stroke-width="3"/>` + em(80, 96, 0.55, simbolo('and', COR.and)) + `<path d="M97,96 H116" stroke="#9fe3ff" stroke-width="3"/>` + txt(128, 101, 'LED', 11, '#fff', 800);
+  else if (t === 2) {
+    tela = '';
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 5; k++) tela += `<rect x="${30 + k * 21}" y="${68 + r * 21}" width="15" height="15" rx="3" fill="${r === 1 && k === 2 ? COR.xor : '#34475b'}"/>`;
+    tela += `<path d="M126,75 H75 V96 M126,96 H82 M66,96 H40 V117 H126" fill="none" stroke="#ffb04d" stroke-width="2.5"/>`;
+  } else tela = txt(80, 86, 'bitstream', 12, '#cfe2f3', 700) + ['1101 0011', '0110 1100'].map((l, i) => txt(80, 106 + i * 17, l, 13.5, i ? '#7fb0ff' : '#ffb04d', 800, 'middle', 'var(--mono)')).join('');
+  c += computador(tela, t <= 2);
+  // placa (Tang Primer 20K, simplificada)
+  c += `<rect x="196" y="44" width="336" height="206" rx="14" fill="#4b3a8c"/>` + txt(257, 236, 'placa FPGA', 13, '#ece6ff', 800);
+  c += `<rect x="188" y="86" width="28" height="28" rx="3" fill="#b8c4cf"/>`;
+  c += (t === 3 ? halo(150, 92, 46, 16, 6) : '') + fioArte('M150,100 H188', t === 3 ? 1 : 0, 8);
+  if (t === 3) c += etiquetaBit(169, 75, 1);
+  c += `<rect x="232" y="82" width="52" height="36" rx="6" fill="#263445"/>` + txt(258, 105, 'USB', 12, '#fff', 800);
+  c += fioArte('M216,100 H232', t === 3 ? 1 : 0, 5) + fioArte('M284,100 H318', t === 3 ? 1 : 0, 5);
+  // chip FPGA: grade de pecinhas
+  c += ((t === 4 || t === 5) ? halo(318, 58, 128, 170) : '') + `<rect x="318" y="58" width="128" height="170" rx="10" fill="#1d2b3a"/>` + txt(382, 76, 'FPGA', 12.5, '#fff', 800);
+  for (let r = 0; r < 5; r++) for (let k = 0; k < 4; k++) c += `<rect x="${330 + k * 28}" y="${84 + r * 28}" width="22" height="22" rx="4" fill="#34475b"/>`;
+  const A = t === 6 || t === 7 ? 1 : 0, B = t === 6 ? 1 : 0, S = A & B;
+  const montado = t >= 5, metade = t >= 4;
+  if (metade) c += fioArte('M446,95 H372 V138', t >= 6 ? A : 0, 4) + fioArte('M446,151 H382', t >= 6 ? B : 0, 4);
+  if (montado) c += fioArte('M356,151 H344 V207 H446', t >= 6 ? S : 0, 4) + `<rect x="356" y="138" width="26" height="26" rx="5" fill="${COR.xor}" stroke="#fff" stroke-width="2"/>` + txt(369, 156, 'E', 13, '#fff', 900);
+  const chav = [[372, 95, metade], [446, 151, metade], [344, 151, montado], [344, 207, montado]];
+  if (t === 4 || t === 5) chav.forEach(([x, y, on]) => { c += `<circle cx="${x}" cy="${y}" r="5" fill="${on ? '#ffd83d' : '#8a96a3'}" stroke="#1d2b3a" stroke-width="2"/>`; });
+  // botões e LED
+  c += fioArte('M446,95 H472', A, 5) + botaoPlaca(490, 95, A, 'A', 0.8);
+  c += fioArte('M446,151 H472', B, 5) + botaoPlaca(490, 151, B, 'B', 0.8);
+  c += fioArte('M446,207 H470', S, 5) + em(490, 205, 0.5, ledArte(S)) + txt(490, 238, 'LED', 12, '#fff', 800);
+  c += legenda(LEG_FPGA[t], W, 256);
+  return fig(W, 312, c);
+}
+
+// Os dois lado a lado: 3 botões apertados ao mesmo tempo
+const LEG_CMP = [
+  ['Mesma tarefa nas duas placas:', 'cada botão acende o seu LED.'],
+  ['Os 3 botões são apertados JUNTOS. O Arduino olha o botão 1.', 'A FPGA acende os 3 de uma vez: cada um tem seu caminho.'],
+  ['O Arduino passa para a próxima instrução: botão 2.', 'A FPGA não espera nada.'],
+  ['Só agora o Arduino chega no botão 3.', '(Na vida real ele é tão rápido que parece junto.)'],
+  ['O Arduino SEGUE uma receita, uma instrução por vez.', 'A FPGA VIRA o circuito, e tudo funciona ao mesmo tempo.'],
+];
+function comparaPlacas(t) {
+  const W = 540, apert = t >= 1, ardOn = k => t >= 4 || (apert && k < t);
+  let c = '';
+  const linha = (y0, nome, cor) => `<rect x="196" y="${y0}" width="148" height="112" rx="10" fill="#1d2b3a"/><rect x="214" y="${y0 - 11}" width="112" height="22" rx="11" fill="${cor}"/>` + txt(270, y0 + 4.5, nome, 12, '#fff', 900);
+  // Arduino
+  c += linha(16, 'ARDUINO', '#0b7f8f');
+  [0, 1, 2].forEach(k => {
+    const y = 40 + k * 32, atual = apert && t < 4 && k === t - 1;
+    c += botaoPlaca(78, y, apert, '', 0.7) + fioArte(`M95,${y} H196`, apert ? 1 : 0, 4);
+    c += `<rect x="222" y="${y - 12}" width="114" height="24" rx="5" fill="${atual ? '#ffd83d' : '#fff'}"/>` + txt(279, y + 4.5, `olha botão ${k + 1}`, 11.5, COR.texto, 800);
+    if (atual) c += `<path d="M204,${y - 7} L216,${y} L204,${y + 7} Z" fill="#ffd83d"/>`;
+    c += fioArte(`M344,${y} H440`, ardOn(k) ? 1 : 0, 4) + em(462, y + 3, 0.42, ledArte(ardOn(k)));
+  });
+  // FPGA
+  c += linha(158, 'FPGA', '#4b3a8c');
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) c += `<rect x="${212 + k * 32}" y="${172 + r * 32}" width="20" height="20" rx="4" fill="#34475b"/>`;
+  [0, 1, 2].forEach(k => {
+    const y = 182 + k * 32;
+    c += botaoPlaca(78, y, apert, '', 0.7) + fioArte(`M95,${y} H440`, apert ? 1 : 0, 4) + em(462, y + 3, 0.42, ledArte(apert));
+  });
+  c += legenda(LEG_CMP[t], W, 280);
+  return fig(W, 340, c, [[6, 150], [154, 386], [390, 534]]);
+}
+
 export const ANIM = {
+  arduinoEnvio: { passos: 9, ms: 3200, svg: arduinoEnvio },
+  fpgaEnvio: { passos: 8, ms: 3200, svg: fpgaEnvio },
+  comparaPlacas: { passos: 5, ms: 3000, svg: comparaPlacas },
   interruptor: { passos: 2, ms: 1500, svg: t => fig(460, 210, interruptorParede(110, 100, t) + lampadaCasa(300, 100, t) + T(110, 175, t ? 'ligado' : 'desligado', 'fsub') + `<rect x="380" y="55" width="70" height="80" rx="14" fill="${t ? COR.um : COR.zero}"/>` + T(415, 113, t, 'fbranco-g'), [[40, 180, 'entrada'], null, [220, 456, 'saida']]) },
   fpga: { passos: 6, ms: 900, svg: fpgaChip },
   energia: { passos: 2, ms: 2200, svg: energia },
