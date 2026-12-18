@@ -3,10 +3,10 @@
 
 export const COR = {
   um: '#ff8a00', zero: '#3d7bff', teal: '#0097a7', tealEsc: '#007d8b',
-  not: '#e2467f', and: '#2f80ed', or: '#1fa463', xor: '#8b4fd8', nand: '#d9822b', nor: '#5a6b7d',
+  not: '#e2467f', and: '#2f80ed', or: '#1fa463', xor: '#8b4fd8', nand: '#d9822b', nor: '#5a6b7d', xnor: '#c2185b',
   mem: '#263445', texto: '#103765', suave: '#52749b',
 };
-export const NOME_PORTA = { not: 'NOT', and: 'AND', or: 'OR', xor: 'XOR', nand: 'NAND', nor: 'NOR' };
+export const NOME_PORTA = { not: 'NOT', and: 'AND', or: 'OR', xor: 'XOR', nand: 'NAND', nor: 'NOR', xnor: 'XNOR' };
 export const APELIDO = { not: 'inverte', and: 'os dois', or: 'basta um', xor: 'diferentes', nand: 'não-E', nor: 'não-OU' };
 
 // ---------------- ícones de interface (traço, no estilo do MIDE EDU) ----------------
@@ -79,6 +79,7 @@ export function simbolo(tipo, cor, preenchimento = '#fff') {
     case 'or': return or;
     case 'nor': return `<g transform="translate(-4,0)">${or}${bolinha(27)}</g>`;
     case 'xor': return `<g transform="translate(3,0)">${or}<path d="M-33,-19 Q-22,0 -33,19" fill="none" stroke="${cor}" stroke-width="3.5" stroke-linecap="round"/></g>`;
+    case 'xnor': return `<g transform="translate(-1,0)">${or}<path d="M-33,-19 Q-22,0 -33,19" fill="none" stroke="${cor}" stroke-width="3.5" stroke-linecap="round"/>${bolinha(27)}</g>`;
     default: return `<rect x="-22" y="-18" width="44" height="36" rx="6" ${s}/>`;
   }
 }

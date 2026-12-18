@@ -104,7 +104,7 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .ptab .tcel{width:clamp(64px,5.6vw,106px);height:clamp(58px,5vw,96px)}.ptab .tcel .bmini{width:80%;height:80%}
 @media (max-width:700px){.pmini>svg:not(.mcirc){width:100%}.ptab{border-spacing:6px 5px}.ptab .bmini{width:40px;height:40px;font-size:20px}.ptab .tcel{width:56px;height:50px}}
 .mlamp{width:min(92vw,1100px);height:auto;max-height:60vh}.mlamp .lamp.clicavel{cursor:pointer}.mlamp .lamp.clicavel:hover rect:first-child{stroke:#ffb020}
-.pmini>svg.mlamp{width:min(40vw,640px)}.pfig svg.mlamp{width:min(46vw,780px)}.popfig svg.mlamp{width:clamp(150px,14vw,280px)}
+.pmini>svg.mlamp{width:min(40vw,640px)}.pfig svg.mlamp{width:min(40vw,640px);max-height:40vh}.popfig svg.mlamp{width:clamp(150px,14vw,280px)}
 .memo-pulso.clicavel,.memo-dado.clicavel{cursor:pointer}.memo-pulso.bate rect{fill:#ffb020}
 .mzoom{max-height:62vh}.voa{animation:voa 2.4s ease-in-out infinite}@keyframes voa{0%{transform:translate(170px,150px)}50%{transform:translate(450px,85px)}100%{transform:translate(730px,150px)}}
 .pulso-bit{animation:pulsa 1.6s ease-in-out infinite}@keyframes pulsa{0%,100%{opacity:1}50%{opacity:.55}}

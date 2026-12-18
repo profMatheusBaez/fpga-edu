@@ -3,12 +3,14 @@ import { COR, icone, chaveArte, simbolo, ledArte, fioArte, faixaZona } from './a
 import { CAPAS, capaBreve } from './capas.js';
 import { MODULO_SOMA, MODULO_HEX } from './licoes-numeros.js';
 import { MODULO_NAND } from './licoes-nand.js';
+import { MODULO_CONV, MODULO_SUB, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC } from './licoes-numeros2.js';
+import { MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR } from './licoes-nand2.js';
 import { MODULO_NOT } from './licoes-not.js';
 import { MODULO_BIT } from './licoes-bit.js';
 import { MODULO_AND, MODULO_OR, MODULO_XOR } from './licoes-portas.js';
 import { MODULO_BIN, MODULO_MEM } from './licoes-tempo.js';
 const UNIDADES = [MODULO_BIT, MODULO_NOT, MODULO_AND, MODULO_OR, MODULO_XOR];
-const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_HEX, MODULO_NAND, MODULO_MEM];
+const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_MEM];
 import { tocar, sons, alternarMudo } from './sons.js';
 
 const $ = s => document.querySelector(s);
@@ -38,9 +40,9 @@ const BREVE = {
 };
 const MODULOS = [
   { id: 'portas', cor: '#2f80ed', fundo: '#e8f1ff', titulo: 'Bits e portas lógicas', txt: 'O bit é energia no fio. As portas decidem o que acende.', unidades: UNIDADES },
-  { id: 'binario', cor: '#d97a00', fundo: '#fff1dd', titulo: 'Números binários', txt: 'Conte e some com luzes: cada lâmpada vale 8, 4, 2 ou 1.', unidades: [MODULO_BIN, MODULO_SOMA] },
-  { id: 'hexa', cor: '#8b4fd8', fundo: '#f1ecfb', titulo: 'Octal e hexadecimal', txt: 'Apelidos curtos para os bits: 1010 0101 vira A5.', unidades: [MODULO_HEX] },
-  { id: 'nandnor', cor: '#d9822b', fundo: '#fff1e4', titulo: 'NAND e NOR', txt: 'As portas do contrário. E a porta que faz todas.', unidades: [MODULO_NAND] },
+  { id: 'binario', cor: '#d97a00', fundo: '#fff1dd', titulo: 'Números binários', txt: 'Conte e some com luzes: cada lâmpada vale 8, 4, 2 ou 1.', unidades: [MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB] },
+  { id: 'hexa', cor: '#8b4fd8', fundo: '#f1ecfb', titulo: 'Octal e hexadecimal', txt: 'Apelidos curtos para os bits: 1010 0101 vira A5.', unidades: [MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC] },
+  { id: 'nandnor', cor: '#d9822b', fundo: '#fff1e4', titulo: 'NAND e NOR', txt: 'As portas do contrário. E a porta que faz todas.', unidades: [MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR] },
   { id: 'tabela', titulo: 'Tabela verdade e expressões', txt: 'Escrever um circuito como uma conta: A · B, A + B.', breve: true },
   { id: 'simplificar', titulo: 'Simplificar circuitos', txt: 'O mesmo resultado com menos portas.', breve: true },
   { id: 'somador', titulo: 'O somador', txt: 'Portas que fazem conta: uma calculadora de 4 bits.', breve: true },
@@ -98,11 +100,11 @@ function pinos(n) {
   const s = n.s || 1;
   if (n.tipo === 'chave') return { sai: [n.x + 56 * s, n.y], entras: [] };
   if (n.tipo === 'not') return { entras: [[n.x - 48 * s, n.y]], sai: [n.x + 48 * s, n.y] };
-  if (n.tipo === 'porta') return { entras: [[n.x - 48 * s, n.y - 22 * s], [n.x - 48 * s, n.y + 22 * s]], sai: [n.x + 48 * s, n.y] };
+  if (n.tipo === 'porta') return { entras: [[n.x - 48 * s, n.y - 22 * s], [n.x - 48 * s, n.y + 22 * s]], sai: [n.x + (['nand', 'nor', 'xnor'].includes(n.porta) ? 60 : 48) * s, n.y] };
   return { entras: [[n.x - 46, n.y]] };
 }
-const FAZ = { and: (a, b) => a & b, or: (a, b) => a | b, xor: (a, b) => a ^ b, nand: (a, b) => 1 - (a & b), nor: (a, b) => 1 - (a | b) };
-const NOME = { and: 'AND', or: 'OR', xor: 'XOR', not: 'NOT', nand: 'NAND', nor: 'NOR' };
+const FAZ = { and: (a, b) => a & b, or: (a, b) => a | b, xor: (a, b) => a ^ b, nand: (a, b) => 1 - (a & b), nor: (a, b) => 1 - (a | b), xnor: (a, b) => 1 - (a ^ b) };
+const NOME = { and: 'AND', or: 'OR', xor: 'XOR', not: 'NOT', nand: 'NAND', nor: 'NOR', xnor: 'XNOR' };
 const kDe = f => f[2] || 0;
 function avaliar(circ) {
   const val = {};
@@ -130,7 +132,7 @@ function desenharCirc(circ, op = {}) {
   }
   for (const n of circ.nos) {
     const s = n.s || 1, esc = op.esconde && op.esconde.includes(n.id);
-    if (n.tipo === 'chave') c += `<g class="no-chave${op.clicavel ? ' clicavel' : ''}" data-id="${n.id}" tabindex="${op.clicavel ? 0 : -1}" role="button" aria-label="Chave em ${n.v}">${em(n.x, n.y, 1.25 * s, `<rect x="-52" y="-46" width="104" height="92" rx="20" fill="transparent"/>` + chaveArte(n.v))}</g>` + (n.rotulo ? `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo} = ${n.v}</text>` : '');
+    if (n.tipo === 'chave') { const cl = op.clicavel && !n.fixa; c += `<g class="no-chave${cl ? ' clicavel' : ''}" data-id="${n.id}" tabindex="${cl ? 0 : -1}" role="button" aria-label="Chave em ${n.v}" ${n.fixa ? 'opacity=".75"' : ''}>${em(n.x, n.y, 1.25 * s, `<rect x="-52" y="-46" width="104" height="92" rx="20" fill="transparent"/>` + chaveArte(n.v))}</g>` + (n.rotulo ? s < 1 ? `<text x="${n.x - 62 * s - 6}" y="${n.y + 7}" text-anchor="end" class="mrot" style="font-size:17px">${n.rotulo}</text>` : `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo} = ${n.v}</text>` : ''); }
     else if (n.tipo === 'porta') c += em(n.x, n.y, s, `<rect x="-48" y="-44" width="96" height="88" rx="16" fill="#fff" stroke="${COR[n.porta]}" stroke-width="3"/>` + em(-2, 0, 1.5, simbolo(n.porta, COR[n.porta])) + `<text y="64" text-anchor="middle" class="mrot" style="fill:${COR[n.porta]}">${NOME[n.porta]}</text>`);
     else if (n.tipo === 'not') c += em(n.x, n.y, s, `<rect x="-48" y="-38" width="96" height="76" rx="16" fill="#fff" stroke="${COR.not}" stroke-width="3"/>` + em(-2, 0, 1.5, simbolo('not', COR.not)) + `<text y="58" text-anchor="middle" class="mrot" style="fill:${COR.not}">NOT</text>`);
     else c += esc ? `<text x="${n.x}" y="${n.y + 22}" text-anchor="middle" class="mpergunta">?</text>` : em(n.x, n.y - 4, 1.3, ledArte(val[n.id])) + (n.rotulo ? `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo}</text>` : '');
@@ -192,26 +194,31 @@ function desenharLamp(arr, op = {}) {
 
 // ---------- conta em binário: A + B, o aluno acende o resultado ----------
 function desenharConta(a, b, n, res, op = {}) {
-  const cols = n + 1, X0 = 150, xDe = j => X0 + j * 110, W = X0 + cols * 110 + (op.dec ? 230 : 30);
+  const menos = op.sinal === '-', off = menos ? 1 : 0, cols = n + 1, X0 = 150 - off * 110, xDe = j => X0 + j * 110, W = X0 + cols * 110 + (op.dec ? 230 : 30);
   const bitDe = (v, j) => (j === 0 ? null : (v >> (n - j)) & 1);
   let c = '', vai = 0; const carries = Array(cols).fill(0);
-  for (let j = n; j >= 1; j--) { vai = (bitDe(a, j) + bitDe(b, j) + vai) >> 1; carries[j - 1] = vai; }
+  // na soma, o vai-um sobe para a coluna da esquerda; na subtração, a coluna da esquerda empresta um
+  for (let j = n; j >= 1; j--) { if (menos) { const d = bitDe(a, j) - bitDe(b, j) - vai; vai = d < 0 ? 1 : 0; } else vai = (bitDe(a, j) + bitDe(b, j) + vai) >> 1; if (j > 1 || !menos) carries[j - 1] = vai; }
   for (let j = 0; j < cols; j++) {
     const x = xDe(j);
+    if (j < off) continue;
     if (op.pesos) c += `<text x="${x}" y="32" text-anchor="middle" class="mrot" style="font-size:24px;fill:#d97a00">${2 ** (n - j)}</text>`;
-    if (op.vaium && j < n) c += `<circle cx="${x}" cy="76" r="21" fill="#fff" stroke="#f3c48a" stroke-width="3" stroke-dasharray="6 5"/>` + (carries[j] ? `<g class="vaium" style="animation-delay:${(n - j) * 0.4}s"><circle cx="${x}" cy="76" r="21" fill="#ff8a00"/><text x="${x}" y="85" text-anchor="middle" style="font:900 24px var(--ui);fill:#fff">1</text></g>` : '');
+    if (op.vaium && j < n && !menos) c += `<circle cx="${x}" cy="76" r="21" fill="#fff" stroke="#f3c48a" stroke-width="3" stroke-dasharray="6 5"/>`;
+    if (op.vaium && j < n) c += (carries[j] ? `<g class="vaium" style="animation-delay:${(n - j) * 0.4}s"><circle cx="${x}" cy="76" r="21" fill="#ff8a00"/><text x="${x}" y="85" text-anchor="middle" style="font:900 24px var(--ui);fill:#fff">1</text></g>` : '');
     if (j > 0) c += em(x, 140, 0.72, bitQ(bitDe(a, j))) + em(x, 214, 0.72, bitQ(bitDe(b, j)));
-    const v = res[j];
-    c += `<g class="lamp${op.clicavel ? ' clicavel' : ''}" data-i="${j}" ${op.clicavel ? `tabindex="0" role="button" aria-label="Lâmpada da resposta ${j + 1}"` : ''}><rect x="${x - 50}" y="262" width="100" height="160" rx="18" fill="${op.clicavel ? '#ffffff' : 'transparent'}" ${op.clicavel ? 'stroke="#d6e2ee" stroke-width="3"' : ''}/>${lampada(x, 320, v, 0.85)}${em(x, 392, 0.55, bitQ(v))}</g>`;
+    if (!res) { c += `<text x="${x}" y="352" text-anchor="middle" class="mpergunta" style="font-size:64px">?</text>`; continue; }
+    const v = res[j - off];
+    c += `<g class="lamp${op.clicavel ? ' clicavel' : ''}" data-i="${j - off}" ${op.clicavel ? `tabindex="0" role="button" aria-label="Lâmpada da resposta ${j + 1}"` : ''}><rect x="${x - 50}" y="262" width="100" height="160" rx="18" fill="${op.clicavel ? '#ffffff' : 'transparent'}" ${op.clicavel ? 'stroke="#d6e2ee" stroke-width="3"' : ''}/>${lampada(x, 320, v, 0.85)}${em(x, 392, 0.55, bitQ(v))}</g>`;
   }
-  if (op.vaium) c += `<text x="${X0 - 70}" y="82" text-anchor="middle" style="font:800 16px var(--ui);fill:#ff8a00">vai um</text>`;
-  c += `<text x="${X0 - 70}" y="225" text-anchor="middle" style="font:900 52px var(--ui);fill:#103765">+</text><path d="M${X0 - 100},250 H${xDe(n) + 55}" stroke="#103765" stroke-width="5" stroke-linecap="round"/>`;
-  const tot = res.reduce((t, v, j) => t + v * 2 ** (n - j), 0);
+ const xs = xDe(off);
+  if (op.vaium) c += `<text x="${xs - 80}" y="82" text-anchor="middle" style="font:800 16px var(--ui);fill:#ff8a00">${menos ? 'emprestou' : 'vai um'}</text>`;
+  c += `<text x="${xs - 80}" y="225" text-anchor="middle" style="font:900 52px var(--ui);fill:#103765">${menos ? '−' : '+'}</text><path d="M${xs - 110},250 H${xDe(n) + 55}" stroke="#103765" stroke-width="5" stroke-linecap="round"/>`;
+  const tot = res ? res.reduce((t, v, i) => t + v * 2 ** (res.length - 1 - i), 0) : 0;
   if (op.dec) {
     const xd = xDe(n) + 150;
-    c += `<text x="${xd}" y="${140}" text-anchor="middle" class="mrot" style="font-size:30px">${a}</text><text x="${xd}" y="${220}" text-anchor="middle" class="mrot" style="font-size:30px">+ ${b}</text><path d="M${xd - 60},250 H${xd + 60}" stroke="#9fb6cc" stroke-width="4"/><text x="${xd}" y="336" text-anchor="middle" style="font:900 44px var(--ui);fill:#d97a00">${op.mini ? a + b : tot}</text><text x="${xd}" y="372" text-anchor="middle" class="mrot" style="font-size:16px">${op.mini ? '' : 'você acendeu'}</text>`;
+    c += `<text x="${xd}" y="${140}" text-anchor="middle" class="mrot" style="font-size:30px">${a}</text><text x="${xd}" y="${220}" text-anchor="middle" class="mrot" style="font-size:30px">${menos ? '−' : '+'} ${b}</text><path d="M${xd - 60},250 H${xd + 60}" stroke="#9fb6cc" stroke-width="4"/><text x="${xd}" y="336" text-anchor="middle" style="font:900 44px var(--ui);fill:#d97a00">${op.mini ? (menos ? a - b : a + b) : tot}</text><text x="${xd}" y="372" text-anchor="middle" class="mrot" style="font-size:16px">${op.mini ? '' : 'você acendeu'}</text>`;
   }
-  return `<svg viewBox="0 0 ${W} 432" class="mlamp mconta${op.mini ? ' mini' : ''}" role="img" aria-label="Conta em binário: ${a} mais ${b}">${c}</svg>`;
+  return `<svg viewBox="0 0 ${W} 432" class="mlamp mconta${op.mini ? ' mini' : ''}" role="img" aria-label="Conta em binário: ${a} ${menos ? 'menos' : 'mais'} ${b}">${c}</svg>`;
 }
 
 // ---------- memória e clock ----------
@@ -358,6 +365,27 @@ Object.assign(CAMADA, {
     aparece(0.6, `<path d="M90,170 v14 H415 v-14 M455,170 v14 H780 v-14" fill="none" stroke="#8b4fd8" stroke-width="5"/>`) + aparece(1.1, `<g transform="translate(252,255)"><rect x="-50" y="-44" width="100" height="88" rx="18" fill="#8b4fd8"/><text y="22" text-anchor="middle" style="font:900 62px var(--ui);fill:#fff">9</text></g><g transform="translate(617,255)"><rect x="-50" y="-44" width="100" height="88" rx="18" fill="#8b4fd8"/><text y="22" text-anchor="middle" style="font:900 62px var(--ui);fill:#fff">5</text></g>`) +
     aparece(1.6, `<text x="450" y="355" text-anchor="middle" style="font:900 30px var(--ui);fill:#8b4fd8">1001 0101 → 95</text>`),
   cores: () => [['FF0000', '#ff2b2b', 'vermelho'], ['00FF00', '#20d34a', 'verde'], ['0000FF', '#2f5bff', 'azul']].map(([h, c, nome], i) => `<g transform="translate(${180 + i * 270},170)"><rect x="-110" y="-110" width="220" height="160" rx="22" fill="${c}"/><text y="90" text-anchor="middle" style="font:900 30px var(--ui);fill:#103765">${[0, 2, 4].map(k => `<tspan style="fill:${k / 2 === i ? c : '#a9b6c3'}">${h.slice(k, k + 2)}</tspan>`).join(' ')}</text><text y="125" text-anchor="middle" class="mrot" style="font-size:20px">${nome}</text></g>`).join(''),
+  notas: () => `<text x="450" y="44" text-anchor="middle" class="mrot" style="font-size:22px">pagar 13 reais só com notas de 8, 4, 2 e 1</text>` + [8, 4, 2, 1].map((v, i) => { const usa = [1, 1, 0, 1][i]; return aparece(0.3 + i * 0.6, `<g transform="translate(${150 + i * 200},170)"><rect x="-80" y="-48" width="160" height="96" rx="12" fill="${usa ? '#c9f2d4' : '#eef2f6'}" stroke="${usa ? '#1fa463' : '#c9d6e3'}" stroke-width="4"/><text y="20" text-anchor="middle" style="font:900 52px var(--ui);fill:${usa ? '#148a32' : '#a9b6c3'}">${v}</text><text y="88" text-anchor="middle" style="font:800 20px var(--ui);fill:${usa ? '#148a32' : '#a9b6c3'}">${usa ? 'usa' : 'não cabe'}</text></g>`); }).join('') +
+    aparece(2.8, `<text x="450" y="330" text-anchor="middle" style="font:900 34px var(--ui);fill:#d97a00">8 + 4 + 1 = 13</text>`),
+  notasLuz: () => [8, 4, 2, 1].map((v, i) => { const u = [1, 1, 0, 1][i]; return `<text x="${210 + i * 160}" y="60" text-anchor="middle" class="mrot" style="font-size:26px;fill:#d97a00">${v}</text>` + em(210 + i * 160, 160, 1, lampada(0, 0, u, 1)) + em(210 + i * 160, 255, 0.7, bitQ(u)); }).join('') + `<text x="450" y="340" text-anchor="middle" style="font:900 32px var(--ui);fill:#103765">13 = 1101</text>`,
+  emprestaDec: () => `<text x="170" y="120" text-anchor="middle" class="mrot" style="font-size:22px">conta da escola</text>` + digito(400, 160, '2') + digito(480, 160, '0') + digito(330, 250, '−') + digito(480, 250, '1') + `<path d="M300,275 H540" stroke="#103765" stroke-width="7" stroke-linecap="round"/>` +
+    aparece(0.6, `<path d="M372,125 L428,95" stroke="#103765" stroke-width="5"/>${digito(400, 78, '1', '#ff8a00', 36)}<circle cx="480" cy="74" r="24" fill="#fff1dd" stroke="#ff8a00" stroke-width="4"/>${digito(480, 86, '10', '#ff8a00', 26)}`) + aparece(1.2, digito(480, 360, '9', '#d97a00') + digito(400, 360, '1', '#d97a00')) +
+    aparece(0.6, `<text x="720" y="180" text-anchor="middle" style="font:800 24px var(--ui);fill:#ff8a00">0 − 1 não dá:</text><text x="720" y="215" text-anchor="middle" style="font:800 22px var(--ui);fill:#52749b">pede UM emprestado</text><text x="720" y="248" text-anchor="middle" style="font:800 22px var(--ui);fill:#52749b">para a casa vizinha</text>`),
+  emprestaBin: () => `<text x="450" y="40" text-anchor="middle" class="mrot" style="font-size:22px">no binário: 10 − 1</text>` + em(400, 120, 0.8, bitQ(1)) + em(480, 120, 0.8, bitQ(0)) + `<text x="320" y="230" text-anchor="middle" style="font:900 60px var(--ui);fill:#103765">−</text>` + em(480, 215, 0.8, bitQ(1)) + `<path d="M340,265 H530" stroke="#103765" stroke-width="6" stroke-linecap="round"/>` +
+    aparece(0.6, `<path d="M368,92 L432,148" stroke="#103765" stroke-width="5"/><circle cx="550" cy="90" r="24" fill="#fff1dd" stroke="#ff8a00" stroke-width="4"/>${digito(550, 100, '2', '#ff8a00', 28)}`) + aparece(1.2, em(480, 320, 0.7, bitQ(1)) + em(400, 320, 0.7, bitQ(0))) +
+    aparece(1.6, `<text x="740" y="190" text-anchor="middle" style="font:900 30px var(--ui);fill:#d97a00">10 − 1 = 1</text><text x="740" y="230" text-anchor="middle" style="font:800 20px var(--ui);fill:#52749b">(2 − 1 = 1)</text>`),
+  figurinhas: () => `<text x="450" y="40" text-anchor="middle" class="mrot" style="font-size:22px">pacotes de 16 figurinhas</text>` + Array.from({ length: 10 }, (_, i) => aparece(0.1 + i * 0.12, `<g transform="translate(${90 + (i % 5) * 80},${90 + Math.floor(i / 5) * 110})"><rect x="-32" y="-42" width="64" height="84" rx="10" fill="#8b4fd8"/><text y="10" text-anchor="middle" style="font:900 24px var(--ui);fill:#fff">16</text></g>`)).join('') +
+    Array.from({ length: 5 }, (_, i) => aparece(1.5 + i * 0.12, `<rect x="${520 + i * 36}" y="${70 + (i % 2) * 20}" width="30" height="40" rx="5" fill="#ffd83d" stroke="#d9a400" stroke-width="2"/>`)).join('') +
+    aparece(2.1, `<text x="610" y="190" text-anchor="middle" style="font:800 22px var(--ui);fill:#52749b">10 pacotes + 5 soltas</text><text x="450" y="320" text-anchor="middle" style="font:900 34px var(--ui);fill:#8b4fd8">A5 = 10 × 16 + 5 = 165</text>`),
+  cartas: () => [['★', '#ffcc13'], ['★', '#ffcc13']].map(([s, c], i) => `<g transform="translate(${330 + i * 240},150)"><rect x="-80" y="-105" width="160" height="210" rx="18" fill="#fff" stroke="#c2185b" stroke-width="6"/><text y="30" text-anchor="middle" style="font:900 100px var(--ui);fill:${c}">${s}</text></g>`).join('') + aparece(0.6, `<text x="450" y="320" text-anchor="middle" style="font:900 32px var(--ui);fill:#1fa463">iguais: ponto!</text>`),
+  memXnor: () => cadeia([['carta 1', 1], ['carta 2', 1]], ['XNOR', COR.xnor, 'xnor'], ['ponto!', 1]),
+  nandAnd: (p = 'nand') => `<text x="450" y="40" text-anchor="middle" class="mrot" style="font-size:22px">${p.toUpperCase()}, depois um NOT feito de ${p.toUpperCase()}</text>` + em(130, 130, 0.8, bitQ(p === 'nand' ? 1 : 0)) + em(130, 250, 0.8, bitQ(p === 'nand' ? 1 : 1)) + fioArte('M160,130 C220,130 220,170 290,170', p === 'nand' ? 1 : 0, 7) + fioArte('M160,250 C220,250 220,210 290,210', 1, 7) + em(340, 190, 1, portaBox(p)) + fioArte('M390,190 H440 C470,190 470,170 500,170', 0, 7) + fioArte('M440,190 C470,190 470,210 500,210', 0, 7) + em(550, 190, 1, portaBox(p)) + fioArte('M600,190 H690', 1, 7) + em(740, 182, 1.2, ledArte(1)) + aparece(0.6, `<text x="450" y="330" text-anchor="middle" style="font:900 30px var(--ui);fill:${COR[p === 'nand' ? 'and' : 'or']}">duas ${p.toUpperCase()} = uma ${p === 'nand' ? 'AND' : 'OR'}!</text>`),
+  norOr: () => CAMADA.nandAnd('nor'),
+  polvo: () => `<g transform="translate(220,170)"><ellipse cx="0" cy="-40" rx="80" ry="70" fill="#e2467f"/><circle cx="-28" cy="-45" r="12" fill="#fff"/><circle cx="28" cy="-45" r="12" fill="#fff"/><circle cx="-28" cy="-43" r="6" fill="#103765"/><circle cx="28" cy="-43" r="6" fill="#103765"/>${Array.from({ length: 8 }, (_, k) => `<path d="M${-70 + k * 20},10 q${k % 2 ? 12 : -12},50 ${k * 4 - 14},100" stroke="#e2467f" stroke-width="14" fill="none" stroke-linecap="round"/>`).join('')}</g><text x="220" y="340" text-anchor="middle" style="font:900 28px var(--ui);fill:#e2467f">polvo = 8 braços</text>` +
+    aparece(0.6, [4, 2, 1].map((v, i) => `<text x="${520 + i * 100}" y="80" text-anchor="middle" class="mrot" style="font-size:24px;fill:#148a32">${v}</text>` + em(520 + i * 100, 160, 0.9, lampada(0, 0, 1, 1))).join('')) +
+    aparece(1.2, `<text x="620" y="270" text-anchor="middle" style="font:900 28px var(--ui);fill:#148a32">3 lâmpadas: 0 até 7</text><text x="620" y="310" text-anchor="middle" style="font:800 22px var(--ui);fill:#52749b">8 números, como os braços do polvo</text>`),
+  dezenas: () => `<text x="450" y="40" text-anchor="middle" class="mrot" style="font-size:22px">pacotes de 10 balas</text>` + [0, 1].map(i => `<g transform="translate(${200 + i * 140},170)"><rect x="-50" y="-70" width="100" height="140" rx="14" fill="#2f80ed"/><text y="14" text-anchor="middle" style="font:900 40px var(--ui);fill:#fff">10</text></g>`).join('') + Array.from({ length: 5 }, (_, i) => `<circle cx="${520 + i * 50}" cy="170" r="20" fill="#ffd83d" stroke="#d9a400" stroke-width="3"/>`).join('') +
+    `<text x="610" y="240" text-anchor="middle" style="font:800 22px var(--ui);fill:#52749b">5 soltas</text>` + aparece(0.6, `<text x="450" y="330" text-anchor="middle" style="font:900 34px var(--ui);fill:#2f80ed">25 = 2 pacotes de 10 + 5</text>`),
   microAndT: () => cadeia([['tampa fechada', 1], ['botão apertado', 1]], ['AND', COR.and, 'and'], ['liga!', 1]),
   microNand: () => cadeia([['tampa fechada', 1], ['botão apertado', 1]], ['NAND', COR.nand, 'nand'], ['luz "pode abrir"', 0]),
   microNand0: () => cadeia([['tampa aberta', 0], ['botão apertado', 1]], ['NAND', COR.nand, 'nand'], ['luz "pode abrir"', 1]),
@@ -367,6 +395,7 @@ Object.assign(CAMADA, {
 });
 
 // ---------- figuras dos cartões e opções ----------
+const tresFig = p => `<svg viewBox="0 0 600 260"><text x="40" y="78" class="mrot">A</text><text x="40" y="198" class="mrot">B</text>${['M70,70 H110 C130,70 130,58 150,58', 'M110,70 C130,70 130,82 150,82', 'M70,190 H110 C130,190 130,178 150,178', 'M110,190 C130,190 130,202 150,202', 'M245,70 C300,70 300,118 340,118', 'M245,190 C300,190 300,142 340,142', 'M440,130 H520'].map(d => `<path d="${d}" stroke="#9fb6cc" stroke-width="6" fill="none"/>`).join('')}${em(200, 70, 0.9, portaBox(p))}${em(200, 190, 0.9, portaBox(p))}${em(390, 130, 1, portaBox(p))}<text x="200" y="20" text-anchor="middle" class="mrot" style="font-size:17px">vira NOT</text><text x="555" y="138" text-anchor="middle" class="mrot" style="fill:${COR[p === 'nand' ? 'or' : 'and']}">${p === 'nand' ? 'OR' : 'AND'}</text></svg>`;
 const bitQ = (v) => `<rect x="-32" y="-32" width="64" height="64" rx="15" fill="${v ? COR.um : COR.zero}"/><text y="14" text-anchor="middle" class="mbitq">${v}</text>`;
 const notBox = `<rect x="-44" y="-34" width="88" height="68" rx="14" fill="#fff" stroke="${COR.not}" stroke-width="3"/>` + em(-2, 0, 1.4, simbolo('not', COR.not));
 const bitMini = v => `<span class="bmini b${v}">${v}</span>`;
@@ -379,12 +408,16 @@ function figPorta(tipo, a, b, oculta) {
     ${fio('M335,100 H450', sai)}${sai !== null ? em(495, 96, 1.1, ledArte(sai)) : `<text x="495" y="112" text-anchor="middle" class="mpergunta" style="font-size:48px">?</text>`}</svg>`;
 }
 function figura(nome) {
-  const m = /^p-(and|or|xor|nand|nor)(?:-(\d)(\d)(q?))?$/.exec(nome);
+  const m = /^p-(and|or|xor|nand|nor|xnor)(?:-(\d)(\d)(q?))?$/.exec(nome);
   const lb = /^b-([01]+)(p?)(s?)$/.exec(nome);
   const lg = /^g([34])-([01]+)(p?)(s?)$/.exec(nome);
   if (lg) return desenharLamp([...lg[2]].map(Number), { grupo: Number(lg[1]), pesos: !!lg[3], soma: !!lg[4], mini: true, cor: lg[1] === '3' ? '#148a32' : '#8b4fd8' });
-  const ls = /^s-([01]+)-([01]+)(v?)(d?)(r?)(x?)$/.exec(nome);
-  if (ls) { const n = ls[1].length, a = parseInt(ls[1], 2), b = parseInt(ls[2], 2), r = ls[5] ? a + b : -1; return desenharConta(a, b, n, Array.from({ length: n + 1 }, (_, j) => (r < 0 ? 0 : (r >> (n - j)) & 1)), { vaium: !!ls[3], dec: !!ls[4], mini: true, pesos: !ls[6] }); }
+  const ls = /^([sm])-([01]+)-([01]+)(v?)(d?)(r?)(x?)$/.exec(nome);
+  if (ls) { const men = ls[1] === 'm', n = ls[2].length, a = parseInt(ls[2], 2), b = parseInt(ls[3], 2), r = ls[6] ? (men ? a - b : a + b) : -1; return desenharConta(a, b, n, r < 0 ? null : Array.from({ length: men ? n : n + 1 }, (_, j) => (r >> ((men ? n - 1 : n) - j)) & 1), { sinal: men ? '-' : '+', vaium: !!ls[4], dec: !!ls[5], mini: true, pesos: !ls[7] }); }
+  const lc = /^cor-([0-9A-F]{6})$/.exec(nome);
+  if (lc) return `<svg viewBox="0 0 220 170"><rect x="10" y="10" width="200" height="110" rx="18" fill="#${lc[1]}" stroke="#c9d6e3" stroke-width="3"/><text x="110" y="156" text-anchor="middle" style="font:900 26px var(--ui);fill:#103765">${lc[1]}</text></svg>`;
+  const lnum = /^n-(.+)$/.exec(nome);
+  if (lnum) return `<svg viewBox="0 0 320 160"><rect x="10" y="10" width="300" height="140" rx="22" fill="#fff1dd" stroke="#d97a00" stroke-width="4"/><text x="160" y="105" text-anchor="middle" style="font:900 64px var(--ui);fill:#103765">${lnum[1]}</text></svg>`;
   if (lb) return desenharLamp([...lb[1]].map(Number), { pesos: !!lb[2], soma: !!lb[3], mini: true });
   const mm = /^m-(dado|pisca|conta)-(\d)-?(\d)?$/.exec(nome);
   if (mm) return desenharMemo(mm[1], mm[1] === 'conta' ? { n: Number(mm[2]) } : mm[1] === 'dado' ? { dado: Number(mm[2]), q: Number(mm[3]) } : { q: Number(mm[2]) });
@@ -395,6 +428,7 @@ function figura(nome) {
 const FIG = {
   notand: () => `<svg viewBox="0 0 560 200">${em(45, 55, 0.8, bitQ(0))}${fioArte('M72,55 H120', 0, 7)}${em(165, 55, 0.85, notBox)}${fioArte('M205,55 C260,55 260,80 300,80', 1, 7)}${em(45, 145, 0.8, bitQ(1))}${fioArte('M72,145 C200,145 200,120 300,120', 1, 7)}${em(345, 100, 1, portaBox('and'))}${fioArte('M395,100 H450', 1, 7)}${em(495, 96, 1.1, ledArte(1))}</svg>`,
   'p-and': () => figPorta('and'), 'p-or': () => figPorta('or'),
+  'tres-nand': () => tresFig('nand'), 'tres-nor': () => tresFig('nor'),
   letrasHex: () => `<svg viewBox="0 0 900 320">${CAMADA.letrasHex()}</svg>`,
   somador: () => `<svg viewBox="0 0 640 260">${em(60, 80, 0.8, bitQ(1))}${em(60, 180, 0.8, bitQ(1))}${fioArte('M90,80 H200', 1, 7)}${fioArte('M90,180 H200', 1, 7)}<rect x="200" y="30" width="230" height="200" rx="22" fill="#263445"/><text x="315" y="62" text-anchor="middle" style="font:900 18px var(--ui);fill:#cfe2f3;letter-spacing:.1em">SOMADOR</text>${em(280, 120, 1, simbolo('xor', COR.xor))}${em(280, 185, 1, simbolo('and', COR.and))}<text x="370" y="128" text-anchor="middle" style="font:800 15px var(--ui);fill:#cfe2f3">fica</text><text x="370" y="193" text-anchor="middle" style="font:800 15px var(--ui);fill:#ffcc13">vai um</text>${fioArte('M430,90 H520', 0, 7)}${fioArte('M430,170 H520', 1, 7)}${em(565, 90, 0.8, bitQ(0))}${em(565, 170, 0.8, bitQ(1))}<text x="565" y="240" text-anchor="middle" class="mrot" style="font-size:18px">1 + 1 = 10</text></svg>`,
   energia1: () => circuitoEnergia(1, { mini: true }), energia0: () => circuitoEnergia(0, { mini: true }),
@@ -431,8 +465,13 @@ const CENAS = {
 
 Object.assign(CENAS, {
   carro: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.carro()}</svg>`,
+  moedas: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#1d2b4a"/><rect x="200" y="50" width="500" height="230" rx="24" fill="#263445" stroke="#52749b" stroke-width="6"/><text x="450" y="100" text-anchor="middle" style="font:900 26px var(--ui);fill:#ffcc13;letter-spacing:.2em">MOEDAS</text>${[1, 1, 0, 1].map((v, i) => em(300 + i * 100, 185, 1, lampada(0, 0, v, 0.9))).join('')}<text x="450" y="340" text-anchor="middle" style="font:900 48px var(--ui);fill:#ffcc13">13 moedas</text></svg>`,
+  camisa: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#dff1ff"/><path d="M330,80 L390,60 Q450,90 510,60 L570,80 L640,150 L590,190 L570,170 V330 H330 V170 L310,190 L260,150 Z" fill="#2f80ed" stroke="#1d5fc0" stroke-width="5"/><text x="450" y="250" text-anchor="middle" style="font:900 110px var(--ui);fill:#fff">23</text></svg>`,
+  cartas: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#ffe3ee"/>${CAMADA.cartas()}</svg>`,
+  figurinhas: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#f1ecfb"/>${CAMADA.figurinhas()}</svg>`,
   cores: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#f4fbff"/>${CAMADA.cores()}</svg>`,
-  fabrica: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#e8eef6"/><path d="M120,330 V170 L240,220 V170 L360,220 V170 L480,220 V120 H560 V330 Z" fill="#8a96a3"/><rect x="600" y="160" width="190" height="170" rx="16" fill="#263445"/>${[0, 1, 2].map(r => [0, 1, 2, 3].map(k => `<g transform="translate(${632 + k * 42},${195 + r * 46})">${simbolo('nand', COR.nand, '#fff')}</g>`).join('')).join('')}<text x="695" y="360" text-anchor="middle" class="mrot">um chip cheio de NAND</text></svg>`,
+  fabrica: (p = 'nand') => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#e8eef6"/><path d="M120,330 V170 L240,220 V170 L360,220 V170 L480,220 V120 H560 V330 Z" fill="#8a96a3"/><rect x="600" y="160" width="190" height="170" rx="16" fill="#263445"/>${[0, 1, 2].map(r => [0, 1, 2, 3].map(k => `<g transform="translate(${632 + k * 42},${195 + r * 46})">${simbolo(p, COR[p], '#fff')}</g>`).join('')).join('')}<text x="695" y="360" text-anchor="middle" class="mrot">um chip cheio de ${p.toUpperCase()}</text></svg>`,
+  fabricaNor: () => CENAS.fabrica('nor'),
 });
 
 // ---------- tocador de fase ----------
@@ -491,7 +530,7 @@ function render() {
     corpo = instr(t.instr) + `<div class="ppalco">${desenharLamp(estado.lamp, { pesos: t.pesos, soma: t.soma, grupo: t.grupo, cor: t.grupo === 3 ? '#148a32' : undefined, clicavel: !estado.resp })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nas lâmpadas' : `Clique nas lâmpadas ou aperte ${estado.lamp.map((_, k) => kbd(k + 1)).join(' ')}`}</span>` + botaoP('VERIFICAR'));
   } else if (t.tipo === 'conta') {
-    corpo = instr(t.instr) + `<div class="ppalco">${desenharConta(t.a, t.b, t.n, estado.lamp, { pesos: t.pesos, vaium: t.vaium || estado.dica || estado.resp === 'ok', dec: t.dec, clicavel: !estado.resp })}</div>`;
+    corpo = instr(t.instr) + `<div class="ppalco">${desenharConta(t.a, t.b, t.n, estado.lamp, { sinal: t.sinal, pesos: t.pesos, vaium: t.vaium || estado.dica || estado.resp === 'ok', dec: t.dec, clicavel: !estado.resp })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nas lâmpadas de baixo' : `Clique nas lâmpadas de baixo ou aperte ${estado.lamp.map((_, k) => kbd(k + 1)).join(' ')}`}</span>` + botaoP('VERIFICAR'));
   } else if (t.tipo === 'memo') {
     const et = t.etapas[estado.etapa] || t.etapas.at(-1);
@@ -522,7 +561,7 @@ function render() {
       mao = maoArrasta(pinos(por(falta[0])).sai, falta[2] !== undefined ? pinos(por(falta[1])).entras[falta[2]] : livres[0]);
     }
     corpo = instr(t.instr) + `<div class="ppalco">${desenharCirc(estado.circ, { montar: true, sel: estado.sel, mao })}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${estado.sel ? 'Agora clique no pino que RECEBE (bolinha da esquerda)' : `Clique no pino que ENVIA (bolinha da direita) ${toqueTela ? '' : `· ${kbd('Esc')} cancela`}`}</span>`);
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${estado.sel ? `Agora ${toqueTela ? 'toque' : 'clique'} no pino que RECEBE (bolinha da esquerda)` : `${toqueTela ? 'Toque' : 'Clique'} no pino que ENVIA (bolinha da direita) ${toqueTela ? '' : `· ${kbd('Esc')} cancela`}`}</span>`);
   }
   if (estado.resp) {
     const ok = estado.resp === 'ok';
@@ -561,7 +600,7 @@ function principal() {
   verificar();
 }
 function mexerChave(id) {
-  const n = estado.circ.nos.find(x => x.id === id); if (!n || estado.resp) return;
+  const n = estado.circ.nos.find(x => x.id === id); if (!n || n.fixa || estado.resp) return;
   n.v = 1 - n.v; estado.mexeu++; tocar(n.v ? 'liga' : 'desliga');
   const val = avaliar(estado.circ);
   if (estado.t.alvo({ mexeu: estado.mexeu, val })) { render(); setTimeout(() => responder(true), 350); } else render();
