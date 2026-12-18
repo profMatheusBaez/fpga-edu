@@ -47,7 +47,7 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .ppalco.treme{animation:treme .4s}@keyframes treme{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 .mrot{font:800 22px var(--ui);fill:#52749b}.mpergunta{font:900 110px var(--ui);fill:#148a32}.mbitq{font:900 38px var(--ui);fill:#fff}
 .zdestaque{fill:none;stroke:#ffc83d;stroke-width:6;stroke-dasharray:14 8;animation:formiga 1s linear infinite}@keyframes formiga{to{stroke-dashoffset:-22}}
-.no-chave.clicavel{cursor:pointer}.no-chave.clicavel:hover rect{fill:#ffffff40}.no-chave:focus{outline:none}.no-chave:focus-visible rect:first-child{stroke:#0097a7;stroke-width:4}
+.no-chave.clicavel{cursor:pointer}.no-chave.clicavel:hover rect:not(.chave-trilho){fill:#ffffff40}.no-chave:focus{outline:none}.no-chave:focus-visible rect:first-child{stroke:#0097a7;stroke-width:4}
 .pino{fill:#556580;stroke:#fff;stroke-width:4;cursor:pointer}.pino.sai{fill:#0097a7}.pino.sel{fill:#ffc83d;stroke:#ff8a00}.pino.alvo{fill:#1fa463;animation:pisca-term .7s infinite}
 .pino:hover{stroke:#ffc83d}
 .mao-fantasma{pointer-events:none;transform:translate(var(--x),var(--y));animation:mao-toca 1.4s ease-in-out infinite}
@@ -104,7 +104,7 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .ptab .tcel{width:clamp(64px,5.6vw,106px);height:clamp(58px,5vw,96px)}.ptab .tcel .bmini{width:80%;height:80%}
 @media (max-width:700px){.pmini>svg:not(.mcirc){width:100%}.ptab{border-spacing:6px 5px}.ptab .bmini{width:40px;height:40px;font-size:20px}.ptab .tcel{width:56px;height:50px}}
 .mlamp{width:min(92vw,1100px);height:auto;max-height:60vh}.mlamp .lamp.clicavel{cursor:pointer}.mlamp .lamp.clicavel:hover rect:first-child{stroke:#ffb020}
-.pmini>svg.mlamp,.pfig svg.mlamp{width:min(40vw,640px)}.popfig svg.mlamp{width:clamp(150px,14vw,280px)}
+.pmini>svg.mlamp{width:min(40vw,640px)}.pfig svg.mlamp{width:min(46vw,780px)}.popfig svg.mlamp{width:clamp(150px,14vw,280px)}
 .memo-pulso.clicavel,.memo-dado.clicavel{cursor:pointer}.memo-pulso.bate rect{fill:#ffb020}
 .mzoom{max-height:62vh}.voa{animation:voa 2.4s ease-in-out infinite}@keyframes voa{0%{transform:translate(170px,150px)}50%{transform:translate(450px,85px)}100%{transform:translate(730px,150px)}}
 .pulso-bit{animation:pulsa 1.6s ease-in-out infinite}@keyframes pulsa{0%,100%{opacity:1}50%{opacity:.55}}
@@ -121,3 +121,8 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .pcombo.vazio{visibility:hidden}
 .interruptor.clicavel:hover rect:first-child{fill:transparent}
 .trem{animation:trem 3.2s linear infinite}@keyframes trem{0%{transform:translateX(-90px);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(90px);opacity:0}}
+/* conta em binário: o "vai um" aparece pulando */
+.mconta .vaium{animation:vaipula .5s ease-out both}
+@keyframes vaipula{0%{opacity:0}100%{opacity:1}}
+.mlamp.mconta{max-height:58vh}
+@media (prefers-reduced-motion:reduce){.mconta .vaium{animation:none}}

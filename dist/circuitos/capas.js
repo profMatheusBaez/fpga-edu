@@ -20,4 +20,12 @@ export const CAPAS = {
     `<rect x="90" y="50" width="120" height="120" rx="16" fill="#2b2f4a"/>` +
     Array.from({ length: 5 }, (_, i) => `<rect x="${102 + i * 22}" y="36" width="8" height="16" rx="2" fill="#a9b6c3"/><rect x="${102 + i * 22}" y="168" width="8" height="16" rx="2" fill="#a9b6c3"/><rect x="76" y="${62 + i * 22}" width="16" height="8" rx="2" fill="#a9b6c3"/><rect x="208" y="${62 + i * 22}" width="16" height="8" rx="2" fill="#a9b6c3"/>`).join('') +
     [['ULA', 104, 64, '#8b4fd8'], ['PC', 158, 64, '#2f80ed'], ['RAM', 104, 116, '#ff8a00'], ['CTRL', 158, 116, '#1fa463']].map(([s, x, y, c]) => `<rect x="${x}" y="${y}" width="40" height="40" rx="8" fill="${c}"/>` + T(x + 20, y + 25, s, 11, '#fff')).join('')),
+  hexa: () => quadro('#f1ecfb',
+    [1, 0, 1, 0, 0, 1, 0, 1].map((v, i) => `<rect x="${30 + i * 30 + (i > 3 ? 12 : 0)}" y="40" width="24" height="24" rx="6" fill="${v ? COR.um : COR.zero}"/>` + T(42 + i * 30 + (i > 3 ? 12 : 0), 58, v, 14, '#fff', 900)).join('') +
+    `<path d="M30,76 v8 H144 v-8 M186,76 v8 H300 v-8" fill="none" stroke="#8b4fd8" stroke-width="3" transform="translate(-6,0)"/>` +
+    `<rect x="62" y="104" width="70" height="70" rx="16" fill="#8b4fd8"/>` + T(97, 155, 'A', 48, '#fff', 900) + `<rect x="168" y="104" width="70" height="70" rx="16" fill="#8b4fd8"/>` + T(203, 155, '5', 48, '#fff', 900) + T(150, 204, 'apelidos curtos', 15, '#5b2ea6')),
+  nandnor: () => quadro('#fff1e4',
+    em(92, 80, 1.5, simbolo('nand', COR.nand)) + T(92, 135, 'NAND', 18, COR.nand, 900) + em(212, 80, 1.5, simbolo('nor', COR.nor)) + T(212, 135, 'NOR', 18, COR.nor, 900) + T(150, 185, 'as portas do contrário', 15, '#8a4b10')),
 };
+// capa simples para módulos ainda em construção: um ícone grande e o nome curto
+export const capaBreve = (txt, cor, fundo, desenho = '') => quadro(fundo, desenho + T(150, 196, txt, 18, cor, 900));
