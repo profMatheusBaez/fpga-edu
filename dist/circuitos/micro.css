@@ -110,5 +110,13 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .pulso-bit{animation:pulsa 1.6s ease-in-out infinite}@keyframes pulsa{0%,100%{opacity:1}50%{opacity:.55}}
 .zcena{transform-box:view-box;transition:transform .65s cubic-bezier(.5,0,.75,0),opacity .65s ease-in}.zcena.zsai{transform:scale(3.6);opacity:0}
 .zcena.zchega{animation:zchega .55s cubic-bezier(.2,.8,.3,1)}@keyframes zchega{from{transform:scale(.3);opacity:0}}
-.corre{animation:corre 2.4s linear infinite}@keyframes corre{from{transform:translateX(-105px)}to{transform:translateX(0)}}
+.corre{animation:correbits 2.4s linear infinite}@keyframes correbits{from{transform:translateX(-105px)}to{transform:translateX(0)}}
 @media (prefers-reduced-motion:reduce){.zcena,.corre{animation:none;transition:none}}
+.enviar.clicavel{cursor:pointer}.brilho-enviar{animation:brilhaenv 1s ease-in-out 1.9s infinite;transform-box:fill-box;transform-origin:center}@keyframes brilhaenv{50%{stroke-width:12px;transform:scale(1.12)}}
+.cursor-pisca{animation:pisca-cursor 1s steps(2) infinite}@keyframes pisca-cursor{50%{opacity:0}}
+.bolha-sobe{animation:bolhasobe .6s cubic-bezier(.2,.8,.3,1)}@keyframes bolhasobe{from{transform:translateY(120px);opacity:0}}
+.pbt.chama{animation:chama 1.4s infinite}
+.pbt:hover{background:#0097a7;filter:brightness(1.08)}.pbt.verde:hover{background:#1fa463}.pbt.vermelho:hover{background:#e2464c}.pbt.cinza:hover{background:#e1ecf5;filter:none}
+.pop:hover{background:#fff}
+.pcombo.vazio{visibility:hidden}
+.interruptor.clicavel:hover rect:first-child{fill:transparent}

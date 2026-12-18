@@ -130,11 +130,11 @@ function circuitoEnergia(on, op = {}) {
   let c = `<path d="${laco}" fill="none" stroke="${on ? COR.um : '#9fb6cc'}" stroke-width="12" stroke-linejoin="round"/>` + (on ? `<path d="${laco}" fill="none" class="fluxo" stroke-width="10"/>` : '');
   c += `<g transform="translate(200,205)"><rect x="-30" y="-50" width="60" height="100" rx="10" fill="#3c4a59"/><rect x="-30" y="-50" width="60" height="34" rx="10" fill="${COR.um}"/><rect x="-10" y="-60" width="20" height="12" rx="3" fill="#8a96a3"/><text y="-25" text-anchor="middle" class="mbitq" style="font-size:26px">+</text><text y="38" text-anchor="middle" class="mbitq" style="font-size:26px">−</text></g>`;
   c += `<g class="interruptor${op.clicavel ? ' clicavel' : ''}" tabindex="${op.clicavel ? 0 : -1}" role="button" aria-label="Interruptor ${on ? 'fechado' : 'aberto'}"><rect x="370" y="40" width="160" height="110" fill="transparent"/><rect x="385" y="96" width="130" height="28" fill="#f4fbff"/><circle cx="392" cy="110" r="11" fill="#5d6b79"/><circle cx="508" cy="110" r="11" fill="#5d6b79"/><path d="M392,110 L${on ? '508,110' : '488,48'}" stroke="#5d6b79" stroke-width="12" stroke-linecap="round"/></g>`;
-  c += `<text x="450" y="150" text-anchor="middle" class="mrot">${on ? 'caminho fechado' : 'caminho aberto'}</text>`;
+  c += `<text x="300" y="92" text-anchor="middle" class="mrot" style="font-size:22px">${on ? 'ligado' : 'desligado'}</text>`;
   c += lampada(700, 200, on, 1.3);
   if (op.mostraBit) c += `<g transform="translate(450,215)"><rect x="-46" y="-46" width="92" height="92" rx="20" fill="${on ? COR.um : COR.zero}"/><text y="26" text-anchor="middle" class="mbitq" style="font-size:72px">${on ? 1 : 0}</text></g>`;
   if (op.legenda) c += `<g class="legenda-cena"><rect x="60" y="322" width="780" height="50" rx="14" fill="#103765"/><text x="450" y="355" text-anchor="middle" style="font:800 24px var(--ui);fill:#fff">${op.legenda}</text></g>`;
-  if (op.mao) c += maoEm(470, 70);
+  if (op.mao) c += maoEm(525, 92);
   return `<svg viewBox="0 0 900 ${op.legenda !== undefined ? 380 : 330}" class="mcirc${op.mini ? ' mini' : ''}" role="img" aria-label="Circuito com pilha, interruptor e lâmpada">${c}</svg>`;
 }
 
@@ -203,9 +203,38 @@ function cadeia(ents, meio, saida) {
 }
 const ceuNoite = (c) => `<rect x="2" y="2" width="896" height="376" rx="24" fill="#1d2b4a"/>${[[90, 60], [200, 110], [620, 50], [700, 140], [330, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff" opacity=".7"/>`).join('')}` + c;
 const pc = (x, tela, id = '') => `<g transform="translate(${x},0)"><rect x="-120" y="50" width="240" height="160" rx="14" fill="#3c4a59"/><rect x="-106" y="63" width="212" height="134" rx="6" fill="#f4fbff"/>${tela}<rect x="-14" y="210" width="28" height="34" fill="#5d6b79"/><rect x="-70" y="244" width="140" height="12" rx="6" fill="#5d6b79"/><rect x="-100" y="268" width="200" height="22" rx="6" fill="#c9d6e3"/><text x="0" y="36" text-anchor="middle" class="mrot" style="font-size:20px">${id}</text></g>`;
+const CABO2 = 'M170,230 C170,330 300,330 450,330 C600,330 730,330 730,230';
 const CABO = 'M190,290 C190,320 260,330 450,330 C640,330 710,320 710,290';
 const caboTubo = (bits, destaque = -1) => `<rect x="-20" y="120" width="940" height="140" fill="#2f80ed"/><rect x="-20" y="150" width="940" height="80" fill="#cfe6ff"/><rect x="-20" y="120" width="940" height="14" fill="#5b9cf2"/>` + `<g class="${destaque < 0 ? 'corre' : ''}">${bits.map((v, i) => `<g opacity="${destaque < 0 || destaque === i ? 1 : 0.2}">${v ? `<circle cx="${80 + i * 105}" cy="190" r="34" fill="#ffd83d" opacity=".55"/>` : ''}${em(80 + i * 105, 190, 0.8, bitQ(v))}</g>`).join('')}</g>`;
+// ---------- intro do "oi": chat estilo WhatsApp ----------
+function telaChat(enviado) {
+  const letra = (ch, t) => `<tspan opacity="0">${ch}<set attributeName="opacity" to="1" begin="${t}s" fill="freeze"/></tspan>`;
+  let c = `<rect x="90" y="10" width="720" height="400" rx="28" fill="#3c4a59"/><rect x="112" y="32" width="676" height="356" rx="12" fill="#eef7f0"/>`;
+  c += `<rect x="112" y="32" width="676" height="62" rx="12" fill="#1fa463"/><rect x="112" y="70" width="676" height="24" fill="#1fa463"/><circle cx="152" cy="63" r="20" fill="#d6f5e3"/><circle cx="152" cy="57" r="8" fill="#1fa463"/><path d="M138,76 a14,10 0 0 1 28,0" fill="#1fa463"/><text x="186" y="70" style="font:800 22px var(--ui);fill:#fff">Amigo (computador 2)</text>`;
+  if (enviado) c += `<g class="bolha-sobe"><rect x="590" y="200" width="150" height="56" rx="18" fill="#c9f2d4"/><text x="640" y="238" style="font:800 28px var(--ui);fill:#103765">oi</text><text x="690" y="246" style="font:700 14px var(--ui);fill:#2f80ed">✓✓</text></g>`;
+  c += `<rect x="132" y="318" width="540" height="54" rx="27" fill="#fff" stroke="#c9d6e3" stroke-width="3"/>`;
+  c += enviado ? `<text x="160" y="353" style="font:600 22px var(--ui);fill:#a9b6c3">Mensagem</text>` : `<text x="160" y="355" style="font:800 28px var(--ui);fill:#103765">${letra('o', 0.6)}${letra('i', 1.3)}</text><rect x="200" y="327" width="3" height="34" fill="#103765" class="cursor-pisca"/>`;
+  c += `<g class="enviar${enviado ? '' : ' clicavel'}" role="button" tabindex="0" aria-label="Enviar">${enviado ? '' : `<circle cx="728" cy="345" r="42" fill="none" stroke="#ffcc13" stroke-width="7" opacity="0" class="brilho-enviar"><set attributeName="opacity" to="1" begin="1.9s" fill="freeze"/></circle>`}<circle cx="728" cy="345" r="32" fill="#1fa463"/><path d="M714,330 L746,345 L714,360 L719,345 Z" fill="#fff"/></g>`;
+  if (!enviado) c += `<g opacity="0"><set attributeName="opacity" to="1" begin="1.9s" fill="freeze"/>${maoEm(760, 372)}</g>`;
+  const lado = `<g transform="translate(800,150) scale(.55)">${pcMini(0, '', '')}</g><text x="800" y="140" text-anchor="middle" class="mrot" style="font-size:17px">computador 2</text><path d="M640,400 C700,420 800,420 800,280" stroke="#2f80ed" stroke-width="10" fill="none" stroke-linecap="round"/><text x="560" y="438" text-anchor="middle" style="font:800 16px var(--ui);fill:#2f80ed">cabo de rede</text>`;
+  return `<svg viewBox="0 0 900 450" class="mcirc" role="img" aria-label="Janela de conversa no computador 1"><g transform="translate(-60,10) scale(.88)">${c}</g><text x="340" y="14" text-anchor="middle" class="mrot" style="font-size:17px">computador 1 (o seu)</text>${lado}</svg>`;
+}
+const pcMini = (x, tela, rot) => `<g transform="translate(${x},0)"><rect x="-110" y="40" width="220" height="150" rx="14" fill="#3c4a59"/><rect x="-96" y="53" width="192" height="124" rx="6" fill="#f4fbff"/>${tela}<rect x="-12" y="190" width="24" height="30" fill="#5d6b79"/><rect x="-60" y="220" width="120" height="10" rx="5" fill="#5d6b79"/><text x="0" y="28" text-anchor="middle" class="mrot" style="font-size:19px">${rot}</text></g>`;
+const bolhaMini = (x, y) => `<g transform="translate(${x},${y})"><rect x="-38" y="-22" width="76" height="44" rx="14" fill="#c9f2d4"/><text y="10" text-anchor="middle" style="font:900 26px var(--ui);fill:#103765">oi</text></g>`;
+const aparece = (t, conteudo) => `<g opacity="0"><set attributeName="opacity" to="1" begin="${t}s" fill="freeze"/>${conteudo}</g>`;
 const CAMADA = {
+  passoNumero: () => `<text x="450" y="44" text-anchor="middle" class="mrot" style="font-size:22px">no computador 1</text>` + ladrilho(210, 150, 'o', '#fff', '#2f80ed', 100) + ladrilho(210, 280, 'i', '#fff', '#2f80ed', 100) +
+    aparece(0.5, `<path d="M275,150 H500" stroke="#9fb6cc" stroke-width="6"/><path d="M505,150 l-16,-10 v20z" fill="#9fb6cc"/>` + ladrilho(600, 150, '111', '#fff1dd', '#d97a00', 100).replace('font:900 55px', 'font:900 36px')) +
+    aparece(1.3, `<path d="M275,280 H500" stroke="#9fb6cc" stroke-width="6"/><path d="M505,280 l-16,-10 v20z" fill="#9fb6cc"/>` + ladrilho(600, 280, '105', '#fff1dd', '#d97a00', 100).replace('font:900 55px', 'font:900 36px')) +
+    aparece(2, `<g transform="translate(790,215)"><rect x="-70" y="-110" width="140" height="220" rx="12" fill="#fff" stroke="#c9d6e3" stroke-width="3"/><text y="-80" text-anchor="middle" style="font:800 16px var(--ui);fill:#52749b">LISTA</text>${[['h', '104'], ['i', '105'], ['…', '…'], ['n', '110'], ['o', '111']].map(([l, n], k) => `<text x="-40" y="${-45 + k * 34}" style="font:800 20px var(--ui);fill:${l === 'o' || l === 'i' ? '#d97a00' : '#103765'}">${l}</text><text x="10" y="${-45 + k * 34}" style="font:800 20px var(--ui);fill:${l === 'o' || l === 'i' ? '#d97a00' : '#103765'}">${n}</text>`).join('')}</g>`),
+  passoLuzes: () => ladrilho(110, 175, '111', '#fff1dd', '#d97a00', 110).replace('font:900 60.5px', 'font:900 46px') + `<text x="110" y="270" text-anchor="middle" class="mrot" style="font-size:20px">letra o</text>` +
+    BITS_O.map((v, i) => aparece(0.3 + i * 0.25, em(245 + i * 82, 150, 0.85, lampada(0, 0, v, 1)) + em(245 + i * 82, 245, 0.7, bitQ(v)))).join('') ,
+  passoCabo: () => pcMini(170, bolhaMini(0, 115), 'computador 1') + pcMini(730, '', 'computador 2') + `<path d="${CABO2}" stroke="#2f80ed" stroke-width="14" fill="none" stroke-linecap="round"/>` +
+    [...BITS_O.map(v => [v, '#fff']), ...[0, 1, 1, 0, 1, 0, 0, 1].map(v => [v, '#103765'])].map(([v, borda], i, arr) => `<g><g transform="translate(-16,-16)"><rect width="32" height="32" rx="8" fill="${v ? COR.um : COR.zero}" stroke="${borda}" stroke-width="3"/><text x="16" y="23" text-anchor="middle" style="font:900 20px var(--ui);fill:#fff">${v}</text></g><animateMotion dur="7s" begin="-${((i < 8 ? 8 + i : i - 8) * 0.3).toFixed(1)}s" repeatCount="indefinite" path="${CABO2}"/></g>`).join('') + `<path d="M420,300 h50 l-12,-9 m12,9 l-12,9" stroke="#2f80ed" stroke-width="5" fill="none" stroke-linecap="round"/><text x="445" y="290" text-anchor="middle" style="font:800 15px var(--ui);fill:#2f80ed">o "o" vai na frente, o "i" logo atrás</text>` + `<text x="450" y="372" text-anchor="middle" class="mrot" style="font-size:20px;fill:#2f80ed">cabo de rede</text>`,
+  passoChega: () => pcMini(170, bolhaMini(0, 115), 'computador 1') + pcMini(730, aparece(1.8, bolhaMini(0, 115)), 'computador 2') + `<path d="${CABO2}" stroke="#2f80ed" stroke-width="14" fill="none" stroke-linecap="round"/>` +
+    aparece(0.2, `<g transform="translate(560,300)">${BITS_O.map((v, i) => em(-140 + i * 34, 0, 0.42, bitQ(v))).join('')}</g>`) + aparece(0.8, `<text x="560" y="262" text-anchor="middle" style="font:900 24px var(--ui);fill:#d97a00">sinais → 111 → o</text>`),
+  ponte: () => pcMini(170, '', 'computador 1') + pcMini(730, '', 'computador 2') + `<path d="${CABO2}" stroke="#2f80ed" stroke-width="14" fill="none" stroke-linecap="round"/>` + em(170, 115, 0.9, `<rect x="-30" y="-50" width="60" height="100" rx="10" fill="#3c4a59"/><rect x="-30" y="-50" width="60" height="34" rx="10" fill="${COR.um}"/><text y="-25" text-anchor="middle" class="mbitq" style="font-size:26px">+</text>`) + em(730, 120, 0.9, lampada(0, 0, 1, 1.1)) + ``,
+  passoVagao: () => caboTubo(BITS_O, 1) + `<circle cx="185" cy="190" r="62" fill="none" stroke="#103765" stroke-width="7"/><path d="M230,235 l60,60" stroke="#103765" stroke-width="12" stroke-linecap="round"/><text x="450" y="70" text-anchor="middle" class="mrot">dentro do cabo de rede</text>`,
   pcs: () => pc(190, `<g transform="translate(0,130)"><rect x="-60" y="-26" width="120" height="52" rx="16" fill="#1fa463"/><text y="11" text-anchor="middle" style="font:900 30px var(--ui);fill:#fff">oi</text></g>`, 'computador 1') + pc(710, '', 'computador 2') +
     `<path d="${CABO}" stroke="#2f80ed" stroke-width="12" fill="none" stroke-linecap="round"/><text x="450" y="362" text-anchor="middle" class="mrot" style="font-size:18px;fill:#2f80ed">cabo de rede</text>` +
     `<g><rect x="-26" y="-16" width="52" height="32" rx="10" fill="#1fa463"/><text y="9" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">oi</text><animateMotion dur="3s" repeatCount="indefinite" path="${CABO}"/></g>`,
@@ -237,9 +266,9 @@ const CAMADA = {
   ondaClock: () => `<path d="M80,260 H180 V120 H320 V260 H460 V120 H600 V260 H740 V120 H820" stroke="${COR.teal}" stroke-width="10" fill="none" stroke-linejoin="round"/>${[180, 460, 740].map(x => `<circle cx="${x}" cy="90" r="16" fill="#ff8a00"/><text x="${x}" y="70" text-anchor="middle" class="mrot" style="font-size:18px">pulso</text>`).join('')}<text x="450" y="330" text-anchor="middle" class="mrot">clock: um pulso atrás do outro, sem parar</text>`,
   letra8: () => BITS_O.map((v, i) => em(120 + i * 80, 150, 0.95, bitQ(v))).join('') + `<path d="M90,210 Q440,270 750,210" stroke="#9fb6cc" stroke-width="5" fill="none"/>` + ladrilho(420, 300, 'o', '#fff', '#2f80ed', 90) + `<text x="560" y="312" class="mrot">8 bits = 1 letra</text>`,
 };
-function desenharZoom(nome, legenda, i, n, foco = [450, 190], cls = '') {
-  let c = `<rect width="900" height="380" rx="26" fill="#ffffff" stroke="#d6e2ee" stroke-width="3"/><clipPath id="zclip"><rect width="900" height="380" rx="26"/></clipPath><g clip-path="url(#zclip)"><g class="zcena ${cls}" style="transform-origin:${foco[0]}px ${foco[1]}px">${CAMADA[nome]()}</g></g>`;
- c += `<g transform="translate(812,330)"><rect x="-74" y="0" width="150" height="34" rx="17" fill="#e8f1ff"/><circle cx="-54" cy="15" r="8" fill="none" stroke="#2f80ed" stroke-width="3.5"/><path d="M-48,21 l7,7" stroke="#2f80ed" stroke-width="4" stroke-linecap="round"/><text x="14" y="23" text-anchor="middle" style="font:800 16px var(--ui);fill:#2f80ed">zoom ${i + 1} de ${n}</text></g>`;
+function desenharZoom(nome, legenda, i, n, foco, cls = '') {
+  let c = `<rect width="900" height="380" rx="26" fill="#ffffff" stroke="#d6e2ee" stroke-width="3"/><clipPath id="zclip"><rect width="900" height="380" rx="26"/></clipPath><g clip-path="url(#zclip)"><g class="zcena ${cls}" style="transform-origin:${(foco || [450, 190])[0]}px ${(foco || [450, 190])[1]}px">${CAMADA[nome]()}</g></g>`;
+ c += `<g transform="translate(812,330)"><rect x="-74" y="0" width="150" height="34" rx="17" fill="#e8f1ff"/><circle cx="-54" cy="15" r="8" fill="none" stroke="#2f80ed" stroke-width="3.5"/><path d="M-48,21 l7,7" stroke="#2f80ed" stroke-width="4" stroke-linecap="round"/><text x="14" y="23" text-anchor="middle" style="font:800 16px var(--ui);fill:#2f80ed">${foco ? 'zoom' : 'passo'} ${i + 1} de ${n}</text></g>`;
   let H = 460;
   if (legenda) {
     let linhas = [legenda];
@@ -315,7 +344,7 @@ function abrirFase(uid, fi) {
 }
 function barra() {
   const { f, i, combo } = estado;
-  return `<div class="ptopo"><a class="pfechar" href="#m/${modDe(estado.u)}" aria-label="Sair da fase">✕</a><div class="pbarra" role="progressbar" aria-valuenow="${i}" aria-valuemax="${f.telas.length}"><i style="width:${i / f.telas.length * 100}%"></i></div>${combo > 1 ? `<span class="pcombo">🔥 ${combo} acertos seguidos</span>` : ''}</div><div class="pfase">FASE ${estado.fi + 1} · ${f.nome.toUpperCase()}</div>`;
+  return `<div class="ptopo"><a class="pfechar" href="#m/${modDe(estado.u)}" aria-label="Sair da fase">✕</a><div class="pbarra" role="progressbar" aria-valuenow="${i}" aria-valuemax="${f.telas.length}"><i style="width:${(i + (estado.t && estado.t.camadas ? estado.etapa / estado.t.camadas.length : 0)) / f.telas.length * 100}%"></i></div><span class="pcombo${combo > 1 ? '' : ' vazio'}">🔥 ${Math.max(combo, 2)} acertos seguidos</span></div><div class="pfase">FASE ${estado.fi + 1} · ${f.nome.toUpperCase()}</div>`;
 }
 function rodape(html, cls = '') { return `<footer class="prod ${cls}">${html}</footer>`; }
 function botaoP(txt, cls = '', dis = false) { return `<button class="pbt ${cls}" id="pbt" ${dis ? 'disabled' : ''}>${txt}</button>`; }
@@ -327,7 +356,7 @@ function tela() {
   estado.circ = t.circ ? JSON.parse(JSON.stringify(t.circ)) : null;
   clearInterval(relogio); relogio = null;
   estado.lamp = t.bits ? Array(t.bits).fill(0) : null; estado.mem = { dado: 0, q: 0, n: 0, pulsos: 0, auto: false, ...(t.inicio && typeof t.inicio === 'object' ? t.inicio : {}) };
-  estado.tab = [null, null, null, null]; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
+  estado.tab = [null, null, null, null]; estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
   render();
 }
 function instr(t) { return `<h1 class="pinstr">${t}</h1>`; }
@@ -339,10 +368,10 @@ function render() {
     rod = rodape(continuar);
   } else if (t.tipo === 'energia') {
     const et = t.etapas[estado.etapa] || t.etapas.at(-1), visto = estado.vistos;
-    corpo = instr(estado.resp ? 'Você descobriu!' : et.instr) + `<div class="ppalco">${circuitoEnergia(estado.on, { clicavel: !estado.resp, mostraBit: visto.has(estado.on), legenda: estado.legenda || '', mao: !t.semMao && !estado.resp && !estado.bloqueio ? true : estado.dica })}</div>`;
+    corpo = instr(estado.resp ? (t.fim || 'Você mandou 1 e 0!') : estado.festa || estado.bloqueio ? 'Muito bem! ✓' : et.instr) + `<div class="ppalco">${circuitoEnergia(estado.on, { clicavel: !estado.resp, mostraBit: visto.has(estado.on), legenda: estado.legenda || '', mao: !t.semMao && !estado.resp && !estado.bloqueio ? true : estado.dica })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque no interruptor' : `Clique no interruptor ou aperte ${kbd('Espaço')}`}</span><span class="pdica">etapa ${Math.min(estado.etapa + 1, t.etapas.length)} de ${t.etapas.length}</span>`);
   } else if (t.tipo === 'conceito') {
-    corpo = instr('Novo conceito') + `<div class="ppalco"><div class="pcartao"><div class="pfig">${figura(t.figura)}</div><div><span class="petq">${icone('ideia')} ${t.nome}</span><p>${t.frase}</p></div></div></div>`;
+    corpo = instr(t.titulo || 'Novo conceito') + `<div class="ppalco"><div class="pcartao"><div class="pfig">${figura(t.figura)}</div><div><span class="petq">${icone('ideia')} ${t.nome}</span><p>${t.frase}</p></div></div></div>`;
     rod = rodape(continuar);
   } else if (t.tipo === 'toque') {
     const chs = estado.circ.nos.filter(n => n.tipo === 'chave'), ch = chs.find(n => n.id === t.mao) || chs[0];
@@ -365,11 +394,14 @@ function render() {
     const mao = t.semMao || estado.resp || estado.bloqueio ? '' : et.acao === 'dado' ? 'dado' : 'pulso';
     corpo = instr(estado.resp ? 'Você descobriu!' : et.instr) + `<div class="ppalco">${desenharMemo(t.modo, estado.mem, { clicavel: !estado.resp, clock: t.clock, legenda: estado.legenda || '', mao })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nas peças' : `${t.modo === 'dado' ? `${kbd('1')} muda o dado · ` : ''}${kbd('Espaço')} ${t.clock ? 'liga o clock' : 'dá um pulso'}`}</span><span class="pdica">etapa ${Math.min(estado.etapa + 1, t.etapas.length)} de ${t.etapas.length}</span>`);
+  } else if (t.tipo === 'chat') {
+    corpo = instr(estado.enviado ? 'Enviado! Mas o que acontece por dentro?' : 'Mande "oi" para o seu amigo.') + `<div class="ppalco">${telaChat(estado.enviado)}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque no botão verde de enviar' : `Clique no botão de enviar ou aperte ${kbd('Enter')}`}</span>`);
   } else if (t.tipo === 'zoom') {
     const k = estado.etapa, cam = t.camadas[k], ultima = k === t.camadas.length - 1;
     corpo = instr(cam.titulo) + `<div class="ppalco">${desenharZoom(cam.cena, cam.legenda, k, t.camadas.length, cam.foco, estado.zchega ? 'zchega' : '')}</div>`;
     estado.zchega = false;
-    rod = rodape(`<span class="pdica">${toqueTela ? '' : `Aperte ${kbd('→')} para ${ultima ? 'continuar' : 'dar zoom'}`}</span>` + botaoP(ultima ? 'CONTINUAR' : 'ZOOM 🔍'));
+    rod = rodape(`<span class="pdica">${toqueTela ? '' : `Aperte ${kbd('→')} para ${ultima ? 'continuar' : cam.foco ? 'dar zoom' : 'ver o próximo passo'}`}</span>` + botaoP(ultima ? 'CONTINUAR' : cam.foco ? 'ZOOM 🔍' : 'PRÓXIMO PASSO', 'chama'));
   } else if (t.tipo === 'tabela') {
     const linhas = [[0, 0], [0, 1], [1, 0], [1, 1]];
     corpo = instr(t.instr) + `<div class="ppalco plado"><div class="pmini">${figura('p-' + t.porta)}</div><table class="ptab" style="--c:${COR[t.porta]}"><thead><tr><th>${t.rot ? t.rot[0] : 'A'}</th><th>${t.rot ? t.rot[1] : 'B'}</th><th>${t.rot ? t.rot[2] : 'sai'}</th></tr></thead><tbody>${linhas.map(([a, b], r) => {
@@ -390,7 +422,7 @@ function render() {
   }
   if (estado.resp) {
     const ok = estado.resp === 'ok';
-    rod = rodape(`<div class="pmsg"><span class="pselo">${icone(ok ? 'check' : 'pergunta')}</span><div><b>${ok ? ['Isso!', 'Muito bem!', 'Mandou bem!'][estado.i % 3] : 'Quase!'}</b><span>${ok ? t.ok : t.erro}</span></div></div>` + botaoP(ok ? 'CONTINUAR' : 'TENTAR DE NOVO', ok ? 'verde' : 'vermelho'), ok ? 'ok' : 'erro');
+    rod = rodape(`<div class="pmsg"><span class="pselo">${icone(ok ? 'check' : 'pergunta')}</span><div><b>${ok ? ['Isso!', 'Muito bem!', 'Mandou bem!'][estado.i % 3] : 'Quase!'}</b><span>${ok ? t.ok.replace(/^Isso! /, '') : t.erro}</span></div></div>` + botaoP(ok ? 'CONTINUAR' : 'TENTAR DE NOVO', ok ? 'verde' : 'vermelho'), ok ? 'ok' : 'erro');
   }
   app.innerHTML = `<div class="pjogo">${barra()}${corpo}${rod}</div>`;
   ligarTela();
@@ -411,6 +443,7 @@ function verificar() {
 }
 function principal() {
   const t = estado.t;
+  if (t.tipo === 'chat' && !estado.resp) return enviarChat();
   if (t.tipo === 'zoom' && !estado.resp && estado.etapa < t.camadas.length - 1) {
     if (estado.zanim) return;
     const g = app.querySelector('.zcena'), foco = t.camadas[estado.etapa].foco;
@@ -428,6 +461,11 @@ function mexerChave(id) {
   n.v = 1 - n.v; estado.mexeu++; tocar('liga');
   const val = avaliar(estado.circ);
   if (estado.t.alvo({ mexeu: estado.mexeu, val })) { render(); setTimeout(() => responder(true), 350); } else render();
+}
+function enviarChat() {
+  if (estado.enviado) return;
+  estado.enviado = true; tocar('liga'); render();
+  setTimeout(() => responder(true), 1100);
 }
 function mexerLamp(i) {
   if (estado.resp || !estado.lamp || i >= estado.lamp.length) return;
@@ -463,6 +501,8 @@ function mexerInterruptor() {
   if (et && estado.on === et.quer) {
     estado.vistos.add(estado.on); estado.legenda = et.legenda; estado.etapa++;
     if (estado.etapa >= t.etapas.length) { estado.bloqueio = true; render(); setTimeout(() => responder(true), 1300); return; }
+    estado.festa = true; estado.bloqueio = true; render();
+    setTimeout(() => { if (estado && estado.t === t) { estado.festa = false; estado.bloqueio = false; estado.legenda = ''; render(); } }, 1600); return;
   }
   render();
 }
@@ -488,6 +528,7 @@ function ligarTela() {
     estado.sel = b.dataset.k !== undefined ? Number(b.dataset.k) : b.dataset.v === 'true'; render();
   }));
   app.querySelectorAll('.pino').forEach(c => c.addEventListener('click', () => clicarPino(c.dataset.id, c.dataset.lado, Number(c.dataset.k || 0))));
+  app.querySelectorAll('.enviar.clicavel').forEach(g => g.addEventListener('click', enviarChat));
   app.querySelectorAll('.lamp.clicavel').forEach(g => g.addEventListener('click', () => mexerLamp(Number(g.dataset.i))));
   app.querySelectorAll('.memo-dado.clicavel').forEach(g => g.addEventListener('click', () => acaoMemo('dado')));
   app.querySelectorAll('.memo-pulso.clicavel').forEach(g => g.addEventListener('click', () => acaoMemo(estado.t.clock ? 'clock' : 'pulso')));
