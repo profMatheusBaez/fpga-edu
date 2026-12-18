@@ -5,12 +5,13 @@ import { MODULO_SOMA, MODULO_HEX } from './licoes-numeros.js';
 import { MODULO_NAND } from './licoes-nand.js';
 import { MODULO_CONV, MODULO_SUB, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC } from './licoes-numeros2.js';
 import { MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR } from './licoes-nand2.js';
+import { MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C } from './licoes-tabela.js';
 import { MODULO_NOT } from './licoes-not.js';
 import { MODULO_BIT } from './licoes-bit.js';
 import { MODULO_AND, MODULO_OR, MODULO_XOR } from './licoes-portas.js';
 import { MODULO_BIN, MODULO_MEM } from './licoes-tempo.js';
 const UNIDADES = [MODULO_BIT, MODULO_NOT, MODULO_AND, MODULO_OR, MODULO_XOR];
-const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_MEM];
+const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_MEM];
 import { tocar, sons, alternarMudo } from './sons.js';
 
 const $ = s => document.querySelector(s);
@@ -43,7 +44,7 @@ const MODULOS = [
   { id: 'binario', cor: '#d97a00', fundo: '#fff1dd', titulo: 'Números binários', txt: 'Conte e some com luzes: cada lâmpada vale 8, 4, 2 ou 1.', unidades: [MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB] },
   { id: 'hexa', cor: '#8b4fd8', fundo: '#f1ecfb', titulo: 'Octal e hexadecimal', txt: 'Apelidos curtos para os bits: 1010 0101 vira A5.', unidades: [MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC] },
   { id: 'nandnor', cor: '#d9822b', fundo: '#fff1e4', titulo: 'NAND e NOR', txt: 'As portas do contrário. E a porta que faz todas.', unidades: [MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR] },
-  { id: 'tabela', titulo: 'Tabela verdade e expressões', txt: 'Escrever um circuito como uma conta: A · B, A + B.', breve: true },
+  { id: 'tabela', titulo: 'Tabela verdade e expressões', txt: 'Escrever um circuito como uma conta: A · B, A + B.', unidades: [MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C] },
   { id: 'simplificar', titulo: 'Simplificar circuitos', txt: 'O mesmo resultado com menos portas.', breve: true },
   { id: 'somador', titulo: 'O somador', txt: 'Portas que fazem conta: uma calculadora de 4 bits.', breve: true },
   { id: 'mux', titulo: 'Escolher e decodificar', txt: 'Multiplexador, decodificador e o display de 7 segmentos.', breve: true },
@@ -386,6 +387,15 @@ Object.assign(CAMADA, {
     aparece(1.2, `<text x="620" y="270" text-anchor="middle" style="font:900 28px var(--ui);fill:#148a32">3 lâmpadas: 0 até 7</text><text x="620" y="310" text-anchor="middle" style="font:800 22px var(--ui);fill:#52749b">8 números, como os braços do polvo</text>`),
   dezenas: () => `<text x="450" y="40" text-anchor="middle" class="mrot" style="font-size:22px">pacotes de 10 balas</text>` + [0, 1].map(i => `<g transform="translate(${200 + i * 140},170)"><rect x="-50" y="-70" width="100" height="140" rx="14" fill="#2f80ed"/><text y="14" text-anchor="middle" style="font:900 40px var(--ui);fill:#fff">10</text></g>`).join('') + Array.from({ length: 5 }, (_, i) => `<circle cx="${520 + i * 50}" cy="170" r="20" fill="#ffd83d" stroke="#d9a400" stroke-width="3"/>`).join('') +
     `<text x="610" y="240" text-anchor="middle" style="font:800 22px var(--ui);fill:#52749b">5 soltas</text>` + aparece(0.6, `<text x="450" y="330" text-anchor="middle" style="font:900 34px var(--ui);fill:#2f80ed">25 = 2 pacotes de 10 + 5</text>`),
+  votacao: (v = [1, 1, 0]) => v.map((x, i) => `<g transform="translate(${170 + i * 200},150)"><circle cy="-40" r="42" fill="${['#ffcf9e', '#c98d5f', '#f2c4a0'][i]}"/><rect x="-55" y="5" width="110" height="110" rx="40" fill="${['#2f80ed', '#1fa463', '#e2467f'][i]}"/><circle cy="60" r="44" fill="#fff"/><g transform="translate(0,${x ? 66 : 58}) rotate(${x ? 0 : 180}) scale(1.3)"><path d="M-14,10 v-20 q0,-14 10,-22 l6,4 q-4,8 -2,16 h16 q8,0 8,8 l-4,18 q-2,6 -8,6 h-26z" fill="${x ? '#1fa463' : '#e2467f'}"/></g><text y="-95" text-anchor="middle" style="font:900 22px var(--ui);fill:#103765">${['Ana', 'Bia', 'Caio'][i]}</text><text y="155" text-anchor="middle" style="font:900 22px var(--ui);fill:${x ? '#148a32' : '#c2185b'}">${x ? 'quer (1)' : 'não quer (0)'}</text></g>`).join('') +
+    aparece(0.6, `<g transform="translate(790,150)"><rect x="-80" y="-50" width="160" height="100" rx="18" fill="${v.reduce((a, b) => a + b) >= 2 ? '#1fa463' : '#c2185b'}"/><text y="-8" text-anchor="middle" style="font:800 18px var(--ui);fill:#fff">${v.reduce((a, b) => a + b)} de 3 querem</text><text y="30" text-anchor="middle" style="font:900 28px var(--ui);fill:#fff">${v.reduce((a, b) => a + b) >= 2 ? 'VÃO!' : 'NÃO VÃO'}</text></g>`),
+  jeitos: () => `<text x="230" y="44" text-anchor="middle" class="mrot" style="font-size:22px">2 chaves</text><text x="660" y="44" text-anchor="middle" class="mrot" style="font-size:22px">3 chaves</text>` +
+    [0, 1, 2, 3].map(r => `<text x="230" y="${100 + r * 38}" text-anchor="middle" style="font:900 30px var(--ui);fill:#103765;letter-spacing:.3em">${r.toString(2).padStart(2, '0')}</text>`).join('') + `<text x="230" y="290" text-anchor="middle" style="font:900 28px var(--ui);fill:#2f80ed">4 jeitos</text>` +
+    Array.from({ length: 8 }, (_, r) => aparece(0.3 + r * 0.15, `<text x="${600 + Math.floor(r / 4) * 130}" y="${100 + (r % 4) * 38}" text-anchor="middle" style="font:900 30px var(--ui);fill:#103765;letter-spacing:.3em">${r.toString(2).padStart(3, '0')}</text>`)).join('') + aparece(1.6, `<text x="660" y="290" text-anchor="middle" style="font:900 28px var(--ui);fill:#8b4fd8">8 jeitos</text><text x="450" y="350" text-anchor="middle" class="mrot">cada chave a mais DOBRA os jeitos</text>`),
+  circExpr: () => em(120, 110, 0.7, bitQ(1)) + `<text x="70" y="118" class="mrot">A</text>` + em(120, 250, 0.7, bitQ(1)) + `<text x="70" y="258" class="mrot">B</text>` + fioArte('M145,110 C200,110 200,160 270,160', 1, 7) + fioArte('M145,250 C200,250 200,200 270,200', 1, 7) + em(320, 180, 1.1, portaBox('and')) + fioArte('M372,180 H450', 1, 7) + em(495, 172, 1.1, ledArte(1)) +
+    aparece(0.6, `<path d="M560,180 H620" stroke="#9fb6cc" stroke-width="6"/><path d="M628,180 l-14,-9 v18z" fill="#9fb6cc"/><text x="740" y="200" text-anchor="middle" style="font:900 64px var(--ui);fill:${COR.and}">A · B</text><text x="740" y="260" text-anchor="middle" class="mrot" style="font-size:20px">"A e B"</text>`),
+  bolo: () => `<text x="450" y="50" text-anchor="middle" class="mrot" style="font-size:22px">na matemática</text><g transform="translate(220,190)"><rect x="-150" y="-90" width="300" height="180" rx="16" fill="#fff" stroke="#c9d6e3" stroke-width="4"/><text x="-120" y="-30" style="font:800 24px var(--ui);fill:#52749b">"duas vezes três,</text><text x="-120" y="10" style="font:800 24px var(--ui);fill:#52749b">mais um"</text></g>` +
+    aparece(0.5, `<path d="M390,190 H500" stroke="#9fb6cc" stroke-width="6"/><path d="M508,190 l-14,-9 v18z" fill="#9fb6cc"/><text x="680" y="210" text-anchor="middle" style="font:900 64px var(--ui);fill:#d97a00">2 × 3 + 1</text><text x="680" y="265" text-anchor="middle" class="mrot" style="font-size:20px">o mesmo, em poucos símbolos</text>`),
   microAndT: () => cadeia([['tampa fechada', 1], ['botão apertado', 1]], ['AND', COR.and, 'and'], ['liga!', 1]),
   microNand: () => cadeia([['tampa fechada', 1], ['botão apertado', 1]], ['NAND', COR.nand, 'nand'], ['luz "pode abrir"', 0]),
   microNand0: () => cadeia([['tampa aberta', 0], ['botão apertado', 1]], ['NAND', COR.nand, 'nand'], ['luz "pode abrir"', 1]),
@@ -416,6 +426,8 @@ function figura(nome) {
   if (ls) { const men = ls[1] === 'm', n = ls[2].length, a = parseInt(ls[2], 2), b = parseInt(ls[3], 2), r = ls[6] ? (men ? a - b : a + b) : -1; return desenharConta(a, b, n, r < 0 ? null : Array.from({ length: men ? n : n + 1 }, (_, j) => (r >> ((men ? n - 1 : n) - j)) & 1), { sinal: men ? '-' : '+', vaium: !!ls[4], dec: !!ls[5], mini: true, pesos: !ls[7] }); }
   const lc = /^cor-([0-9A-F]{6})$/.exec(nome);
   if (lc) return `<svg viewBox="0 0 220 170"><rect x="10" y="10" width="200" height="110" rx="18" fill="#${lc[1]}" stroke="#c9d6e3" stroke-width="3"/><text x="110" y="156" text-anchor="middle" style="font:900 26px var(--ui);fill:#103765">${lc[1]}</text></svg>`;
+  const lx = /^x-(.+)$/.exec(nome);
+  if (lx) return `<svg viewBox="0 0 420 140"><rect x="6" y="6" width="408" height="128" rx="22" fill="#f1ecfb" stroke="#8b4fd8" stroke-width="4"/><text x="210" y="92" text-anchor="middle" style="font:900 54px var(--ui);fill:#103765">${lx[1].replace(/~(\w)/g, '<tspan text-decoration="overline">$1</tspan>')}</text></svg>`;
   const lnum = /^n-(.+)$/.exec(nome);
   if (lnum) return `<svg viewBox="0 0 320 160"><rect x="10" y="10" width="300" height="140" rx="22" fill="#fff1dd" stroke="#d97a00" stroke-width="4"/><text x="160" y="105" text-anchor="middle" style="font:900 64px var(--ui);fill:#103765">${lnum[1]}</text></svg>`;
   if (lb) return desenharLamp([...lb[1]].map(Number), { pesos: !!lb[2], soma: !!lb[3], mini: true });
@@ -428,6 +440,7 @@ function figura(nome) {
 const FIG = {
   notand: () => `<svg viewBox="0 0 560 200">${em(45, 55, 0.8, bitQ(0))}${fioArte('M72,55 H120', 0, 7)}${em(165, 55, 0.85, notBox)}${fioArte('M205,55 C260,55 260,80 300,80', 1, 7)}${em(45, 145, 0.8, bitQ(1))}${fioArte('M72,145 C200,145 200,120 300,120', 1, 7)}${em(345, 100, 1, portaBox('and'))}${fioArte('M395,100 H450', 1, 7)}${em(495, 96, 1.1, ledArte(1))}</svg>`,
   'p-and': () => figPorta('and'), 'p-or': () => figPorta('or'),
+  votos: () => `<svg viewBox="0 0 900 380">${CAMADA.votacao()}</svg>`,
   'tres-nand': () => tresFig('nand'), 'tres-nor': () => tresFig('nor'),
   letrasHex: () => `<svg viewBox="0 0 900 320">${CAMADA.letrasHex()}</svg>`,
   somador: () => `<svg viewBox="0 0 640 260">${em(60, 80, 0.8, bitQ(1))}${em(60, 180, 0.8, bitQ(1))}${fioArte('M90,80 H200', 1, 7)}${fioArte('M90,180 H200', 1, 7)}<rect x="200" y="30" width="230" height="200" rx="22" fill="#263445"/><text x="315" y="62" text-anchor="middle" style="font:900 18px var(--ui);fill:#cfe2f3;letter-spacing:.1em">SOMADOR</text>${em(280, 120, 1, simbolo('xor', COR.xor))}${em(280, 185, 1, simbolo('and', COR.and))}<text x="370" y="128" text-anchor="middle" style="font:800 15px var(--ui);fill:#cfe2f3">fica</text><text x="370" y="193" text-anchor="middle" style="font:800 15px var(--ui);fill:#ffcc13">vai um</text>${fioArte('M430,90 H520', 0, 7)}${fioArte('M430,170 H520', 1, 7)}${em(565, 90, 0.8, bitQ(0))}${em(565, 170, 0.8, bitQ(1))}<text x="565" y="240" text-anchor="middle" class="mrot" style="font-size:18px">1 + 1 = 10</text></svg>`,
@@ -466,6 +479,8 @@ const CENAS = {
 Object.assign(CENAS, {
   carro: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.carro()}</svg>`,
   moedas: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#1d2b4a"/><rect x="200" y="50" width="500" height="230" rx="24" fill="#263445" stroke="#52749b" stroke-width="6"/><text x="450" y="100" text-anchor="middle" style="font:900 26px var(--ui);fill:#ffcc13;letter-spacing:.2em">MOEDAS</text>${[1, 1, 0, 1].map((v, i) => em(300 + i * 100, 185, 1, lampada(0, 0, v, 0.9))).join('')}<text x="450" y="340" text-anchor="middle" style="font:900 48px var(--ui);fill:#ffcc13">13 moedas</text></svg>`,
+  alarme3: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#e8eef6"/><path d="M200,330 V170 L450,60 L700,170 V330 Z" fill="#fff" stroke="#9fb6cc" stroke-width="6"/><rect x="410" y="230" width="80" height="100" rx="8" fill="#2f80ed"/><rect x="260" y="200" width="90" height="70" rx="8" fill="#bfe3ff" stroke="#2f80ed" stroke-width="4"/>${[['A', 140, 120, 'chave'], ['B', 450, 205, 'porta'], ['C', 305, 175, 'janela']].map(([l, x, y, r]) => `<g transform="translate(${x},${y})"><circle r="24" fill="#ff8a00"/><text y="9" text-anchor="middle" style="font:900 24px var(--ui);fill:#fff">${l}</text><text y="48" text-anchor="middle" style="font:800 16px var(--ui);fill:#103765">${r}</text></g>`).join('')}<g transform="translate(600,120)"><path d="M-30,20 h60 l-8,-12 v-22 a22,22 0 0 0 -44,0 v22z" fill="#ffcc13" stroke="#c78f00" stroke-width="4"/><text y="60" text-anchor="middle" class="mrot" style="font-size:18px">sirene</text></g></svg>`,
+  votacao: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#fff8ec"/>${CAMADA.votacao()}</svg>`,
   camisa: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#dff1ff"/><path d="M330,80 L390,60 Q450,90 510,60 L570,80 L640,150 L590,190 L570,170 V330 H330 V170 L310,190 L260,150 Z" fill="#2f80ed" stroke="#1d5fc0" stroke-width="5"/><text x="450" y="250" text-anchor="middle" style="font:900 110px var(--ui);fill:#fff">23</text></svg>`,
   cartas: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#ffe3ee"/>${CAMADA.cartas()}</svg>`,
   figurinhas: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#f1ecfb"/>${CAMADA.figurinhas()}</svg>`,
@@ -496,9 +511,13 @@ function tela() {
   clearInterval(relogio); relogio = null;
   estado.lamp = t.bits ? Array(t.bits).fill(0) : null; estado.mem = { dado: 0, q: 0, n: 0, pulsos: 0, auto: false, ...(t.inicio && typeof t.inicio === 'object' ? t.inicio : {}) };
   if (t.tipo === 'chat') [[600, 'tecla'], [1300, 'tecla'], [1900, 'brilho']].forEach(([ms, som]) => setTimeout(() => { if (estado && estado.t === t && !estado.enviado) tocar(som); }, ms));
-  estado.tab = [null, null, null, null]; estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
+  estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
   render();
 }
+// tabela verdade: 2 ou 3 entradas, linhas na ordem da contagem binária
+const linhasDe = t => Array.from({ length: 2 ** (t.n || 2) }, (_, r) => Array.from({ length: t.n || 2 }, (_, k) => (r >> ((t.n || 2) - 1 - k)) & 1));
+const saidaDe = t => t.f || (e => FAZ[t.porta](e[0], e[1]));
+window.__saida = (r) => saidaDe(estado.t)(linhasDe(estado.t)[r]);
 function instr(t) { return `<h1 class="pinstr">${t}</h1>`; }
 function render() {
   const t = estado.t; let corpo = '', rod = '';
@@ -546,13 +565,14 @@ function render() {
     estado.zchega = false;
     rod = rodape(`<span class="pdica">${toqueTela ? '' : `Aperte ${kbd('→')} para ${ultima ? 'continuar' : cam.foco ? 'dar zoom' : 'ver o próximo passo'}`}</span>` + botaoP(ultima ? 'CONTINUAR' : cam.foco ? 'ZOOM 🔍' : 'PRÓXIMO PASSO', 'chama'));
   } else if (t.tipo === 'tabela') {
-    const linhas = [[0, 0], [0, 1], [1, 0], [1, 1]];
-    corpo = instr(t.instr) + `<div class="ppalco plado"><div class="pmini">${figura('p-' + t.porta)}</div><table class="ptab" style="--c:${COR[t.porta]}"><thead><tr><th>${t.rot ? t.rot[0] : 'A'}</th><th>${t.rot ? t.rot[1] : 'B'}</th><th>${t.rot ? t.rot[2] : 'sai'}</th></tr></thead><tbody>${linhas.map(([a, b], r) => {
-      const dado = t.dadas && t.dadas.includes(r), v = dado ? FAZ[t.porta](a, b) : estado.tab[r];
-      return `<tr><td>${bitMini(a)}</td><td>${bitMini(b)}</td><td>${dado ? bitMini(v) : `<button class="tcel${v === null ? ' vazia' : ''}" data-r="${r}" aria-label="Linha ${r + 1}">${v === null ? '?' : bitMini(v)}${toqueTela ? '' : kbd(r + 1)}</button>`}</td></tr>`;
+    const linhas = linhasDe(t), sai = saidaDe(t), n = linhas[0].length, cor = COR[t.porta] || '#8b4fd8';
+    const rot = t.rot || [...'ABC'.slice(0, n), 'sai'];
+    corpo = instr(t.instr) + `<div class="ppalco plado"><div class="pmini">${figura(t.figura || 'p-' + t.porta)}</div><table class="ptab${n > 2 ? ' t3' : ''}" style="--c:${cor}"><thead><tr>${rot.map(r => `<th>${r}</th>`).join('')}</tr></thead><tbody>${linhas.map((ent, r) => {
+      const dado = t.dadas && t.dadas.includes(r), v = dado ? sai(ent) : estado.tab[r];
+      return `<tr>${ent.map(x => `<td>${bitMini(x)}</td>`).join('')}<td>${dado ? bitMini(v) : `<button class="tcel${v === null ? ' vazia' : ''}" data-r="${r}" aria-label="Linha ${r + 1}">${v === null ? '?' : bitMini(v)}${toqueTela || v !== null ? '' : kbd(r + 1)}</button>`}</td></tr>`;
     }).join('')}</tbody></table></div>`;
     const cheia = linhas.every((_, r) => (t.dadas && t.dadas.includes(r)) || estado.tab[r] !== null);
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque no ? para trocar entre 0 e 1' : `Clique no ? ou aperte ${[1, 2, 3, 4].map(kbd).join(' ')}`}</span>` + botaoP('VERIFICAR', cheia ? '' : 'cinza', !cheia));
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque no ? para trocar entre 0 e 1' : `Clique no ? ou aperte ${linhas.map((_, k) => kbd(k + 1)).join(' ')}`}</span>` + botaoP('VERIFICAR', cheia ? '' : 'cinza', !cheia));
   } else if (t.tipo === 'montar') {
     const falta = t.alvoFios.find(al => !estado.circ.fios.some(f => casa(f, al)));
     let mao = '';
@@ -582,7 +602,7 @@ function verificar() {
   if (t.tipo === 'escolha' && estado.sel !== null) responder(estado.sel === t.certa);
   else if (t.tipo === 'simnao' && estado.sel !== null) responder(estado.sel === t.certa);
   else if (t.tipo === 'lampadas' || t.tipo === 'conta') responder(estado.lamp.reduce((s, v, i) => s + v * 2 ** (estado.lamp.length - 1 - i), 0) === t.alvo);
-  else if (t.tipo === 'tabela') responder([[0, 0], [0, 1], [1, 0], [1, 1]].every(([a, b], r) => (t.dadas && t.dadas.includes(r)) || estado.tab[r] === FAZ[t.porta](a, b)));
+  else if (t.tipo === 'tabela') { const sai = saidaDe(t); responder(linhasDe(t).every((ent, r) => (t.dadas && t.dadas.includes(r)) || estado.tab[r] === sai(ent))); }
 }
 function principal() {
   const t = estado.t;
@@ -596,7 +616,7 @@ function principal() {
     return;
   }
   if (estado.resp === 'ok' || t.tipo === 'historia' || t.tipo === 'conceito' || t.tipo === 'zoom') { tocar('clique'); estado.i++; return tela(); }
-  if (estado.resp === 'erro') { estado.resp = null; estado.sel = null; if (t.tipo === 'tabela') estado.tab = [null, null, null, null]; if (t.tipo === 'montar' || t.tipo === 'toque') estado.circ = JSON.parse(JSON.stringify(t.circ)); return render(); }
+  if (estado.resp === 'erro') { estado.resp = null; estado.sel = null; if (t.tipo === 'tabela') estado.tab = linhasDe(t).map(() => null); if (t.tipo === 'montar' || t.tipo === 'toque') estado.circ = JSON.parse(JSON.stringify(t.circ)); return render(); }
   verificar();
 }
 function mexerChave(id) {
@@ -704,7 +724,7 @@ document.addEventListener('keydown', e => {
     if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); mexerChave((chs.find(n => n.id === t.mao) || chs[0]).id); }
     else if (/^[1-9]$/.test(e.key) && chs[Number(e.key) - 1]) mexerChave(chs[Number(e.key) - 1].id);
   }
-  if (t.tipo === 'tabela' && /^[1-4]$/.test(e.key)) mexerCelula(Number(e.key) - 1);
+  if (t.tipo === 'tabela' && /^[1-8]$/.test(e.key) && Number(e.key) <= estado.tab.length) mexerCelula(Number(e.key) - 1);
   if ((t.tipo === 'lampadas' || t.tipo === 'conta') && /^[1-9]$/.test(e.key)) mexerLamp(Number(e.key) - 1);
   if (t.tipo === 'memo') { if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); acaoMemo(t.clock ? 'clock' : 'pulso'); } else if (e.key === '1') acaoMemo('dado'); }
   if (t.tipo === 'escolha' && /^[1-9]$/.test(e.key) && Number(e.key) <= t.ops.length) { estado.sel = Number(e.key) - 1; tocar('clique'); render(); }

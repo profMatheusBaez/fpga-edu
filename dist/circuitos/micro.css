@@ -126,3 +126,8 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 @keyframes vaipula{0%{opacity:0}100%{opacity:1}}
 .mlamp.mconta{max-height:58vh}
 @media (prefers-reduced-motion:reduce){.mconta .vaium{animation:none}}
+/* tabela de 3 entradas (8 linhas): mais compacta */
+.ptab.t3{border-spacing:8px 4px}.ptab.t3 .bmini{width:40px;height:40px;font-size:20px;border-radius:10px}.ptab.t3 .tcel{height:44px;width:64px}
+/* expressão booleana: barra em cima = NOT */
+.nbar{display:inline-block;border-top:3px solid currentColor;line-height:1.05;padding-top:1px}
+.expr{font:900 1.3em var(--ui);letter-spacing:.04em;white-space:nowrap}
