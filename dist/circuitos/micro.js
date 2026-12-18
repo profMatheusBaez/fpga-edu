@@ -2,6 +2,8 @@
 import { COR, icone, chaveArte, simbolo, ledArte, fioArte, faixaZona } from './arte.js';
 import { CAPAS } from './capas.js';
 import { MODULO_NOT } from './licoes-not.js';
+import { MODULO_BIT } from './licoes-bit.js';
+const UNIDADES = [MODULO_BIT, MODULO_NOT];
 import { tocar, sons, alternarMudo } from './sons.js';
 
 const $ = s => document.querySelector(s);
@@ -19,7 +21,7 @@ const feitasOficina = (() => { try { return new Set(JSON.parse(localStorage.getI
 
 // ---------- módulos da home ----------
 const MODULOS = [
-  { id: 'portas', tag: 'MÓDULO 1', cor: '#2f80ed', fundo: '#e8f1ff', titulo: 'Bits e portas lógicas', txt: 'O bit é energia no fio. As portas decidem o que acende.', unidades: [MODULO_NOT] },
+  { id: 'portas', tag: 'MÓDULO 1', cor: '#2f80ed', fundo: '#e8f1ff', titulo: 'Bits e portas lógicas', txt: 'O bit é energia no fio. As portas decidem o que acende.', unidades: UNIDADES },
   { id: 'binario', tag: 'MÓDULO 2', cor: '#d97a00', fundo: '#fff1dd', titulo: 'Números binários', txt: 'Conte com luzes: cada lâmpada vale 8, 4, 2 ou 1.', oficina: 'm0-bin-1' },
   { id: 'tempo', tag: 'MÓDULO 3', cor: '#148a32', fundo: '#e1f9e9', titulo: 'Tempo e memória', txt: 'O clock bate, a memória guarda, o LED pisca.', oficina: 'm0-memoria' },
   { id: 'cpu', tag: 'EM BREVE', cor: '#8b4fd8', fundo: '#f1ecfb', titulo: 'O processador', txt: 'Juntar tudo e montar uma CPU de verdade.', breve: true },
@@ -48,14 +50,16 @@ function home() {
 function modulo(id) {
   const m = MODULOS.find(x => x.id === id); if (!m || !m.unidades) return home();
   let html = topoApp('#') + `<section class="mcab" style="--cor:${m.cor}"><div class="mcapa">${CAPAS[m.id]()}</div><div><span class="mtag" style="background:${m.fundo};color:${m.cor}">${m.tag}</span><h1>${m.titulo}</h1><p>${m.txt}</p></div></section>`;
-  for (const u of m.unidades) {
-    const prox = u.fases.findIndex((_, i) => !prog.fases[u.id + '/' + i]);
+  m.unidades.forEach((u, ui) => {
+    const anteriorFeita = ui === 0 || feitasDe(m.unidades[ui - 1]) === m.unidades[ui - 1].fases.length;
+    let prox = u.fases.findIndex((_, i) => !prog.fases[u.id + '/' + i]);
+    if (!anteriorFeita && feitasDe(u) === 0) prox = -2;
     html += `<section class="munid"><h2>${u.titulo}: <span>${u.historia}</span></h2><ol class="caminho">${u.fases.map((f, i) => {
-      const feita = prog.fases[u.id + '/' + i], aberta = feita || i === prox || (prox === -1), atual = i === prox;
+      const feita = prog.fases[u.id + '/' + i], aberta = feita || i === prox || prox === -1, atual = i === prox;
       return `<li style="--desvio:${[0, 70, 0, -70, 0][i % 5]}px"><a class="no${feita ? ' feita' : ''}${atual ? ' atual' : ''}${aberta ? '' : ' trava'}" ${aberta ? `href="#f/${u.id}/${i}"` : 'aria-disabled="true"'} aria-label="Fase ${i + 1}: ${f.nome}">${feita ? icone('check') : aberta ? icone(i === u.fases.length - 1 ? 'trofeu' : 'estrela') : icone('cadeado')}</a>
         <div class="noinfo"><b>Fase ${i + 1} · ${f.nome}</b><small>${f.micro}</small>${atual ? `<a class="mbt pequeno" href="#f/${u.id}/${i}" style="background:${m.cor}">${feita ? 'Repetir' : 'Começar'}${icone('dir')}</a>` : ''}</div></li>`;
-    }).join('')}</ol></section>`;
-  }
+    }).join('')}</ol>${prox === -2 ? `<p class="mtrava">${icone('cadeado')} Abre depois de: ${m.unidades[ui - 1].titulo}</p>` : ''}</section>`;
+  });
   html += `<section class="munid outras"><h2>Treino livre no simulador</h2><p>As missões de montar circuitos da Oficina continuam lá, para praticar mais: <a href="oficina.html#m0-and-1">abrir a Oficina</a> (${feitasOficina.size} missões feitas).</p></section>`;
   app.innerHTML = html; ligarSom();
   $('.no.atual')?.focus();
@@ -107,10 +111,30 @@ function desenharCirc(circ, op = {}) {
 const maoEm = (x, y) => `<g class="mao-fantasma" style="--x:${x}px;--y:${y}px"><circle r="30" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g>`;
 const maoArrasta = (p, q) => `<g class="mao-fantasma arrasta" style="--x:${p[0]}px;--y:${p[1]}px;--x2:${q[0]}px;--y2:${q[1]}px"><circle r="22" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g>`;
 
+// ---------- circuito de energia (pilha, interruptor, lâmpada) ----------
+function lampada(x, y, acesa, s = 1) {
+  return em(x, y, s, `${acesa ? '<circle cx="0" cy="-6" r="46" class="brilho-led"/>' : ''}<path d="M0,-38 a24,24 0 0 1 14,43 c-3,3 -4,6 -4,10 h-20 c0,-4 -1,-7 -4,-10 a24,24 0 0 1 14,-43z" fill="${acesa ? '#ffd83d' : '#e6e2da'}" stroke="${acesa ? '#d9a400' : '#a59f94'}" stroke-width="3"/><rect x="-11" y="16" width="22" height="7" rx="2" fill="#8a96a3"/><rect x="-9" y="24" width="18" height="6" rx="2" fill="#6f7c89"/>${acesa ? '<path d="M-36,-30 l-8,-6 M36,-30 l8,-6 M0,-48 v-9 M-40,-4 h-9 M40,-4 h9" stroke="#f2b600" stroke-width="4" stroke-linecap="round"/>' : ''}`);
+}
+function circuitoEnergia(on, op = {}) {
+  const laco = 'M200,110 H700 V300 H200 Z', W = op.mini ? 0.5 : 1;
+  let c = `<path d="${laco}" fill="none" stroke="${on ? COR.um : '#9fb6cc'}" stroke-width="12" stroke-linejoin="round"/>` + (on ? `<path d="${laco}" fill="none" class="fluxo" stroke-width="10"/>` : '');
+  c += `<g transform="translate(200,205)"><rect x="-30" y="-50" width="60" height="100" rx="10" fill="#3c4a59"/><rect x="-30" y="-50" width="60" height="34" rx="10" fill="${COR.um}"/><rect x="-10" y="-60" width="20" height="12" rx="3" fill="#8a96a3"/><text y="-25" text-anchor="middle" class="mbitq" style="font-size:26px">+</text><text y="38" text-anchor="middle" class="mbitq" style="font-size:26px">−</text></g>`;
+  c += `<g class="interruptor${op.clicavel ? ' clicavel' : ''}" tabindex="${op.clicavel ? 0 : -1}" role="button" aria-label="Interruptor ${on ? 'fechado' : 'aberto'}"><rect x="370" y="40" width="160" height="110" fill="transparent"/><rect x="385" y="96" width="130" height="28" fill="#f4fbff"/><circle cx="392" cy="110" r="11" fill="#5d6b79"/><circle cx="508" cy="110" r="11" fill="#5d6b79"/><path d="M392,110 L${on ? '508,110' : '488,48'}" stroke="#5d6b79" stroke-width="12" stroke-linecap="round"/></g>`;
+  c += `<text x="450" y="150" text-anchor="middle" class="mrot">${on ? 'caminho fechado' : 'caminho aberto'}</text>`;
+  c += lampada(700, 200, on, 1.3);
+  if (op.mostraBit) c += `<g transform="translate(450,215)"><rect x="-46" y="-46" width="92" height="92" rx="20" fill="${on ? COR.um : COR.zero}"/><text y="26" text-anchor="middle" class="mbitq" style="font-size:72px">${on ? 1 : 0}</text></g>`;
+  if (op.legenda) c += `<g class="legenda-cena"><rect x="60" y="322" width="780" height="50" rx="14" fill="#103765"/><text x="450" y="355" text-anchor="middle" style="font:800 24px var(--ui);fill:#fff">${op.legenda}</text></g>`;
+  if (op.mao) c += maoEm(470, 70);
+  return `<svg viewBox="0 0 900 ${op.legenda !== undefined ? 380 : 330}" class="mcirc${op.mini ? ' mini' : ''}" role="img" aria-label="Circuito com pilha, interruptor e lâmpada">${c}</svg>`;
+}
+
 // ---------- figuras dos cartões e opções ----------
 const bitQ = (v) => `<rect x="-32" y="-32" width="64" height="64" rx="15" fill="${v ? COR.um : COR.zero}"/><text y="14" text-anchor="middle" class="mbitq">${v}</text>`;
 const notBox = `<rect x="-44" y="-34" width="88" height="68" rx="14" fill="#fff" stroke="${COR.not}" stroke-width="3"/>` + em(-2, 0, 1.4, simbolo('not', COR.not));
 const FIG = {
+  energia1: () => circuitoEnergia(1, { mini: true }), energia0: () => circuitoEnergia(0, { mini: true }),
+  bit1: () => `<svg viewBox="-50 -50 100 100">${bitQ(1)}</svg>`, bit0: () => `<svg viewBox="-50 -50 100 100">${bitQ(0)}</svg>`,
+  fios10: () => `<svg viewBox="0 0 560 200">${fioArte('M40,60 H520', 1, 12)}${fioArte('M40,150 H520', 0, 12)}<text x="280" y="38" text-anchor="middle" class="mrot">1: energia passando</text><text x="280" y="190" text-anchor="middle" class="mrot">0: sem energia</text></svg>`,
   not10: () => `<svg viewBox="0 0 560 160">${em(60, 80, 1, bitQ(1))}${fioArte('M95,80 H225', 1, 8)}${em(280, 80, 1.1, notBox)}${fioArte('M335,80 H465', 0, 8)}${em(500, 80, 1, bitQ(0))}</svg>`,
   pinos: () => `<svg viewBox="0 0 560 170">${em(280, 80, 1.6, notBox)}<circle cx="205" cy="80" r="13" class="pino entra"/><circle cx="355" cy="80" r="13" class="pino sai"/>${fioArte('M60,80 H192', 1, 8)}${fioArte('M368,80 H500', 0, 8)}<text x="120" y="130" text-anchor="middle" class="mrot">recebe</text><text x="440" y="130" text-anchor="middle" class="mrot">envia</text><path d="M90,150 H470" stroke="#9fb6cc" stroke-width="4"/><path d="M470,150 l-14,-8 v16 z" fill="#9fb6cc"/></svg>`,
   notnot: () => `<svg viewBox="0 0 640 150">${em(45, 75, 0.9, bitQ(1))}${fioArte('M75,75 H140', 1, 7)}${em(195, 75, 0.95, notBox)}${fioArte('M245,75 H330', 0, 7)}${em(385, 75, 0.95, notBox)}${fioArte('M435,75 H560', 1, 7)}${em(595, 75, 0.9, bitQ(1))}<text x="287" y="55" text-anchor="middle" class="mrot">0</text></svg>`,
@@ -123,6 +147,7 @@ const FIG = {
   'c-2not': () => `<svg viewBox="0 0 300 100">${em(25, 50, 0.55, bitQ(1))}${fioArte('M43,50 H75', 1, 6)}${em(103, 50, 0.6, notBox)}${fioArte('M130,50 H152', 0, 6)}${em(180, 50, 0.6, notBox)}${fioArte('M207,50 H245', 1, 6)}${em(270, 48, 0.6, ledArte(1))}</svg>`,
 };
 const CENAS = {
+  casaApagada: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#1d2b4a"/><path d="M300,330 V190 L450,90 L600,190 V330 Z" fill="#2b3d63"/><rect x="420" y="250" width="60" height="80" rx="6" fill="#22324f"/><rect x="340" y="210" width="50" height="50" rx="6" fill="#22324f"/><rect x="510" y="210" width="50" height="50" rx="6" fill="#22324f"/>${[[90, 60], [200, 110], [700, 50], [780, 140], [150, 200]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff" opacity=".7"/>`).join('')}<circle cx="770" cy="80" r="34" fill="#f4f1c9"/></svg>`,
   quarto: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#1d2b4a"/><circle cx="770" cy="80" r="40" fill="#f4f1c9"/><circle cx="790" cy="68" r="34" fill="#1d2b4a"/>${[[90, 60], [200, 110], [620, 50], [700, 140], [330, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff" opacity=".7"/>`).join('')}<rect x="70" y="250" width="280" height="90" rx="14" fill="#2b3d63"/><rect x="90" y="222" width="90" height="40" rx="12" fill="#3a5080"/><rect x="600" y="180" width="150" height="160" rx="10" fill="#2b3d63"/>${em(675, 150, 1, ledArte(0))}</svg>`,
   varanda: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#1d2b4a"/><rect x="80" y="120" width="360" height="220" rx="12" fill="#2b3d63"/><text x="260" y="320" text-anchor="middle" class="mrot" style="fill:#cfe2f3">varanda</text>${em(260, 200, 1.2, ledArte(1))}<rect x="470" y="120" width="360" height="220" rx="12" fill="#22324f"/><text x="650" y="320" text-anchor="middle" class="mrot" style="fill:#cfe2f3">quarto</text>${em(650, 200, 1.2, ledArte(0))}</svg>`,
 };
@@ -130,7 +155,7 @@ const CENAS = {
 // ---------- tocador de fase ----------
 let estado = null;
 function abrirFase(uid, fi) {
-  const u = [MODULO_NOT].find(x => x.id === uid); const f = u && u.fases[fi]; if (!f) return home();
+  const u = UNIDADES.find(x => x.id === uid); const f = u && u.fases[fi]; if (!f) return home();
   estado = { u, fi, f, i: 0, combo: 0, acertos: 0, tentativas: 0, primeira: true };
   tela();
 }
@@ -146,6 +171,7 @@ function tela() {
   if (!t) return fimFase();
   estado.t = t; estado.resp = null; estado.mexeu = 0; estado.sel = null; estado.dica = false; estado.primeira = true;
   estado.circ = t.circ ? JSON.parse(JSON.stringify(t.circ)) : null;
+  estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
   render();
 }
 function instr(t) { return `<h1 class="pinstr">${t}</h1>`; }
@@ -155,6 +181,10 @@ function render() {
   if (t.tipo === 'historia') {
     corpo = `<div class="ppalco">${CENAS[t.cena]()}<div class="phist"><p>${t.texto}</p><b>${t.destaque}</b></div></div>`;
     rod = rodape(continuar);
+  } else if (t.tipo === 'energia') {
+    const et = t.etapas[estado.etapa] || t.etapas.at(-1), visto = estado.vistos;
+    corpo = instr(estado.resp ? 'Você descobriu!' : et.instr) + `<div class="ppalco">${circuitoEnergia(estado.on, { clicavel: !estado.resp, mostraBit: visto.has(estado.on), legenda: estado.legenda || '', mao: !t.semMao && !estado.resp && !estado.bloqueio ? true : estado.dica })}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque no interruptor' : `Clique no interruptor ou aperte ${kbd('Espaço')}`}</span><span class="pdica">etapa ${Math.min(estado.etapa + 1, t.etapas.length)} de ${t.etapas.length}</span>`);
   } else if (t.tipo === 'conceito') {
     corpo = instr('Novo conceito') + `<div class="ppalco"><div class="pcartao"><div class="pfig">${FIG[t.figura]()}</div><div><span class="petq">${icone('ideia')} ${t.nome}</span><p>${t.frase}</p></div></div></div>`;
     rod = rodape(continuar);
@@ -164,7 +194,7 @@ function render() {
     corpo = instr(t.instr) + `<div class="ppalco">${desenharCirc(estado.circ, { clicavel: true, zona: t.zona, mao })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque na chave' : `Clique na chave ou aperte ${kbd('Espaço')}`}</span>`);
   } else if (t.tipo === 'escolha') {
-    corpo = instr(t.instr) + `<div class="ppalco plado">${estado.circ ? `<div class="pmini">${desenharCirc(estado.circ, { esconde: t.esconde })}</div>` : ''}<div class="pops">${t.ops.map(([rot, fig], k) =>
+    corpo = instr(t.instr) + `<div class="ppalco plado">${estado.circ ? `<div class="pmini">${desenharCirc(estado.circ, { esconde: t.esconde })}</div>` : t.figura ? `<div class="pmini">${FIG[t.figura]()}</div>` : ''}<div class="pops">${t.ops.map(([rot, fig], k) =>
       `<button class="pop${estado.sel === k ? ' sel' : ''}" data-k="${k}">${fig !== 'txt' ? `<span class="popfig">${FIG[fig]()}</span>` : ''}<b>${rot}</b>${toqueTela ? '' : kbd(k + 1)}</button>`).join('')}</div></div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque numa resposta' : `Clique ou aperte ${t.ops.map((_, k) => kbd(k + 1)).join(' ')}`}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
   } else if (t.tipo === 'simnao') {
@@ -209,6 +239,16 @@ function mexerChave(id) {
   const val = avaliar(estado.circ);
   if (estado.t.alvo({ mexeu: estado.mexeu, val })) { render(); setTimeout(() => responder(true), 350); } else render();
 }
+function mexerInterruptor() {
+  const t = estado.t; if (estado.resp || estado.bloqueio) return;
+  estado.on = 1 - estado.on; tocar('liga');
+  const et = t.etapas[estado.etapa];
+  if (et && estado.on === et.quer) {
+    estado.vistos.add(estado.on); estado.legenda = et.legenda; estado.etapa++;
+    if (estado.etapa >= t.etapas.length) { estado.bloqueio = true; render(); setTimeout(() => responder(true), 1300); return; }
+  }
+  render();
+}
 function clicarPino(id, lado) {
   if (estado.resp) return;
   const t = estado.t;
@@ -222,6 +262,7 @@ function clicarPino(id, lado) {
 }
 function ligarTela() {
   $('#pbt')?.addEventListener('click', principal);
+  app.querySelectorAll('.interruptor.clicavel').forEach(g => g.addEventListener('click', mexerInterruptor));
   app.querySelectorAll('.no-chave.clicavel').forEach(g => g.addEventListener('click', () => mexerChave(g.dataset.id)));
   app.querySelectorAll('.pop').forEach(b => b.addEventListener('click', () => {
     if (estado.resp) return; tocar('clique');
@@ -234,7 +275,7 @@ function fimFase() {
   const chave = u.id + '/' + fi, nova = !prog.fases[chave], xp = nova ? 10 + acertos * 2 : 0;
   prog.fases[chave] = true; prog.xp += xp; salvar(); tocar('fim');
   const pct = tentativas ? Math.round(acertos / tentativas * 100) : 100, ultima = fi === u.fases.length - 1;
-  app.innerHTML = `<div class="pjogo">${barra().replace(/width:[\d.]+%/, 'width:100%')}<div class="pfim"><h1>${ultima ? 'Módulo NOT completo!' : 'Fase completa!'}</h1>
+  app.innerHTML = `<div class="pjogo">${barra().replace(/width:[\d.]+%/, 'width:100%')}<div class="pfim"><h1>${ultima ? `${u.titulo}: completo!` : 'Fase completa!'}</h1>
     <div class="pganho">${icone(ultima ? 'medalha' : 'estrela')}<span>${f.ganho}</span></div>
     <div class="pstats"><div style="--c:#e6a800"><b>XP</b><span>+${xp}</span></div><div style="--c:#ff8a00"><b>COMBO</b><span>🔥 ${estado.combo}</span></div><div style="--c:#1fa463"><b>ACERTOS</b><span>${pct}%</span></div></div></div>
     ${rodape(`<span class="pdica">${ultima ? 'Você venceu as 5 fases!' : `Próxima: Fase ${fi + 2} · ${u.fases[fi + 1].nome}`}</span>` + botaoP('CONTINUAR'))}</div>`;
@@ -250,6 +291,7 @@ document.addEventListener('keydown', e => {
   const t = estado.t; if (!t) return;
   if (e.key === 'Enter' || (e.key === 'ArrowRight' && (estado.resp === 'ok' || t.tipo === 'historia' || t.tipo === 'conceito'))) { e.preventDefault(); const b = $('#pbt'); if (b && !b.disabled) principal(); return; }
   if (estado.resp) return;
+  if (t.tipo === 'energia' && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); mexerInterruptor(); }
   if (t.tipo === 'toque' && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); const ch = estado.circ.nos.find(n => n.tipo === 'chave'); mexerChave(ch.id); }
   if (t.tipo === 'escolha' && /^[1-9]$/.test(e.key) && Number(e.key) <= t.ops.length) { estado.sel = Number(e.key) - 1; tocar('clique'); render(); }
   if (t.tipo === 'simnao' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); estado.sel = e.key === 'ArrowUp'; tocar('clique'); render(); }

@@ -89,3 +89,8 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
   .mplacar .msom{font-size:0;gap:0;padding:8px}.mcirc{max-height:44vh}.pmini .mcirc{width:100%}
   .ppalco{padding:8px 4px}.pop{min-width:42%}.pops.col{flex-direction:row}.pbt{width:100%}
 }
+.interruptor.clicavel{cursor:pointer}.interruptor.clicavel:hover rect:first-child{fill:#ffc83d22}
+.mcirc.mini{width:100%;max-height:none}.popfig .mcirc.mini{width:clamp(180px,16vw,320px)}.pmini>svg.mcirc.mini{width:min(46vw,760px)}
+.legenda-cena{animation:sobe-legenda .35s ease-out}@keyframes sobe-legenda{from{opacity:0;transform:translateY(10px)}}
+.mtrava{display:flex;gap:8px;align-items:center;justify-content:center;color:#8aa3bd;font-weight:700;margin:4px 0 0}.mtrava .ui-icon{width:18px;height:18px}
+.c1{color:#ff8a00}.c0{color:#3d7bff}
