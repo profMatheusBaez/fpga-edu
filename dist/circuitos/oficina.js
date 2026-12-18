@@ -3,6 +3,7 @@ try { document.body.classList.toggle('light', !!JSON.parse(localStorage.getItem(
 import { TIPOS, criarCircuito, ligar, desligar, removerPeca, simular, conferir, paraVerilog, peca, pulso, zerarMemorias, memorias, luzes } from './motor.js';
 import { projetoGowin, motivoNaoExporta, zip } from './gowin.js';
 import { pesos, somar, textoBinario, verilogBinario, dica } from './binario.js';
+import { FIGURAS, led, tabelaBinaria } from './figuras.js';
 import { FASES } from './fases.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -309,17 +310,22 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 // ----- fases de números binários -----
 function desenharBinario() {
-  const box = $('#binario'), alvo = fase.numeros[bin.k];
-  const ps = pesos(fase.bits);
-  let h = '<div class="binalvo">Mostre o número <b>' + alvo + '</b><small>número ' + (bin.k + 1) + ' de ' + fase.numeros.length + '</small></div><div class="binlinha">';
+  const box = $('#binario'), alvo = bin.numeros[bin.k];
+  const ps = pesos(fase.bits), soma = somar(bin.bits);
+  let h = '<div class="binalvo">Qual é a representação binária de <b>' + alvo + '</b>?</div><div class="binmeio"><div class="binesq"><div class="binlinha">';
   bin.bits.forEach((b, i) => {
     h += '<div class="bincol"><span class="binpeso">' + (fase.mostrarPesos ? ps[i] : '?') + '</span>' +
-      '<button class="binlamp' + (b ? ' acesa' : '') + '" data-i="' + i + '" role="switch" aria-checked="' + (b ? 'true' : 'false') +
-      '" aria-label="Lâmpada que vale ' + (fase.mostrarPesos ? ps[i] : 'um peso escondido') + '"></button><span class="binbit v' + b + '">' + b + '</span></div>';
+      '<button class="binlamp" data-i="' + i + '" role="switch" aria-checked="' + (b ? 'true' : 'false') +
+      '" aria-label="Lâmpada que vale ' + (fase.mostrarPesos ? ps[i] : 'um peso escondido') + '"><svg viewBox="-36 -42 72 82">' + led(b) + '</svg></button><span class="binbit v' + b + '">' + b + '</span></div>';
   });
   h += '</div>';
-  if (fase.soma) h += '<div class="binsoma">Soma: ' + (bin.bits.some(Boolean) ? ps.filter((_, i) => bin.bits[i]).join(' + ') + ' = <b>' + somar(bin.bits) + '</b>' : '<b>0</b>') + '</div>';
-  h += '<div class="binbin">Em binário: <code>' + textoBinario(bin.bits) + '</code></div>';
+  if (fase.soma) h += '<div class="binsoma" aria-live="polite"><span>soma</span><b>' + soma + '</b></div>';
+  h += '<div class="binbin">Em binário: <code>' + textoBinario(bin.bits) + '</code></div></div>';
+  if (fase.tabela) {
+    const tb = Math.min(fase.bits, 4);
+    h += '<aside class="bintab"><div class="bintabtit">Tabela ' + (fase.bits > 4 ? '(4 bits da direita)' : '') + '</div>' + tabelaBinaria(tb, fase.soma && soma < 2 ** tb ? soma : -1) + '</aside>';
+  }
+  h += '</div><div class="binprog">' + bin.acertos + '/' + bin.numeros.length + '</div>';
   box.innerHTML = h;
   box.querySelectorAll('.binlamp').forEach(b => b.addEventListener('click', () => {
     const i = +b.dataset.i; bin.bits[i] = 1 - bin.bits[i]; limparResultado(); desenharBinario();
@@ -328,14 +334,15 @@ function desenharBinario() {
 }
 
 function okBinario() {
-  const alvo = fase.numeros[bin.k], d = dica(bin.bits, alvo), box = $('#resultado');
+  const alvo = bin.numeros[bin.k], d = dica(bin.bits, alvo), box = $('#resultado');
   box.hidden = false;
   if (d) {
     box.className = 'resultado ruim';
     box.innerHTML = '<h3>Ainda não</h3><p>' + esc(fase.soma ? d : (somar(bin.bits) < alvo ? 'A soma ficou menor que ' + alvo + '.' : 'A soma passou de ' + alvo + '.')) + '</p>';
     return;
   }
-  const ultimo = bin.k === fase.numeros.length - 1;
+  const ultimo = bin.k === bin.numeros.length - 1;
+  bin.acertos = bin.k + 1; desenharBinario();
   box.className = 'resultado bom';
   box.innerHTML = '<h3>Certo!</h3><p>' + alvo + ' em binário é <code>' + textoBinario(bin.bits) + '</code>. Em Verilog se escreve <code>' + verilogBinario(bin.bits) + '</code> (ou <code>' + fase.bits + "'d" + alvo + '</code> em decimal).</p>' +
     (ultimo ? (fase.depois ? '<p>' + fase.depois + '</p>' : '') + (indice < FASES.length - 1 ? '<button class="primario" id="proxima">Próxima fase →</button>' : '')
@@ -395,15 +402,16 @@ function mostrarIntro() {
   const passo = () => {
     nav.innerHTML = '';
     if (k < telas.length) {
-      txt.innerHTML = telas[k];
+      const t = telas[k];
+      txt.innerHTML = typeof t === 'string' ? '<p>' + t + '</p>' : '<p>' + t.texto + '</p>' + (FIGURAS[t.figura] ? '<div class="introfig">' + FIGURAS[t.figura]() + '</div>' : '');
       if (k > 0) botao(nav, 'Anterior', () => { k--; passo(); });
       botao(nav, k === telas.length - 1 && !fase.previsao ? 'Começar' : 'Próxima', () => { k++; passo(); }, true);
       botao(nav, 'Pular', fechar);
     } else if (fase.previsao) {
       const pv = fase.previsao;
-      txt.innerHTML = '<span class="etiqueta">Antes de testar, faça sua previsão</span><br>' + pv.pergunta;
+      txt.innerHTML = '<p><span class="etiqueta">Antes de testar, faça sua previsão</span><br>' + pv.pergunta + '</p>';
       pv.opcoes.forEach((o, i) => botao(nav, o, () => {
-        txt.innerHTML = (i === pv.certa ? '<b>Isso mesmo!</b> ' : '<b>Quase.</b> ') + 'A resposta é <b>' + pv.opcoes[pv.certa] + '</b>. Agora monte o circuito e confira.';
+        txt.innerHTML = '<p>' + (i === pv.certa ? '<b>Isso mesmo!</b> ' : '<b>Quase.</b> ') + 'A resposta é <b>' + pv.opcoes[pv.certa] + '</b>. Agora monte o circuito e confira.</p>';
         nav.innerHTML = ''; botao(nav, 'Começar', fechar, true);
       }));
     } else fechar();
@@ -425,7 +433,11 @@ function abrir(i) {
   registrarHistorico();
   const ehBin = fase.tipo === 'binario';
   $('#tabuleiro').toggleAttribute('hidden', ehBin); $('#binario').hidden = !ehBin;
-  if (ehBin) { bin = { bits: Array(fase.bits).fill(0), k: 0 }; desenharBinario(); }
+  if (ehBin) {
+    const nums = [...fase.numeros];
+    if (fase.embaralhar) for (let i = nums.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]]; }
+    bin = { bits: Array(fase.bits).fill(0), k: 0, numeros: nums, acertos: 0 }; desenharBinario();
+  }
   $('#titulo').textContent = (indice + 1) + '. ' + fase.titulo;
   $('#objetivo').innerHTML = ehBin ? 'Objetivo: <b>acender as lâmpadas que somam o número pedido</b>' : fase.objetivo.texto ? 'Objetivo: <b>' + esc(fase.objetivo.texto) + '</b>' : (fase.objetivo.tipo === 'acender' ? 'Objetivo: <b>acender a luz</b>' : 'Objetivo: <b>apagar a luz</b>');
   aviso(''); limparResultado(); desenharGaveta(); desenharLista(); desenhar(); desenharOnda(); mostrarIntro();

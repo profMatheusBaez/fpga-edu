@@ -47,7 +47,7 @@ body.light .chave{fill:#c8d3e3}body.light .chave.on{fill:var(--um)}
 .fiotxt{font:800 18px system-ui;paint-order:stroke;stroke:var(--mesa);stroke-width:5}
 .fiotxt.v1{fill:var(--um)}.fiotxt.v0{fill:var(--zero)}
 .lixo{font:700 20px system-ui;fill:#ff6b6b;cursor:pointer}
-.intro{position:absolute;inset:0;background:#0b1220cc;display:grid;place-items:center;padding:20px}
+.intro{position:fixed;inset:0;z-index:20;background:#0b1220cc;display:grid;place-items:center;padding:20px}
 .introcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;max-width:720px;box-shadow:var(--shadow)}
 .introcard p{font-size:22px;line-height:1.5;margin:0 0 20px}
 .intronav{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
@@ -88,12 +88,29 @@ pre{background:#060b14;color:#d9e6ff;padding:14px;border-radius:12px;overflow:au
 .tdok{color:var(--accent)}.tderro{background:#ff5a5a26;font-weight:800}
 .exportar{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.exportar h4{margin:0 0 4px}
 
-.binario{padding:28px 20px 34px;display:grid;gap:20px;justify-items:center;min-height:420px;align-content:center}
-.binalvo{font-size:24px;text-align:center}.binalvo b{font-size:56px;display:block;color:var(--gold);line-height:1.1}.binalvo small{display:block;font-size:14px;color:var(--muted)}
-.binlinha{display:flex;gap:clamp(3px,1.5vw,18px);flex-wrap:nowrap;justify-content:center;max-width:100%}
-.bincol{display:grid;justify-items:center;gap:6px}
-.binpeso{font:800 clamp(12px,2.6vw,20px) system-ui;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px clamp(2px,1vw,10px);min-width:clamp(30px,8vw,44px);text-align:center}
-.binlamp{width:clamp(30px,8vw,72px);height:clamp(30px,8vw,72px);border-radius:50%;background:#3a2a2a;border:clamp(3px,.6vw,5px) solid #222;padding:0}
-.binlamp.acesa{background:#ffe14d;border-color:#c9a400;box-shadow:0 0 22px #ffd000}
-.binbit{font:800 22px ui-monospace,monospace}.binbit.v1{color:var(--um)}.binbit.v0{color:var(--zero)}
-.binsoma{font-size:20px}.binbin{color:var(--muted)}.binbin code{font-size:20px;color:var(--text);letter-spacing:3px}
+.binario{padding:22px 20px 28px;display:grid;gap:18px;min-height:420px;align-content:center;position:relative}
+.binalvo{font-size:clamp(18px,2.4vw,26px);text-align:center;background:#2b2f36;color:#fff;border-radius:10px;padding:8px 18px;justify-self:center}
+.binalvo b{color:var(--gold);font-size:1.3em}
+.binmeio{display:flex;gap:28px;justify-content:center;align-items:center;flex-wrap:wrap}
+.binesq{display:grid;gap:16px;justify-items:center}
+.binlinha{display:flex;gap:clamp(2px,1vw,12px);flex-wrap:nowrap;justify-content:center;max-width:100%}
+.bincol{display:grid;justify-items:center;gap:4px}
+.binpeso{font:800 clamp(12px,2.4vw,20px) system-ui;color:var(--text);min-width:clamp(30px,7vw,44px);text-align:center}
+.binlamp{width:clamp(34px,7vw,70px);height:clamp(40px,8vw,80px);background:none;border:0;padding:0}
+.binlamp svg{width:100%;height:100%;overflow:visible}
+.binlamp:focus-visible{outline:3px solid var(--accent);border-radius:8px}
+.binbit{font:800 clamp(16px,2.4vw,22px) ui-monospace,monospace;background:#d9cdb8;color:#2b2b2b;padding:2px clamp(6px,1.2vw,14px);border-radius:4px}
+.binsoma{display:grid;justify-items:center;background:#5d5040;color:#fff;border-radius:10px;padding:6px 18px}.binsoma span{font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.8}.binsoma b{font-size:40px;line-height:1.1}.binbin{color:var(--muted)}.binbin code{font-size:20px;color:var(--text);letter-spacing:3px}
+
+.bintab{background:#d9cdb8;color:#2b2b2b;border-radius:10px;padding:10px 14px}
+.bintabtit{font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.tabbinbox{display:flex;gap:18px}
+.tabbin{border-collapse:collapse;font-size:clamp(14px,1.6vw,18px)}.tabbin td{padding:1px 4px}.tabbin code{letter-spacing:2px}
+.tabbin tr.destaque{background:#ffe14d;font-weight:800}
+.binprog{position:absolute;left:14px;bottom:10px;background:#d9cdb8;color:#2b2b2b;border-radius:6px;padding:2px 10px;font-weight:700}
+.introtxt p{font-size:22px;line-height:1.5;margin:0 0 14px}
+.introfig{background:#d9cdb8;color:#2b2b2b;border-radius:12px;padding:12px;margin-bottom:16px;display:grid;justify-items:center}
+.introfig .figura{width:100%;max-width:640px;height:auto}.figtxt{fill:#2b2b2b;font-family:system-ui}
+.introfig .figleg{margin:0;font-size:18px}
+.introcard{max-height:90vh;overflow:auto;width:min(860px,100%)}
+@media (max-width:900px){.introtxt p{font-size:17px}}

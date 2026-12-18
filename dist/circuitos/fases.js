@@ -179,60 +179,98 @@ export const FASES = [
     depois: 'Você acabou de projetar um circuito de verdade. Na FPGA, ele cabe em poucas células lógicas.',
   },
 
-  // ---------- Números binários (lâmpadas com pesos) ----------
+  // ---------- Números binários: mesma estrutura das Lâmpadas binárias do GCompris ----------
+  // soma = mostra a soma das lâmpadas acesas; mostrarPesos = mostra 1, 2, 4, 8... acima das lâmpadas.
+  // tabela = mostra a tabela decimal/binário (0 a 15). Os números são embaralhados a cada vez.
+  {
+    id: 'm0-bin-1',
+    tipo: 'binario',
+    secao: 'Números binários',
+    titulo: 'Contar até 3, com ajuda',
+    telas: [
+      { texto: 'Nesta parte você vai aprender a escrever números usando só 0 e 1. Isso se chama <b>sistema binário</b>.', figura: 'tabela4' },
+      { texto: 'Dentro do computador e da FPGA existem bilhões de <b>transistores</b>. Cada um funciona como um interruptor: <b>desligado</b> ou <b>ligado</b>. Na matemática, chamamos esses dois estados de <b>0</b> e <b>1</b>.', figura: 'transistor' },
+      { texto: 'Aqui, cada 0 ou 1 vai ser uma lâmpada: <b>apagada = 0</b>, <b>acesa = 1</b>.', figura: 'lampadas01' },
+      { texto: 'Com apenas <b>8 lâmpadas</b> (8 bits) dá para escrever todos os números de <b>0 a 255</b>.', figura: 'oito' },
+      { texto: 'Cada lâmpada vale o <b>dobro</b> da que está à sua direita: 1, 2, 4, 8, 16, 32, 64, 128.', figura: 'pesos' },
+      { texto: 'Para escrever o <b>5</b>, procure lâmpadas que somam 5: <b>4 + 1</b>.', figura: 'cinco' },
+      { texto: 'Essas lâmpadas ficam acesas (1) e as outras apagadas (0). Então <b>5 em binário é 101</b>.', figura: 'cinco101' },
+      { texto: 'A tabela ao lado das lâmpadas vai te ajudar. Bom trabalho!', figura: 'pesos' },
+    ],
+    bits: 2, numeros: [1, 2, 3], soma: true, mostrarPesos: true, tabela: true, embaralhar: true,
+  },
   {
     id: 'm0-bin-2',
     tipo: 'binario',
     secao: 'Números binários',
-    titulo: 'Dois bits contam até 3',
+    titulo: 'Contar até 3, sem a soma',
     telas: [
-      'Um bit sozinho só diz sim ou não. Juntando bits, dá para escrever <b>números</b>.',
-      'Cada lâmpada vale um valor. A da direita vale <b>1</b>, a próxima vale <b>2</b>. Acenda as lâmpadas cuja soma dá o número pedido.',
-      'Exemplo: para o 3, acenda as duas (2 + 1).',
+      { texto: 'Agora a soma não aparece. Use a tabela e os pesos para conferir antes de apertar OK.', figura: 'pesos' },
     ],
-    bits: 2, numeros: [2, 1, 3], soma: true, mostrarPesos: true,
-    depois: 'Com 2 bits você escreve 4 números: 0, 1, 2 e 3.',
+    bits: 2, numeros: [1, 2, 3], soma: false, mostrarPesos: true, tabela: true, embaralhar: true,
+  },
+  {
+    id: 'm0-bin-3',
+    tipo: 'binario',
+    secao: 'Números binários',
+    titulo: 'Contar até 15, com ajuda',
+    telas: [
+      { texto: 'Agora são <b>4 lâmpadas</b>: 8, 4, 2 e 1. A soma volta a aparecer para ajudar.', figura: 'pesos' },
+    ],
+    bits: 4, numeros: [4, 9, 13, 15], soma: true, mostrarPesos: true, tabela: true, embaralhar: true,
+    depois: 'Na FPGA, 4 fios lado a lado formam um número. Em Verilog isso se escreve <code>wire [3:0] numero;</code>',
   },
   {
     id: 'm0-bin-4',
     tipo: 'binario',
     secao: 'Números binários',
-    titulo: 'Quatro bits contam até 15',
+    titulo: 'Contar até 15, sem a soma',
     telas: [
-      'Cada lâmpada nova vale o <b>dobro</b> da anterior: 1, 2, 4, 8.',
-      'Dica: comece pela lâmpada que vale mais. Ela cabe no número? Então acenda e veja quanto falta.',
+      { texto: 'Quatro lâmpadas, sem a soma pronta. Faça a conta de cabeça.', figura: 'pesos' },
     ],
-    previsao: { pergunta: 'Quanto vale a 5ª lâmpada, depois do 8?', opcoes: ['10', '16', '9'], certa: 1 },
-    bits: 4, numeros: [9, 4, 13, 15], soma: true, mostrarPesos: true,
-    depois: 'Na FPGA, 4 fios lado a lado formam um número. Em Verilog isso se escreve <code>wire [3:0] numero;</code>',
+    bits: 4, numeros: [5, 10, 14, 7], soma: false, mostrarPesos: true, tabela: true, embaralhar: true,
   },
   {
-    id: 'm0-bin-4b',
+    id: 'm0-bin-5',
     tipo: 'binario',
     secao: 'Números binários',
-    titulo: 'Sem a soma pronta',
-    telas: ['Agora a soma some. Faça a conta de cabeça antes de apertar OK.'],
-    bits: 4, numeros: [5, 10, 14, 7], soma: false, mostrarPesos: true,
+    titulo: 'Contar até 255, com ajuda',
+    telas: [
+      { texto: 'Agora são <b>8 lâmpadas</b>: um byte inteiro! Dica: comece pela lâmpada que vale mais e veja quanto falta.', figura: 'pesos' },
+    ],
+    bits: 8, numeros: [57, 152, 248, 239, 89, 101], soma: true, mostrarPesos: true, tabela: true, embaralhar: true,
+    depois: 'Oito bits formam um <b>byte</b>. Cada letra que você digita é guardada num byte: a letra A é 65.',
+  },
+  {
+    id: 'm0-bin-6',
+    tipo: 'binario',
+    secao: 'Números binários',
+    titulo: 'Contar até 255, sem a soma',
+    telas: [
+      { texto: 'Oito lâmpadas sem a soma. Vá somando com calma, da esquerda para a direita.', figura: 'pesos' },
+    ],
+    bits: 8, numeros: [58, 153, 240, 236, 231, 255], soma: false, mostrarPesos: true, tabela: true, embaralhar: true,
+  },
+  {
+    id: 'm0-bin-7',
+    tipo: 'binario',
+    secao: 'Números binários',
+    titulo: 'Até 15, sem soma e sem pesos',
+    telas: [
+      { texto: 'Os pesos sumiram! Você lembra quanto vale cada uma das 4 lâmpadas? A tabela ainda está lá para conferir.', figura: 'tabela4' },
+    ],
+    bits: 4, numeros: [3, 12, 5, 10, 15, 11], soma: false, mostrarPesos: false, tabela: true, embaralhar: true,
   },
   {
     id: 'm0-bin-8',
     tipo: 'binario',
     secao: 'Números binários',
-    titulo: 'Um byte: oito bits',
+    titulo: 'Até 255, sem soma e sem pesos',
     telas: [
-      'Oito bits juntos se chamam <b>byte</b>. Os pesos vão até 128: 128, 64, 32, 16, 8, 4, 2, 1.',
-      'Com um byte dá para contar de 0 até 255.',
+      { texto: 'Último desafio: 8 lâmpadas, sem soma e sem pesos. Lembre: cada uma vale o dobro da vizinha da direita.', figura: 'tabela4' },
     ],
-    bits: 8, numeros: [57, 152, 200], soma: true, mostrarPesos: true,
-    depois: 'Cada letra que você digita no computador é guardada num byte. A letra A, por exemplo, é 65.',
-  },
-  {
-    id: 'm0-bin-memoria',
-    tipo: 'binario',
-    secao: 'Números binários',
-    titulo: 'Desafio: sem os pesos',
-    telas: ['Os pesos ficaram escondidos. Você lembra quanto vale cada lâmpada de 4 bits?'],
-    bits: 4, numeros: [3, 12, 11, 6], soma: false, mostrarPesos: false,
+    bits: 8, numeros: [57, 152, 248, 239, 89, 101], soma: false, mostrarPesos: false, tabela: true, embaralhar: true,
+    depois: 'Você domina o binário! Agora vamos usar bits que mudam com o tempo.',
   },
 
   // ---------- Parte 2: tempo e memória ----------
