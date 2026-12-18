@@ -34,6 +34,15 @@ function terminais(p) {
   return { ent, sai: t.saida ? [x + w / 2 + 18, y] : null };
 }
 
+// Cada peça mora numa zona e não sai dela: ENTRADA (chaves e bits), REGRA (portas e memórias), SAÍDA (luzes).
+const ZONAS_X = { entrada: [0.8, 25], regra: [25.8, 74.2], saida: [75, 99.2] };
+const zonaDe = tipo => (['chave', 'um', 'zero'].includes(tipo) ? 'entrada' : tipo === 'luz' ? 'saida' : 'regra');
+function limitesX(tipo) {
+  const [z0, z1] = ZONAS_X[zonaDe(tipo)], w = tamanho(tipo)[0], t = TIPOS[tipo];
+  const esq = (w / 2 + (t.entradas ? 34 : 6)) / W * 100, dir = (w / 2 + (t.saida ? 34 : 6)) / W * 100;
+  return [z0 + esq, z1 - dir];
+}
+
 function el(tag, attrs = {}, pai) {
   const e = document.createElementNS(SVGNS, tag);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
@@ -194,6 +203,7 @@ function pontoSvg(e) {
   return [(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100];
 }
 
+const avisoZona = tipo => ({ entrada: 'Chaves e bits ficam na zona de ENTRADA.', regra: 'Portas e memórias ficam na zona da REGRA.', saida: 'As luzes ficam na zona de SAÍDA.' }[zonaDe(tipo)]);
 function iniciarArrasto(e, p) {
   const [mx, my] = pontoSvg(e);
   arrastando = { p, dx: p.x - mx, dy: p.y - my, moveu: false };
@@ -202,7 +212,9 @@ function iniciarArrasto(e, p) {
 document.addEventListener('pointermove', e => {
   if (!arrastando) return;
   const [mx, my] = pontoSvg(e);
-  const nx = Math.min(92, Math.max(8, mx + arrastando.dx)), ny = Math.min(88, Math.max(10, my + arrastando.dy));
+  const [xa, xb] = limitesX(arrastando.p.tipo);
+  const nx = Math.min(xb, Math.max(xa, mx + arrastando.dx)), ny = Math.min(86, Math.max(16, my + arrastando.dy));
+  if (mx + arrastando.dx < xa - 3 || mx + arrastando.dx > xb + 3) aviso(avisoZona(arrastando.p.tipo));
   if (Math.abs(nx - arrastando.p.x) + Math.abs(ny - arrastando.p.y) > 0.5) arrastando.moveu = true;
   arrastando.p.x = nx; arrastando.p.y = ny;
   desenhar();
@@ -248,10 +260,10 @@ function colocar(tipo) {
     return Math.abs(p.x - x) * W / 100 < (w + w0) / 2 + 60 && Math.abs(p.y - y) * H / 100 < (h + h0) / 2 + 30;
   });
   // bits vão para a zona de ENTRADA; portas e memórias, para a zona da REGRA
-  const ehBit = tipo === 'zero' || tipo === 'um', [xa, xb] = ehBit ? [12, 20] : [34, 66];
+  const ehBit = tipo === 'zero' || tipo === 'um', [xa, xb] = limitesX(tipo).map(Math.round);
   let x = xa, y = 20, achou = false;
-  outer: for (y = 18; y <= 85; y += 7) for (x = xa; x <= xb; x += 4) if (!ocupado(x, y)) { achou = true; break outer; }
-  if (!achou) { x = ehBit ? 15 : 50; y = 85; }
+  outer: for (y = 18; y <= 85; y += 7) for (x = xa + 1; x <= xb; x += 4) if (!ocupado(x, y)) { achou = true; break outer; }
+  if (!achou) { x = (xa + xb) / 2; y = 85; }
   circuito.pecas.push({ id: 'p' + (++contador), tipo, x, y, extra: true });
   limparResultado(); desenharGaveta(); desenhar();
 }
