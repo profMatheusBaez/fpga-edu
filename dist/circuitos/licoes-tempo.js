@@ -7,7 +7,7 @@ export const MODULO_BIN = {
   fases: [
     { nome: 'Conheça', micro: 'Cada lâmpada vale um número', ganho: 'Você contou até 3 com luzes', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Lembra do "oi"?', cena: 'oiNumero', legenda: 'Cada letra vira um número. A letra "o" é o 111.' },
+        { titulo: 'Lembra do "oi"?', cena: 'oiNumero', foco: [560, 190], legenda: 'Cada letra vira um número. A letra "o" é o 111.' },
         { titulo: 'Mas no fio só tem 1 e 0...', cena: 'soLuzes', legenda: 'Como escrever 111 só com luzes acesas e apagadas? Com o sistema binário (contar só com 0 e 1).' },
       ] },
       { tipo: 'historia', cena: 'placar', texto: 'Vamos treinar num placar de videogame que só tem lâmpadas.', destaque: 'Bora mostrar os pontos só com luzes?' },
@@ -53,7 +53,7 @@ export const MODULO_MEM = {
   fases: [
     { nome: 'Conheça', micro: 'A memória guarda um bit', ganho: 'Você conheceu a memória', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'O elevador lembra.', cena: 'elevador', legenda: 'Você aperta o 5 e solta. O elevador continua sabendo para onde ir.' },
+        { titulo: 'O elevador lembra.', cena: 'elevador', foco: [705, 140], legenda: 'Você aperta o 5 e solta. O elevador continua sabendo para onde ir.' },
         { titulo: 'Zoom: dentro do elevador', cena: 'elevMem', legenda: 'O botão já voltou para 0, mas uma memória (peça que guarda um bit) guardou o 1.' },
       ] },
       { tipo: 'conceito', nome: 'MEMÓRIA (guarda um bit)', frase: 'A memória <b>copia</b> o dado (o bit que chega) só quando recebe um <b>pulso</b> (um toque rápido). No resto do tempo, ela <b>lembra</b>.', figura: 'm-dado-1-1' },
@@ -70,7 +70,7 @@ export const MODULO_MEM = {
     ] },
     { nome: 'Faça igual', micro: 'O clock bate sozinho', ganho: 'Você ligou o clock', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Numa banda...', cena: 'banda', legenda: 'O baterista marca a batida, e todo mundo toca junto, no mesmo tempo.' },
+        { titulo: 'Numa banda...', cena: 'banda', foco: [450, 90], legenda: 'O baterista marca a batida, e todo mundo toca junto, no mesmo tempo.' },
         { titulo: 'Zoom: a batida do computador', cena: 'ondaClock', legenda: 'No computador, quem marca a batida é o clock (relógio que marca o passo).' },
       ] },
       { tipo: 'conceito', nome: 'CLOCK (relógio que marca o passo)', frase: 'O <b>clock</b> dá pulsos <b>sozinho</b>, sem parar. A cada pulso, as memórias copiam juntas.', figura: 'onda' },

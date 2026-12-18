@@ -108,3 +108,7 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .memo-pulso.clicavel,.memo-dado.clicavel{cursor:pointer}.memo-pulso.bate rect{fill:#ffb020}
 .mzoom{max-height:62vh}.voa{animation:voa 2.4s ease-in-out infinite}@keyframes voa{0%{transform:translate(170px,150px)}50%{transform:translate(450px,85px)}100%{transform:translate(730px,150px)}}
 .pulso-bit{animation:pulsa 1.6s ease-in-out infinite}@keyframes pulsa{0%,100%{opacity:1}50%{opacity:.55}}
+.zcena{transform-box:view-box;transition:transform .65s cubic-bezier(.5,0,.75,0),opacity .65s ease-in}.zcena.zsai{transform:scale(3.6);opacity:0}
+.zcena.zchega{animation:zchega .55s cubic-bezier(.2,.8,.3,1)}@keyframes zchega{from{transform:scale(.3);opacity:0}}
+.corre{animation:corre 2.4s linear infinite}@keyframes corre{from{transform:translateX(-105px)}to{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.zcena,.corre{animation:none;transition:none}}

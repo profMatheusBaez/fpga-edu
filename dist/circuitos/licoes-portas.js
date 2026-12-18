@@ -36,8 +36,8 @@ export const MODULO_AND = {
   fases: [
     { nome: 'Conheça', micro: 'A AND só liga com as duas em 1', ganho: 'Você conheceu a porta AND', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'O micro-ondas é seguro.', cena: 'micro', legenda: 'Ele só liga com a porta fechada E o botão apertado. Como ele decide?' },
-        { titulo: 'Zoom: duas entradas', cena: 'microEnt', legenda: 'Ele sente DUAS coisas: a porta e o botão. Duas entradas (coisas que ele sente).' },
+        { titulo: 'O micro-ondas é seguro.', cena: 'micro', foco: [420, 200], legenda: 'Ele só liga com a porta fechada E o botão apertado. Como ele decide?' },
+        { titulo: 'Zoom: duas entradas', cena: 'microEnt', foco: [450, 190], legenda: 'Ele sente DUAS coisas: a porta e o botão. Duas entradas (coisas que ele sente).' },
         { titulo: 'Zoom: a peça que decide', cena: 'microAnd', legenda: 'Só liga se as DUAS forem 1. Essa porta lógica se chama AND (porta E).' },
       ] },
       { tipo: 'conceito', nome: 'PORTA AND (porta E)', frase: 'Só liga se a <b>primeira E a segunda</b> entrada forem 1.', figura: 'p-and-11' },
@@ -81,7 +81,7 @@ export const MODULO_OR = {
   fases: [
     { nome: 'Conheça', micro: 'A OR liga com qualquer uma em 1', ganho: 'Você conheceu a porta OR', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'A luz de dentro do carro.', cena: 'carro', legenda: 'Ela acende quando QUALQUER porta abre. Não precisa abrir todas.' },
+        { titulo: 'A luz de dentro do carro.', cena: 'carro', foco: [440, 150], legenda: 'Ela acende quando QUALQUER porta abre. Não precisa abrir todas.' },
         { titulo: 'Zoom: a peça que decide', cena: 'carroOr', legenda: 'Basta UMA entrada em 1. Essa porta lógica se chama OR (porta OU).' },
       ] },
       { tipo: 'historia', cena: 'campainha', texto: 'Na sua casa tem duas portas, mas só uma campainha...', destaque: 'Bora usar a OR para as duas tocarem?' },

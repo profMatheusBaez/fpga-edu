@@ -9,8 +9,8 @@ export const MODULO_NOT = {
   fases: [
     { nome: 'Conheça', micro: 'A NOT entrega o contrário', ganho: 'Você conheceu a porta NOT', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'O poste da rua acende sozinho.', cena: 'poste', legenda: 'Quando escurece, o poste acende. Ninguém apertou botão. Como ele sabe?' },
-        { titulo: 'Zoom: o que tem no poste', cena: 'posteSensor', legenda: 'Um sensor (peça que sente) percebe a luz. A lâmpada age. E no meio?' },
+        { titulo: 'O poste da rua acende sozinho.', cena: 'poste', foco: [387, 96], legenda: 'Quando escurece, o poste acende. Ninguém apertou botão. Como ele sabe?' },
+        { titulo: 'Zoom: o que tem no poste', cena: 'posteSensor', foco: [450, 190], legenda: 'Um sensor (peça que sente) percebe a luz. A lâmpada age. E no meio?' },
         { titulo: 'Zoom: a peça do meio', cena: 'posteNot', legenda: 'No meio tem uma porta lógica (peça que decide). Ela inverte: escuro (0) vira luz (1).' },
       ] },
       { tipo: 'conceito', nome: 'PORTA NOT (porta do contrário)', frase: 'A <b>porta lógica</b> (peça que decide) <b>NOT</b> entrega o <b class="cnot">contrário</b> do que recebe.', figura: 'not10' },

@@ -4,11 +4,12 @@ export const MODULO_BIT = {
   fases: [
     { nome: 'Do "oi" ao bit', micro: 'O bit é o menor pedaço de informação', ganho: 'Você descobriu o bit', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Você manda "oi" para um amigo.', cena: 'celulares', legenda: 'A mensagem sai do seu celular e chega no dele. Mas do que ela é feita?' },
-        { titulo: 'Zoom: a mensagem', cena: 'letras', legenda: 'A mensagem "oi" é feita de letras: o + i.' },
-        { titulo: 'Zoom: as letras', cena: 'numeros', legenda: 'O computador não entende letras, só números. Cada letra vira um número.' },
-        { titulo: 'Zoom: o número no fio', cena: 'sinais', legenda: 'No fio, o número viaja como sinais: tem energia ou não tem energia.' },
-        { titulo: 'Zoom: um sinal só', cena: 'bit', legenda: 'Não dá para dividir mais: esse é o BIT (menor pedaço de informação)!' },
+        { titulo: 'Um computador manda "oi" para o outro.', cena: 'pcs', foco: [190, 130], legenda: 'Os dois computadores estão ligados por um cabo de rede (o fio azul).' },
+        { titulo: 'Zoom: a tela do computador 1', cena: 'telaOi', foco: [370, 190], legenda: 'A mensagem "oi" é feita de letras: o + i.' },
+        { titulo: 'Zoom: a letra o', cena: 'telaO', foco: [620, 180], legenda: 'O computador não entende letras, só números. A letra o vira o número 111.' },
+        { titulo: 'O 111 sai pelo cabo', cena: 'pcCabo', foco: [450, 330], legenda: 'Para chegar no computador 2, o 111 viaja pelo cabo azul. Vamos olhar dentro dele!' },
+        { titulo: 'Zoom: dentro do cabo', cena: 'caboSinais', foco: [185, 190], legenda: 'Dentro do cabo, o 111 vira uma fila de sinais: tem energia (1) ou não tem (0).' },
+        { titulo: 'Zoom: um sinal só', cena: 'caboBit', legenda: 'Não dá para dividir mais: esse é o BIT (menor pedaço de informação)!' },
       ] },
       { tipo: 'conceito', nome: 'BIT (menor pedaço de informação)', frase: 'O <b>bit</b> é o <b>menor pedaço de informação</b> que o computador consegue ler. Ele só tem dois jeitos: <b class="c1">1</b> ou <b class="c0">0</b>.', figura: 'bit10' },
       { tipo: 'energia', inicio: 0, etapas: [
