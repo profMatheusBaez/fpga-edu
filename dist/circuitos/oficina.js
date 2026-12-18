@@ -1,10 +1,11 @@
 // Interface da Oficina de circuitos (Módulo 0).
-try { document.body.classList.toggle('light', !!JSON.parse(localStorage.getItem('fpgaedu-light'))); } catch {}
 import { TIPOS, criarCircuito, ligar, desligar, removerPeca, simular, conferir, paraVerilog, peca, pulso, zerarMemorias, memorias, luzes } from './motor.js';
 import { projetoGowin, motivoNaoExporta, zip } from './gowin.js';
 import { pesos, somar, textoBinario, verilogBinario, dica } from './binario.js';
 import { FIGURAS, led, tabelaBinaria } from './figuras.js';
 import { FASES } from './fases.js';
+import { icone, ledArte, bitArte, chaveArte, portaArte, memoriaArte, ANIM, COR } from './arte.js';
+import { CONCEITOS } from './conceitos.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const W = 1000, H = 600;
@@ -20,7 +21,7 @@ let bin = { bits: [], k: 0 };
 let indice = 0, fase, circuito, selecionado = null, arrastando = null, contador = 0, gaveta = [], historico = [];
 
 // Tamanho e posição dos terminais de cada tipo de peça.
-const tamanho = tipo => ({ zero: [70, 70], um: [70, 70], chave: [90, 70], luz: [70, 70], ff: [130, 100] }[tipo] || [110, 80]);
+const tamanho = tipo => ({ zero: [70, 70], um: [70, 70], chave: [90, 70], luz: [70, 70], ff: [130, 100] }[tipo] || [110, 90]);
 const centro = p => [p.x / 100 * W, p.y / 100 * H];
 function terminais(p) {
   const [x, y] = centro(p), [w] = tamanho(p.tipo), t = TIPOS[p.tipo];
@@ -39,54 +40,18 @@ function el(tag, attrs = {}, pai) {
   return e;
 }
 
-// Desenho de cada peça: formas próprias do FPGA EDU.
-function desenharCorpo(g, p, valor) {
-  const [w, h] = tamanho(p.tipo);
-  const x = -w / 2, y = -h / 2;
-  const portaCor = 'var(--porta)';
+// Desenho de cada peça: ilustrações do arte.js.
+function arteDaPeca(p, valor) {
   switch (p.tipo) {
-    case 'zero': case 'um': {
-      el('rect', { x, y, width: w, height: h, rx: 12, class: 'bit bit' + (p.tipo === 'um' ? 1 : 0) }, g);
-      const t = el('text', { x: 0, y: 14, 'text-anchor': 'middle', class: 'bittxt' }, g);
-      t.textContent = p.tipo === 'um' ? '1' : '0';
-      break;
-    }
-    case 'chave': {
-      const lig = !!p.ligada;
-      el('rect', { x, y, width: w, height: h, rx: 35, class: 'chave' + (lig ? ' on' : '') }, g);
-      el('circle', { cx: lig ? w / 2 - 35 : -w / 2 + 35, cy: 0, r: 26, class: 'chavebola' }, g);
-      const t = el('text', { x: 0, y: h / 2 + 24, 'text-anchor': 'middle', class: 'rotulo' }, g);
-      t.textContent = (p.nome || p.id) + ' = ' + (lig ? 1 : 0);
-      break;
-    }
-    case 'luz': {
-      el('circle', { cx: 0, cy: 0, r: 34, class: 'luz' + (valor ? ' acesa' : '') }, g);
-      el('circle', { cx: -10, cy: -12, r: 7, class: 'brilho' }, g);
-      const t = el('text', { x: 0, y: 60, 'text-anchor': 'middle', class: 'rotulo' }, g);
-      t.textContent = valor ? 'acesa' : 'apagada';
-      break;
-    }
-    case 'ff': {
-      el('rect', { x, y, width: w, height: h, rx: 14, class: 'mem' }, g);
-      const t = el('text', { x: 0, y: -22, 'text-anchor': 'middle', class: 'memtit' }, g);
-      t.textContent = 'MEMÓRIA';
-      el('rect', { x: -22, y: -10, width: 44, height: 44, rx: 8, class: 'membit v' + (p.q ? 1 : 0) }, g);
-      const v = el('text', { x: 0, y: 23, 'text-anchor': 'middle', class: 'membittxt' }, g);
-      v.textContent = p.q ? '1' : '0';
-      // triângulo do clock na borda de baixo
-      el('path', { d: `M-12,${h / 2} L0,${h / 2 - 12} L12,${h / 2}`, class: 'memclk' }, g);
-      break;
-    }
-    default: {
-      // Corpo das portas: caixa arredondada com símbolo e nome, mais fácil de ler que o símbolo ANSI.
-      el('rect', { x, y, width: w, height: h, rx: 16, class: 'porta', style: '--c:' + portaCor }, g);
-      const t = el('text', { x: 0, y: 9, 'text-anchor': 'middle', class: 'portatxt' }, g);
-      t.textContent = TIPOS[p.tipo].nome;
-      const s = el('text', { x: 0, y: 30, 'text-anchor': 'middle', class: 'portasub' }, g);
-      s.textContent = { not: 'inverte', and: 'os dois', or: 'basta um', xor: 'diferentes', nand: 'não-E', nor: 'não-OU' }[p.tipo];
-    }
+    case 'zero': return bitArte(0);
+    case 'um': return bitArte(1);
+    case 'chave': return chaveArte(!!p.ligada) + `<text x="0" y="60" text-anchor="middle" class="rotulo">${esc(p.nome || p.id)} = ${p.ligada ? 1 : 0}</text>`;
+    case 'luz': return `<g transform="translate(0,-6)">${ledArte(!!valor, 1.15)}</g><text x="0" y="66" text-anchor="middle" class="rotulo suave">${valor ? 'acesa' : 'apagada'}</text>`;
+    case 'ff': return memoriaArte(p.q);
+    default: return portaArte(p.tipo);
   }
 }
+function desenharCorpo(g, p, valor) { g.innerHTML = arteDaPeca(p, valor); }
 
 function desenhar() {
   const svg = $('#tabuleiro');
@@ -102,9 +67,13 @@ function desenhar() {
     const mx = (x1 + x2) / 2;
     const d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
     const fio = el('path', { d, class: 'fio v' + v }, camadaFios);
+    if (v === 1) el('path', { d, class: 'fluxo', 'stroke-width': 4, style: 'animation-delay:-' + (performance.now() % 900) / 1000 + 's' }, camadaFios);
     const toque = el('path', { d, class: 'fiotoque', tabindex: 0, role: 'button', 'aria-label': 'Fio com valor ' + v + '. Clique para remover.' }, camadaFios);
-    const t = el('text', { x: mx, y: (y1 + y2) / 2 - 8, 'text-anchor': 'middle', class: 'fiotxt v' + v }, camadaFios);
-    t.textContent = v;
+    if (v === 0 || v === 1) {
+      const eg = el('g', { transform: `translate(${mx},${(y1 + y2) / 2})`, 'pointer-events': 'none' }, camadaFios);
+      el('rect', { x: -13, y: -13, width: 26, height: 26, rx: 7, fill: v ? COR.um : COR.zero, stroke: '#fff', 'stroke-width': 2 }, eg);
+      const t = el('text', { x: 0, y: 6, 'text-anchor': 'middle', class: 'fiotxt' }, eg); t.textContent = v;
+    }
     const remover = () => { desligar(circuito, f.para, f.entrada); limparResultado(); desenhar(); circuitoMudou(); };
     toque.addEventListener('click', remover);
     toque.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Delete') remover(); });
@@ -124,8 +93,8 @@ function desenhar() {
     }
     if (p.extra) {
       const x0 = tamanho(p.tipo)[0] / 2;
-      const lixo = el('text', { x: x0 - 4, y: -tamanho(p.tipo)[1] / 2 - 6, class: 'lixo', tabindex: 0, role: 'button', 'aria-label': 'Devolver peça para a gaveta' }, g);
-      lixo.textContent = '✕';
+      const lixo = el('g', { transform: `translate(${x0},${-tamanho(p.tipo)[1] / 2})`, class: 'lixo', tabindex: 0, role: 'button', 'aria-label': 'Devolver peça para a gaveta' }, g);
+      el('circle', { r: 13 }, lixo); const lx = el('text', { y: 5, 'text-anchor': 'middle' }, lixo); lx.textContent = '✕';
       const devolver = e => { e.stopPropagation(); removerPeca(circuito, p.id); gaveta.push(p.tipo); limparResultado(); desenharGaveta(); desenhar(); };
       lixo.addEventListener('pointerdown', e => e.stopPropagation());
       lixo.addEventListener('click', devolver);
@@ -221,6 +190,10 @@ document.addEventListener('pointerup', () => {
   arrastando = null;
 });
 
+const miniPeca = t => {
+  const vb = { zero: '-42 -42 84 84', um: '-42 -42 84 84', chave: '-50 -40 100 80', ff: '-72 -62 144 124' }[t] || '-60 -50 120 100';
+  return `<svg viewBox="${vb}" aria-hidden="true">${arteDaPeca({ tipo: t, ligada: false, q: 0 }, 0)}</svg>`;
+};
 function desenharGaveta() {
   const box = $('#gaveta');
   box.innerHTML = '';
@@ -235,7 +208,7 @@ function desenharGaveta() {
     const b = document.createElement('button');
     b.className = 'gavetaitem t-' + t;
     b.disabled = resta === 0;
-    b.innerHTML = '<span>' + TIPOS[t].nome + '</span>' + (ilimitado ? '' : '<small>×' + resta + '</small>');
+    b.innerHTML = miniPeca(t) + '<span>' + (ilimitado ? 'bit ' + TIPOS[t].nome : TIPOS[t].nome) + '</span>' + (ilimitado ? '<small>à vontade</small>' : '<small>×' + resta + '</small>');
     b.setAttribute('aria-label', 'Colocar ' + TIPOS[t].nome + ' no tabuleiro');
     b.addEventListener('click', () => colocar(t));
     box.appendChild(b);
@@ -338,16 +311,16 @@ function okBinario() {
   box.hidden = false;
   if (d) {
     box.className = 'resultado ruim';
-    box.innerHTML = '<h3>Ainda não</h3><p>' + esc(fase.soma ? d : (somar(bin.bits) < alvo ? 'A soma ficou menor que ' + alvo + '.' : 'A soma passou de ' + alvo + '.')) + '</p>';
+    box.innerHTML = '<h3>' + icone('pergunta') + ' Ainda não</h3><p>' + esc(fase.soma ? d : (somar(bin.bits) < alvo ? 'A soma ficou menor que ' + alvo + '.' : 'A soma passou de ' + alvo + '.')) + '</p>';
     return;
   }
   const ultimo = bin.k === bin.numeros.length - 1;
   bin.acertos = bin.k + 1; desenharBinario();
   box.className = 'resultado bom';
-  box.innerHTML = '<h3>Certo!</h3><p>' + alvo + ' em binário é <code>' + textoBinario(bin.bits) + '</code>. Em Verilog se escreve <code>' + verilogBinario(bin.bits) + '</code> (ou <code>' + fase.bits + "'d" + alvo + '</code> em decimal).</p>' +
+  box.innerHTML = '<h3>' + icone('check') + ' Certo!</h3><p>' + alvo + ' em binário é <code>' + textoBinario(bin.bits) + '</code>. Em Verilog se escreve <code>' + verilogBinario(bin.bits) + '</code> (ou <code>' + fase.bits + "'d" + alvo + '</code> em decimal).</p>' +
     (ultimo ? (fase.depois ? '<p>' + fase.depois + '</p>' : '') + (indice < FASES.length - 1 ? '<button class="primario" id="proxima">Próxima fase →</button>' : '')
       : '<button class="primario" id="proxnum">Próximo número →</button>');
-  if (ultimo) { feitas.add(fase.id); salvar(); desenharLista(); }
+  if (ultimo) { const nova = !feitas.has(fase.id); feitas.add(fase.id); salvar(); desenharLista(); festejar(nova); }
   $('#proxima')?.addEventListener('click', () => abrir(indice + 1));
   $('#proxnum')?.addEventListener('click', () => { bin.k++; bin.bits = Array(fase.bits).fill(0); limparResultado(); desenharBinario(); });
 }
@@ -359,9 +332,10 @@ function ok() {
   const box = $('#resultado');
   box.hidden = false;
   if (r.ok) {
-    feitas.add(fase.id); salvar(); desenharLista();
+    const nova = !feitas.has(fase.id);
+    feitas.add(fase.id); salvar(); desenharLista(); festejar(nova);
     box.className = 'resultado bom';
-    box.innerHTML = '<h3>Muito bem!</h3>' + (fase.depois ? '<p>' + fase.depois + '</p>' : '') + tabelaHtml(r) + tempoHtml(r) +
+    box.innerHTML = '<h3>' + icone('trofeu') + ' Muito bem!</h3>' + (fase.depois ? '<p>' + fase.depois + '</p>' : '') + tabelaHtml(r) + tempoHtml(r) +
       '<details open><summary>Seu circuito em Verilog</summary><pre><code>' + esc(paraVerilog(circuito)) + '</code></pre>' +
       '<p class="miudo">Essa é a mesma linguagem que a FPGA entende. Nas próximas missões você vai escrever código assim.</p></details>' + exportarHtml() +
       (indice < FASES.length - 1 ? '<button class="primario" id="proxima">Próxima fase →</button>' : '<p><b>Você terminou a Oficina!</b></p>');
@@ -369,58 +343,145 @@ function ok() {
     $('#baixar')?.addEventListener('click', baixar);
   } else {
     box.className = 'resultado ruim';
-    box.innerHTML = '<h3>Ainda não</h3><p>' + esc(r.motivo) + '</p>' + tabelaHtml(r) + tempoHtml(r) +
+    box.innerHTML = '<h3>' + icone('pergunta') + ' Ainda não</h3><p>' + esc(r.motivo) + '</p>' + tabelaHtml(r) + tempoHtml(r) +
       (r.tabela.length ? '<p class="miudo">As linhas marcadas com ✗ mostram as posições das chaves em que a luz fez o contrário do pedido.</p>' : '');
   }
   desenhar();
+}
+
+// ----- trilha, XP e medalhas -----
+const SECOES = {
+  'Bits e portas lógicas': { ico: 'porta', cor: COR.and, curto: 'Parte 1' },
+  'Números binários': { ico: 'binario', cor: COR.um, curto: 'Parte 2' },
+  'Tempo e memória': { ico: 'relogio', cor: COR.or, curto: 'Parte 3' },
+};
+const XP_EXTRA = { 'm0-alarme': 40, 'm0-contador': 40, 'm0-pisca': 30, 'm0-bin-8': 30 };
+const xpDe = f => XP_EXTRA[f.id] || 20;
+let s = '';
+for (const f of FASES) { if (f.secao) s = f.secao; f.secaoReal = s; }
+const fasesDaSecao = nome => FASES.filter(f => f.secaoReal === nome);
+const secaoCompleta = nome => fasesDaSecao(nome).every(f => feitas.has(f.id));
+
+function desenharPlacar() {
+  const xp = FASES.filter(f => feitas.has(f.id)).reduce((t, f) => t + xpDe(f), 0);
+  $('#nivel').textContent = 'Nível ' + (Math.floor(xp / 100) + 1);
+  $('#xptxt').textContent = xp + ' XP';
+  $('#xpbar').value = xp % 100;
+  $('#medalhas').innerHTML = Object.entries(SECOES).map(([nome, m]) =>
+    `<span class="medalha${secaoCompleta(nome) ? ' ganha' : ''}" title="Medalha: ${nome}${secaoCompleta(nome) ? ' (conquistada)' : ''}">${icone(m.ico)}</span>`).join('');
+  const pct = Math.round(feitas.size / FASES.length * 100);
+  $('#anel').style.setProperty('--p', pct + '%'); $('#anelTxt').textContent = pct + '%';
+  $('#contagem').textContent = feitas.size + ' de ' + FASES.length + ' missões';
 }
 
 function desenharLista() {
   const ul = $('#fases');
   ul.innerHTML = '';
   FASES.forEach((f, i) => {
-    if (f.secao && f.secao !== FASES[i - 1]?.secao) {
-      const h = document.createElement('li'); h.className = 'secao'; h.textContent = f.secao; ul.appendChild(h);
+    if (f.secao && f.secao !== FASES[i - 1]?.secaoReal) {
+      const m = SECOES[f.secao] || { ico: 'chip', cor: COR.teal, curto: '' };
+      const fs = fasesDaSecao(f.secao);
+      const h = document.createElement('li');
+      h.innerHTML = `<div class="grupo" style="--cor:${m.cor}"><span class="gico">${icone(m.ico)}</span><div><small>${m.curto}</small><b>${esc(f.secao)}</b></div><span class="cnt">${fs.filter(x => feitas.has(x.id)).length}/${fs.length}</span></div>`;
+      ul.appendChild(h);
     }
     const li = document.createElement('li');
     const b = document.createElement('button');
-    b.textContent = (i + 1) + '. ' + f.titulo;
-    b.className = (i === indice ? 'atual ' : '') + (feitas.has(f.id) ? 'feita' : '');
-    if (feitas.has(f.id)) b.setAttribute('aria-label', f.titulo + ', concluída');
+    const feita = feitas.has(f.id);
+    b.className = 'fase-item' + (i === indice ? ' atual' : '') + (feita ? ' feita' : '');
+    b.innerHTML = `<span class="num">${feita ? icone('check') : i + 1}</span><span>${esc(f.titulo)}</span><span class="xpf">${xpDe(f)} XP</span>`;
+    b.setAttribute('aria-label', (i + 1) + '. ' + f.titulo + (feita ? ', concluída' : ''));
+    if (i === indice) b.setAttribute('aria-current', 'step');
     b.addEventListener('click', () => abrir(i));
     li.appendChild(b); ul.appendChild(li);
   });
-  $('#contagem').textContent = feitas.size + '/' + FASES.length;
+  desenharPlacar();
 }
 
-// Telas de introdução e pergunta de previsão antes de mexer no tabuleiro.
-function mostrarIntro() {
-  const telas = [...fase.telas];
-  let k = 0;
-  const box = $('#intro'), txt = $('#introtxt'), nav = $('#intronav');
+// ----- comemoração -----
+function festejar(fez) {
+  const box = $('#festa');
+  const secao = fase.secaoReal, fechou = fez && secaoCompleta(secao);
+  box.innerHTML = `<div class="selo"><div class="estrelas">${icone('estrela')}${icone('estrela')}${icone('estrela')}</div><b>Missão cumprida!</b><span>+${xpDe(fase)} XP</span>${fechou ? `<em>Medalha conquistada: ${esc(secao)}</em>` : ''}</div>`;
+  const cores = [COR.um, COR.zero, COR.teal, '#ffcc13', COR.not, COR.or];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('i'); c.className = 'confete';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = cores[i % cores.length];
+    c.style.animationDelay = Math.random() * 0.5 + 's'; c.style.animationDuration = 1.4 + Math.random() + 's';
+    box.appendChild(c);
+  }
   box.hidden = false;
+  clearTimeout(festejar.t);
+  festejar.t = setTimeout(() => { box.hidden = true; box.innerHTML = ''; }, 2300);
+  box.onclick = () => { box.hidden = true; };
+}
+
+// ----- carrossel de conceito -----
+let animTimer = null;
+function pararAnim() { clearInterval(animTimer); animTimer = null; }
+function rodarAnim(nome, alvo) {
+  pararAnim();
+  const a = ANIM[nome]; if (!a || !alvo) return;
+  let t = 0; alvo.innerHTML = a.svg(0);
+  if (a.passos > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    animTimer = setInterval(() => { t = (t + 1) % a.passos; alvo.innerHTML = a.svg(t); }, a.ms);
+}
+
+function telasDaFase() {
+  const c = CONCEITOS[fase.id];
+  if (c) return c;
+  return fase.telas.map(t => typeof t === 'string' ? { texto: t } : t);
+}
+
+function mostrarIntro() {
+  const telas = telasDaFase();
+  let k = 0;
+  const box = $('#intro'), corpo = $('#introtxt'), nav = $('#intronav'), rod = $('#slideRodape');
+  const m = SECOES[fase.secaoReal] || { ico: 'chip' };
+  $('#slideIco').innerHTML = icone('chip');
+  $('#slideSecao').textContent = (fase.secaoReal || '') + ' · Missão ' + (indice + 1);
+  box.hidden = false;
+  const total = telas.length + (fase.previsao ? 1 : 0);
+  const pontos = () => { $('#pontos').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join(''); };
   const passo = () => {
-    nav.innerHTML = '';
+    pararAnim(); nav.innerHTML = ''; rod.textContent = ''; pontos();
     if (k < telas.length) {
       const t = telas[k];
-      txt.innerHTML = typeof t === 'string' ? '<p>' + t + '</p>' : '<p>' + t.texto + '</p>' + (FIGURAS[t.figura] ? '<div class="introfig">' + FIGURAS[t.figura]() + '</div>' : '');
-      if (k > 0) botao(nav, 'Anterior', () => { k--; passo(); });
-      botao(nav, k === telas.length - 1 && !fase.previsao ? 'Começar' : 'Próxima', () => { k++; passo(); }, true);
-      botao(nav, 'Pular', fechar);
+      if (t.missao) {
+        corpo.innerHTML = `<div class="missao"><div id="figAlvo"></div><div><span class="etq">Sua missão</span><p>${t.missao}</p></div></div>`;
+        rodarAnim('missao', $('#figAlvo'));
+      } else if (t.blocos) {
+        corpo.innerHTML = `<h2 class="slide-tit" id="slideTit">${t.titulo}</h2><div class="slide-grade"><div>${t.blocos.map(([h, p]) => `<div class="bloco"><h4>${h}</h4><p>${p}</p></div>`).join('')}</div><div class="slide-fig" id="figAlvo"></div></div>`;
+        rodarAnim(t.anim, $('#figAlvo'));
+        if (t.exemplo) rod.innerHTML = 'Exemplo: ' + t.exemplo;
+      } else {
+        corpo.innerHTML = `<div class="slide-txt"><h2 class="slide-tit" id="slideTit">${esc(fase.titulo)}</h2><p>${t.texto}</p>${t.anim ? '<div class="slide-fig" id="figAlvo"></div>' : ''}${FIGURAS[t.figura] ? '<div class="introfig">' + FIGURAS[t.figura]() + '</div>' : ''}</div>`;
+        if (t.anim) rodarAnim(t.anim, $('#figAlvo'));
+      }
+      botao(nav, 'Pular', fechar, false, 'pular');
+      if (k > 0) botao(nav, icone('esq') + ' Anterior', () => { k--; passo(); });
+      botao(nav, k === total - 1 ? 'Começar ' + icone('play') : 'Próxima ' + icone('dir'), () => { k++; passo(); }, true);
     } else if (fase.previsao) {
       const pv = fase.previsao;
-      txt.innerHTML = '<p><span class="etiqueta">Antes de testar, faça sua previsão</span><br>' + pv.pergunta + '</p>';
-      pv.opcoes.forEach((o, i) => botao(nav, o, () => {
-        txt.innerHTML = '<p>' + (i === pv.certa ? '<b>Isso mesmo!</b> ' : '<b>Quase.</b> ') + 'A resposta é <b>' + pv.opcoes[pv.certa] + '</b>. Agora monte o circuito e confira.</p>';
-        nav.innerHTML = ''; botao(nav, 'Começar', fechar, true);
-      }));
+      corpo.innerHTML = `<div class="previsao"><span class="etq">${icone('ideia')} Antes de testar, faça sua previsão</span><p id="slideTit">${pv.pergunta}</p><div class="opcoes" id="opcoes"></div><p id="pvres" class="miudo"></p></div>`;
+      const ops = $('#opcoes');
+      pv.opcoes.forEach((o, i) => {
+        const b = document.createElement('button'); b.textContent = o; ops.appendChild(b);
+        b.addEventListener('click', () => {
+          ops.querySelectorAll('button').forEach((x, j) => { x.disabled = true; if (j === pv.certa) x.classList.add('certa'); else if (j === i) x.classList.add('errada'); });
+          $('#pvres').innerHTML = (i === pv.certa ? '<b>Isso mesmo!</b> ' : '<b>Quase.</b> A resposta é <b>' + pv.opcoes[pv.certa] + '</b>. ') + 'Agora monte o circuito e confira.';
+          nav.innerHTML = ''; botao(nav, 'Começar ' + icone('play'), fechar, true);
+        });
+      });
+      botao(nav, 'Pular', fechar, false, 'pular');
     } else fechar();
   };
-  const fechar = () => { box.hidden = true; $('#tabuleiro').focus?.(); };
+  const fechar = () => { pararAnim(); box.hidden = true; $('#tabuleiro').focus?.(); };
+  box.onkeydown = e => { if (e.key === 'Escape') fechar(); };
   passo();
 }
-function botao(pai, txt, fn, primario) {
-  const b = document.createElement('button'); b.textContent = txt; if (primario) b.className = 'primario';
+function botao(pai, html, fn, primario, cls = '') {
+  const b = document.createElement('button'); b.innerHTML = html; b.className = (primario ? 'primario ' : 'bt-claro ') + cls;
   b.addEventListener('click', fn); pai.appendChild(b); if (primario) setTimeout(() => b.focus(), 0);
 }
 
@@ -438,11 +499,24 @@ function abrir(i) {
     if (fase.embaralhar) for (let i = nums.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]]; }
     bin = { bits: Array(fase.bits).fill(0), k: 0, numeros: nums, acertos: 0 }; desenharBinario();
   }
-  $('#titulo').textContent = (indice + 1) + '. ' + fase.titulo;
-  $('#objetivo').innerHTML = ehBin ? 'Objetivo: <b>acender as lâmpadas que somam o número pedido</b>' : fase.objetivo.texto ? 'Objetivo: <b>' + esc(fase.objetivo.texto) + '</b>' : (fase.objetivo.tipo === 'acender' ? 'Objetivo: <b>acender a luz</b>' : 'Objetivo: <b>apagar a luz</b>');
+  const m = SECOES[fase.secaoReal] || { cor: COR.teal };
+  $('#sobre').innerHTML = `<span class="pill" style="--cor:${m.cor}">Missão ${indice + 1}</span>${esc(fase.secaoReal || '')}`;
+  $('#titulo').textContent = fase.titulo;
+  const obj = ehBin ? 'acender as lâmpadas que somam o número pedido' : fase.objetivo.texto || (fase.objetivo.tipo === 'acender' ? 'acender a luz' : 'apagar a luz');
+  $('#objetivo').innerHTML = icone('alvo') + '<span>Objetivo: <b>' + esc(obj) + '</b></span>';
   aviso(''); limparResultado(); desenharGaveta(); desenharLista(); desenhar(); desenharOnda(); mostrarIntro();
   history.replaceState(null, '', '#' + fase.id);
 }
+
+// rótulos com ícones
+$('#marcaIco').innerHTML = icone('chip'); $('#curIco').innerHTML = icone('chip');
+$('#navInicio').innerHTML = icone('casa') + ' Módulos';
+$('#ajuda').innerHTML = icone('livro') + ' Conceito';
+$('#reiniciar').innerHTML = icone('refazer') + ' Reiniciar';
+$('#anterior').innerHTML = icone('esq') + ' Anterior';
+$('#seguinte').innerHTML = 'Próxima ' + icone('dir');
+$('#ok').innerHTML = icone('check') + ' OK, testar';
+$('#pulso').innerHTML = icone('relogio') + ' Pulso de clock';
 
 $('#ok').addEventListener('click', ok);
 $('#pulso').addEventListener('click', darPulso);

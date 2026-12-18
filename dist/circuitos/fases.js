@@ -188,7 +188,7 @@ export const FASES = [
     secao: 'Números binários',
     titulo: 'Contar até 3, com ajuda',
     telas: [
-      { texto: 'Nesta parte você vai aprender a escrever números usando só 0 e 1. Isso se chama <b>sistema binário</b>.', figura: 'tabela4' },
+      { texto: 'Nesta parte você vai aprender a escrever números usando só 0 e 1. Isso se chama <b>sistema binário</b>. Veja 4 lâmpadas contando de 0 a 15:', anim: 'contar4' },
       { texto: 'Dentro do computador e da FPGA existem bilhões de <b>transistores</b>. Cada um funciona como um interruptor: <b>desligado</b> ou <b>ligado</b>. Na matemática, chamamos esses dois estados de <b>0</b> e <b>1</b>.', figura: 'transistor' },
       { texto: 'Aqui, cada 0 ou 1 vai ser uma lâmpada: <b>apagada = 0</b>, <b>acesa = 1</b>.', figura: 'lampadas01' },
       { texto: 'Com apenas <b>8 lâmpadas</b> (8 bits) dá para escrever todos os números de <b>0 a 255</b>.', figura: 'oito' },
