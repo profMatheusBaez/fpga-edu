@@ -319,3 +319,38 @@ circle.term.compat{stroke:#ffcc13;stroke-width:5;animation:pisca-term .9s infini
 .gavetaitem{grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:8px;justify-items:start;align-items:center;padding:4px 10px 4px 6px}
 .gavetaitem svg{width:52px;height:40px;grid-row:span 2}
 @media (max-width:600px){.cadeado{font-size:12.5px;padding:8px 10px;gap:8px;top:auto;bottom:8px;transform:translateX(-50%);width:92%;max-width:none}.cadeado .ui-icon{width:22px;height:22px}}
+
+/* ---------- lição (item da trilha antes da missão) ---------- */
+.cartao{display:block}
+.licao{display:flex;flex-direction:column;background:#fff;border:1px solid var(--borda);border-radius:20px;overflow:hidden;box-shadow:var(--sombra-card);min-height:min(640px,calc(100vh - 120px))}
+.licao .slide-topo{padding:12px 20px}.licao .slide-marca{font-size:18px}
+.licao .slide-corpo{padding:22px 28px 14px}
+.licao .slide-tit{font-size:clamp(24px,2.6vw,32px);margin-bottom:16px}
+.licao .slide-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:26px;align-items:center}
+.licao .bloco p{font-size:clamp(17px,1.6vw,20px)}
+.licao .slide-fig{margin:0}
+.licao .slide-txt p{font-size:clamp(18px,1.8vw,21px);text-align:center}
+.licao .slide-rodape{font-size:16px;padding:12px 20px}
+.licao .slide-nav{padding:12px 20px 16px}
+.licao-item .num{border-style:dashed;color:var(--teal)}
+.licao-item .num .ui-icon{width:13px;height:13px}
+.licao-item.lida .num{border:2px solid var(--teal);background:var(--info-bg)}
+.licao-item .tit{color:var(--txt2)}
+.fase-item.bloqueada{opacity:.6}.fase-item.bloqueada .num .ui-icon{width:12px;height:12px}
+@media (max-width:900px){.licao .slide-grade{grid-template-columns:1fr}.licao .slide-corpo{padding:16px}}
+
+/* ---------- botão Ajuda e popup (sem escurecer nem desfocar o fundo) ---------- */
+.bt-ajuda{display:inline-flex;align-items:center;gap:7px;background:#fff4d1;border-color:#f0d27a;color:#7a5300;font-weight:700}
+.bt-ajuda:hover{background:#ffeab0}
+.ajuda-pop{position:absolute;z-index:60;background:#fff;border:2px solid #f0c040;border-radius:16px;box-shadow:0 10px 30px #0d2a4a33;overflow:hidden;animation:entra-balao .18s ease-out}
+.ajuda-cab{display:flex;align-items:center;gap:8px;background:#fff4d1;color:#7a5300;padding:10px 12px}
+.ajuda-cab .ui-icon{color:#c79100}
+.ajuda-x{margin-left:auto;border:0;background:none;font-size:16px;padding:2px 8px;color:#7a5300}
+.ajuda-corpo{padding:12px 14px;max-height:60vh;overflow:auto}
+.ajuda-bloco{margin-bottom:12px}.ajuda-bloco p{margin:6px 0 0;font-size:15.5px;line-height:1.5}
+.ajuda-bloco .etq{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;border-radius:8px;padding:3px 9px;background:var(--ok-bg);color:var(--ok)}
+.ajuda-bloco .etq.lembre{background:var(--info-bg);color:var(--teal-escuro)}
+.ajuda-bloco .slide-fig{margin:8px 0 0}
+.ajuda-nav{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 14px;border-top:1px solid var(--borda)}
+.ajuda-nav button{font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+#tabuleiro{max-height:calc(100vh - 300px);min-height:300px}

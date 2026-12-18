@@ -373,7 +373,6 @@ function okBinario() {
 }
 
 function ok() {
-  if (travado) return;
   setTimeout(() => eventoGuia('ok'), 0);
   if (fase.tipo === 'binario') return okBinario();
   selecionado = null;
@@ -434,14 +433,24 @@ function desenharLista() {
       h.innerHTML = `<div class="grupo" style="--cor:${m.cor}"><span class="gico">${icone(m.ico)}</span><div><small>${m.curto}</small><b>${esc(f.secao)}</b></div><span class="cnt">${fs.filter(x => feitas.has(x.id)).length}/${fs.length}</span></div>`;
       ul.appendChild(h);
     }
+    // lição antes da missão
+    const lli = document.createElement('li'), lb = document.createElement('button');
+    const lida = lidas.has(f.id);
+    lb.className = 'fase-item licao-item' + (i === indice && modo === 'licao' ? ' atual' : '') + (lida ? ' lida' : '');
+    lb.innerHTML = `<span class="num">${icone(lida ? 'check' : 'livro')}</span><span class="tit">Lição: ${esc(tituloLicao(f))}</span><span class="xpf">${lida ? 'lida' : 'ler'}</span>`;
+    lb.title = 'Lição ' + (i + 1) + ': ' + tituloLicao(f);
+    if (i === indice && modo === 'licao') lb.setAttribute('aria-current', 'step');
+    lb.addEventListener('click', () => abrirLicao(i));
+    lli.appendChild(lb); ul.appendChild(lli);
     const li = document.createElement('li');
     const b = document.createElement('button');
     const feita = feitas.has(f.id);
-    b.className = 'fase-item' + (i === indice ? ' atual' : '') + (feita ? ' feita' : '');
-    b.innerHTML = `<span class="num">${feita ? icone('check') : i + 1}</span><span class="tit">${esc(f.titulo)}</span><span class="xpf">${xpDe(f)} XP</span>`;
+    const bloqueada = !lidas.has(f.id);
+    b.className = 'fase-item' + (i === indice && modo === 'fase' ? ' atual' : '') + (feita ? ' feita' : '') + (bloqueada ? ' bloqueada' : '');
+    b.innerHTML = `<span class="num">${feita ? icone('check') : bloqueada ? icone('cadeado') : i + 1}</span><span class="tit">Missão ${i + 1}: ${esc(f.titulo)}</span><span class="xpf">${xpDe(f)} XP</span>`;
     b.title = (i + 1) + '. ' + f.titulo;
-    b.setAttribute('aria-label', (i + 1) + '. ' + f.titulo + (feita ? ', concluída' : ''));
-    if (i === indice) b.setAttribute('aria-current', 'step');
+    b.setAttribute('aria-label', 'Missão ' + (i + 1) + ': ' + f.titulo + (feita ? ', concluída' : bloqueada ? ', abre depois da lição' : ''));
+    if (i === indice && modo === 'fase') b.setAttribute('aria-current', 'step');
     b.addEventListener('click', () => abrir(i));
     li.appendChild(b); ul.appendChild(li);
   });
@@ -494,103 +503,106 @@ function telasDaFase() {
   return fase.telas.map(t => typeof t === 'string' ? { texto: t } : t);
 }
 
-// O conceito fica num painel ao lado do tabuleiro (nada cobre a tela).
-// O simulador fica travado até o aluno ler todas as telas e apertar "Li e entendi".
+// ----- lições: cada explicação é um item da trilha, antes da missão -----
+// A missão só abre depois que o aluno passa por todas as telas da lição e aperta "Li e entendi".
 const CHAVE_LIDAS = 'fpgaedu-lidas';
 const lidas = (() => { try { return new Set(JSON.parse(localStorage.getItem(CHAVE_LIDAS)) || []); } catch { return new Set(); } })();
-let travado = false;
-function travar(sim) {
-  travado = sim;
-  for (const sel of ['.area', '#ok', '#relogio']) $(sel).inert = sim;
-  $('.trabalho').classList.toggle('travado', sim);
-  $('#cadeado')?.remove();
-  if (sim) {
-    const c = document.createElement('div'); c.id = 'cadeado'; c.className = 'cadeado';
-    c.innerHTML = icone('cadeado') + '<span><b>Simulador travado.</b> Leia o conceito <span class="so-largo">ao lado</span><span class="so-estreito">acima</span> e aperte <b>Li e entendi</b> para liberar.</span>';
-    $('.mesa').appendChild(c);
-  }
-}
+let modo = 'fase';
 const tempoLeitura = html => { const n = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length; return Math.min(8000, Math.max(2500, n * 230)); };
+const telasLicao = f => { const c = CONCEITOS[f.id]; return c ? c.filter(t => !t.missao) : f.telas.map(t => (typeof t === 'string' ? { texto: t } : t)); };
+const tituloLicao = f => { const t = telasLicao(f)[0]; return (t && t.titulo) || f.titulo; };
 
-function mostrarIntro(revisao = false) {
-  const telas = telasDaFase();
-  let k = 0, visto = 0;
-  const corpo = $('#introtxt'), nav = $('#intronav'), rod = $('#slideRodape'), painel = $('#painel');
+function abrirLicao(i) {
+  indice = Math.max(0, Math.min(FASES.length - 1, i));
+  fase = FASES[indice]; modo = 'licao';
+  encerrarGuia(); fecharAjuda(); pararAnim();
+  $('#cartao').hidden = true; $('#resultado').hidden = true; $('#licao').hidden = false;
+  history.replaceState(null, '', '#conceito-' + fase.id);
+  desenharLista();
+  const telas = telasLicao(fase), jaLida = lidas.has(fase.id);
+  let k = 0, visto = jaLida ? Infinity : 0;
+  const corpo = $('#introtxt'), nav = $('#intronav'), rod = $('#slideRodape');
   $('#slideIco').innerHTML = icone('livro');
-  $('#slideSecao').textContent = 'Missão ' + (indice + 1) + ' · ' + (fase.secaoReal || '');
-  painel.classList.remove('resumo');
-  const jaLida = lidas.has(fase.id);
-  if (!jaLida && !revisao) travar(true);
+  $('#licaoTit').firstChild.textContent = 'LIÇÃO ' + (indice + 1);
+  $('#slideSecao').textContent = (fase.secaoReal || '') + ' · antes da Missão ' + (indice + 1);
   const total = telas.length + (fase.previsao ? 1 : 0);
   const pontos = () => { $('#pontos').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i === k ? 'on' : i < k ? 'lido' : ''}"></i>`).join(''); };
-  const proximoComEspera = (rotulo, fn, html) => {
-    const b = botao(nav, rotulo, fn, true);
-    if (jaLida || k < visto) return b;
+  const concluir = () => {
+    lidas.add(fase.id); try { localStorage.setItem(CHAVE_LIDAS, JSON.stringify([...lidas])); } catch {}
+    abrirFase(indice);
+  };
+  const rotuloFinal = 'Li e entendi: ir para a missão ' + icone('dir');
+  const avancar = (b, fn, html) => {
+    if (k < visto) return;
     const ms = tempoLeitura(html);
     b.disabled = true; b.classList.add('esperando'); b.style.setProperty('--ler', ms + 'ms');
     b.title = 'Leia a tela com calma. O botão libera em alguns segundos.';
     setTimeout(() => { b.disabled = false; b.classList.remove('esperando'); b.title = ''; }, ms);
-    return b;
-  };
-  const concluir = () => {
-    lidas.add(fase.id); try { localStorage.setItem(CHAVE_LIDAS, JSON.stringify([...lidas])); } catch {}
-    travar(false); mostrarResumo(); iniciarGuia();
   };
   const passo = () => {
     pararAnim(); nav.innerHTML = ''; rod.textContent = ''; pontos(); $('#defbox').hidden = true;
     const ultima = k === total - 1;
-    const rotuloFinal = revisao || jaLida ? 'Voltar ao circuito ' + icone('check') : 'Li e entendi ' + icone('check');
+    if (k === 0 && indice > 0) botao(nav, icone('esq') + ' Missão anterior', () => abrirFase(indice - 1));
+    if (k > 0) botao(nav, icone('esq') + ' Anterior', () => { k--; passo(); });
     if (k < telas.length) {
       const t = telas[k];
-      if (t.missao) {
-        corpo.innerHTML = `<div class="missao"><div id="figAlvo"></div><div><span class="etq">Sua missão</span><p>${t.missao}</p></div></div>`;
-        rodarAnim('missao', $('#figAlvo'));
-      } else if (t.blocos) {
-        corpo.innerHTML = `<h2 class="slide-tit" id="slideTit">${t.titulo}</h2><div class="slide-fig" id="figAlvo"></div>${t.blocos.map(([h, p]) => `<div class="bloco"><h4>${h}</h4><p>${p}</p></div>`).join('')}`;
+      if (t.blocos) {
+        corpo.innerHTML = `<h2 class="slide-tit" id="slideTit">${t.titulo}</h2><div class="slide-grade"><div>${t.blocos.map(([h, p]) => `<div class="bloco"><h4>${h}</h4><p>${p}</p></div>`).join('')}</div><div class="slide-fig" id="figAlvo"></div></div>`;
         rodarAnim(t.anim, $('#figAlvo'));
         if (t.exemplo) rod.innerHTML = '<b>Exemplo:</b> ' + t.exemplo;
       } else {
-        corpo.innerHTML = `<div class="slide-txt"><h2 class="slide-tit" id="slideTit">${esc(fase.titulo)}</h2>${t.anim ? '<div class="slide-fig" id="figAlvo"></div>' : ''}${FIGURAS[t.figura] ? '<div class="introfig">' + FIGURAS[t.figura]() + '</div>' : ''}<p>${t.texto}</p></div>`;
+        corpo.innerHTML = `<div class="slide-txt"><h2 class="slide-tit" id="slideTit">${esc(fase.titulo)}</h2><p>${t.texto}</p>${t.anim ? '<div class="slide-fig" id="figAlvo"></div>' : ''}${FIGURAS[t.figura] ? '<div class="introfig">' + FIGURAS[t.figura]() + '</div>' : ''}</div>`;
         if (t.anim) rodarAnim(t.anim, $('#figAlvo'));
       }
       marcarTermos(corpo);
-      corpo.scrollTop = 0;
-      if (k > 0) botao(nav, icone('esq') + ' Anterior', () => { k--; passo(); });
-      proximoComEspera(ultima ? rotuloFinal : 'Próxima ' + icone('dir'), () => { if (ultima) return revisao || jaLida ? mostrarResumo() : concluir(); visto = Math.max(visto, k + 1); k++; passo(); }, corpo.innerHTML + rod.innerHTML);
-    } else if (fase.previsao) {
+      const b = botao(nav, ultima ? rotuloFinal : 'Próxima ' + icone('dir'), () => { if (ultima) return concluir(); visto = Math.max(visto, k + 1); k++; passo(); }, true);
+      avancar(b, null, corpo.innerHTML + rod.innerHTML);
+    } else {
       const pv = fase.previsao;
-      corpo.innerHTML = `<div class="previsao"><span class="etq">${icone('ideia')} Antes de testar, faça sua previsão</span><p id="slideTit">${pv.pergunta}</p><div class="opcoes" id="opcoes"></div><p id="pvres" class="miudo"></p></div>`;
+      corpo.innerHTML = `<div class="previsao"><span class="etq">${icone('ideia')} Antes da missão, faça sua previsão</span><p id="slideTit">${pv.pergunta}</p><div class="opcoes" id="opcoes"></div><p id="pvres" class="miudo"></p></div>`;
       const ops = $('#opcoes');
-      if (k > 0) botao(nav, icone('esq') + ' Anterior', () => { k--; passo(); });
       pv.opcoes.forEach((o, i) => {
         const b = document.createElement('button'); b.textContent = o; ops.appendChild(b);
         b.addEventListener('click', () => {
           ops.querySelectorAll('button').forEach((x, j) => { x.disabled = true; if (j === pv.certa) x.classList.add('certa'); else if (j === i) x.classList.add('errada'); });
-          $('#pvres').innerHTML = (i === pv.certa ? '<b>Isso mesmo!</b> ' : '<b>Quase.</b> A resposta é <b>' + pv.opcoes[pv.certa] + '</b>. ') + 'Agora monte o circuito e confira.';
-          nav.innerHTML = ''; botao(nav, rotuloFinal, revisao || jaLida ? mostrarResumo : concluir, true);
+          $('#pvres').innerHTML = (i === pv.certa ? '<b>Isso mesmo!</b> ' : '<b>Quase.</b> A resposta é <b>' + pv.opcoes[pv.certa] + '</b>. ') + 'Agora vá para a missão e confira.';
+          botao(nav, rotuloFinal, concluir, true);
         });
       });
     }
+    window.scrollTo({ top: 0 });
   };
-  if (jaLida && !revisao) { travar(false); mostrarResumo(); iniciarGuia(); return; }
   passo();
 }
 
-// Depois da leitura, o painel mostra a missão e um botão para rever o conceito.
-function mostrarResumo() {
-  pararAnim();
-  const telas = telasDaFase(), m = telas.find(t => t.missao);
-  const painel = $('#painel'); painel.classList.add('resumo');
-  $('#pontos').innerHTML = ''; $('#slideRodape').textContent = ''; $('#defbox').hidden = true;
-  const ultimoConceito = [...telas].reverse().find(t => t.anim);
-  $('#introtxt').innerHTML = `<div class="missao"><div id="figAlvo"></div><div><span class="etq">Sua missão</span><p>${m ? m.missao : esc(fase.objetivo.texto || fase.titulo)}</p></div></div>` +
-    (ultimoConceito ? `<div class="lembrete"><span class="etq-lembrete">${icone('ideia')} Lembre</span><div class="slide-fig" id="figLembrete"></div></div>` : '');
-  rodarAnim(ultimoConceito ? ultimoConceito.anim : 'missao', $(ultimoConceito ? '#figLembrete' : '#figAlvo'));
-  if (ultimoConceito) $('#figAlvo').innerHTML = ANIM.missao.svg(0);
-  marcarTermos($('#introtxt'));
-  const nav = $('#intronav'); nav.innerHTML = '';
-  botao(nav, icone('livro') + ' Rever o conceito', () => mostrarIntro(true));
+// ----- botão Ajuda: popup com a dica da missão e um resumo do conceito -----
+function fecharAjuda() { const p = $('#ajudaPop'); if (!p.hidden) { p.hidden = true; pararAnim(); } $('#ajuda').setAttribute('aria-expanded', 'false'); }
+function abrirAjuda() {
+  const p = $('#ajudaPop');
+  if (!p.hidden) return fecharAjuda();
+  const telas = telasLicao(fase), missao = (CONCEITOS[fase.id] || []).find(t => t.missao);
+  const chave = [...telas].reverse().find(t => t.blocos) || telas[0];
+  p.innerHTML = `<div class="ajuda-cab">${icone('ideia')}<b>Ajuda da missão</b><button class="ajuda-x" aria-label="Fechar ajuda">✕</button></div>
+    <div class="ajuda-corpo">
+      <div class="ajuda-bloco"><span class="etq">Dica</span><p>${missao ? missao.missao : esc(fase.objetivo.texto || 'Monte o circuito e aperte OK.')}</p></div>
+      ${chave ? `<div class="ajuda-bloco"><span class="etq lembre">Relembre: ${chave.titulo || esc(fase.titulo)}</span>${chave.anim ? '<div class="slide-fig" id="figAjuda"></div>' : ''}${chave.blocos ? `<p>${chave.blocos[0][1]}</p>` : `<p>${chave.texto || ''}</p>`}</div>` : ''}
+    </div>
+    <div class="ajuda-nav"></div>`;
+  const nav = p.querySelector('.ajuda-nav');
+  botao(nav, icone('dedo') + ' Mostrar o passo a passo', () => { fecharAjuda(); iniciarGuia(); });
+  botao(nav, icone('livro') + ' Ver a lição completa', () => { fecharAjuda(); abrirLicao(indice); });
+  p.querySelector('.ajuda-x').addEventListener('click', fecharAjuda);
+  p.hidden = false; $('#ajuda').setAttribute('aria-expanded', 'true');
+  if (chave && chave.anim) rodarAnim(chave.anim, $('#figAjuda'));
+  marcarTermos(p);
+  const r = $('#ajuda').getBoundingClientRect(), w = Math.min(420, innerWidth - 24);
+  p.style.width = w + 'px';
+  p.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.right - w)) + scrollX + 'px';
+  p.style.top = r.bottom + 10 + scrollY + 'px';
+  p.querySelector('.ajuda-x').focus();
 }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharAjuda(); });
+document.addEventListener('pointerdown', e => { const p = $('#ajudaPop'); if (!p.hidden && !p.contains(e.target) && !$('#ajuda').contains(e.target)) fecharAjuda(); });
 
 // ----- balões guiados -----
 let guia = null;
@@ -648,7 +660,7 @@ function eventoGuia(nome) {
 }
 // Destaques de orientação fora do guia: gaveta quando falta peça, OK quando o circuito está pronto.
 function atualizarDicas() {
-  if (!fase || travado) return;
+  if (!fase || modo !== 'fase') return;
   const semGuia = !guia;
   let sim; try { sim = simular(circuito); } catch { sim = null; }
   const ls = luzes(circuito);
@@ -695,7 +707,7 @@ function inspetorInicial() {
 
 function marcarTermos(raiz) {
   const usados = new Set();
-  const alvos = raiz.querySelectorAll('.bloco p, .missao p, .slide-txt p, .previsao p');
+  const alvos = raiz.querySelectorAll('.bloco p, .missao p, .slide-txt p, .previsao p, .ajuda-bloco p');
   for (const p of alvos) {
     const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
     const nos = []; while (walker.nextNode()) nos.push(walker.currentNode);
@@ -719,9 +731,12 @@ function marcarTermos(raiz) {
   });
 }
 
-function abrir(i) {
+function abrirFase(i) {
   indice = Math.max(0, Math.min(FASES.length - 1, i));
   fase = FASES[indice];
+  if (!lidas.has(fase.id)) return abrirLicao(indice);
+  modo = 'fase'; pararAnim(); fecharAjuda();
+  $('#licao').hidden = true; $('#cartao').hidden = false;
   circuito = criarCircuito(fase.pecas, fase.fios);
   gaveta = fase.gaveta.filter(t => t !== 'zero' && t !== 'um');
   selecionado = null; historico = [];
@@ -738,9 +753,10 @@ function abrir(i) {
   $('#titulo').textContent = fase.titulo;
   const obj = ehBin ? 'acender as lâmpadas que somam o número pedido' : fase.objetivo.texto || (fase.objetivo.tipo === 'acender' ? 'acender a luz' : 'apagar a luz');
   $('#objetivo').innerHTML = icone('alvo') + '<span>Objetivo: <b>' + esc(obj) + '</b></span>';
-  aviso(''); limparResultado(); desenharGaveta(); desenharLista(); desenhar(); desenharOnda(); inspetorInicial(); encerrarGuia(); mostrarIntro();
+  aviso(''); limparResultado(); desenharGaveta(); desenharLista(); desenhar(); desenharOnda(); inspetorInicial(); encerrarGuia(); iniciarGuia();
   history.replaceState(null, '', '#' + fase.id);
 }
+const abrir = abrirFase;
 
 // trilha compacta (só números) para sobrar espaço para o tabuleiro e o painel
 const CHAVE_MINI = 'fpgaedu-trilha-mini';
@@ -755,9 +771,9 @@ $('#trilhaBt').addEventListener('click', () => {
 // rótulos com ícones
 $('#marcaIco').innerHTML = icone('chip'); $('#curIco').innerHTML = icone('chip');
 $('#navInicio').innerHTML = icone('casa') + ' Módulos';
-$('#ajuda').innerHTML = icone('livro') + ' Conceito';
+$('#ajuda').innerHTML = icone('pergunta') + ' Ajuda';
 $('#reiniciar').innerHTML = icone('refazer') + ' Reiniciar';
-$('#anterior').innerHTML = icone('esq') + ' Anterior';
+$('#anterior').innerHTML = icone('livro') + ' Lição';
 $('#seguinte').innerHTML = 'Próxima ' + icone('dir');
 $('#ok').innerHTML = icone('check') + ' OK, testar';
 $('#pulso').innerHTML = icone('relogio') + ' Pulso de clock';
@@ -766,13 +782,15 @@ $('#ok').addEventListener('click', ok);
 $('#pulso').addEventListener('click', darPulso);
 $('#zerarmem').addEventListener('click', zerarRelogio);
 $('#reiniciar').addEventListener('click', () => abrir(indice));
-$('#ajuda').addEventListener('click', () => { mostrarIntro(true); $('#painel').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
-$('#anterior').addEventListener('click', () => abrir(indice - 1));
+$('#ajuda').addEventListener('click', abrirAjuda);
+$('#anterior').addEventListener('click', () => abrirLicao(indice));
 $('#seguinte').addEventListener('click', () => abrir(indice + 1));
 $('#zerar').addEventListener('click', () => {
   if (confirm('Apagar o progresso da Oficina neste navegador?')) { feitas.clear(); salvar(); desenharLista(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && selecionado) { selecionado = null; aviso(''); desenhar(); } });
 
+const hashLicao = FASES.findIndex(f => '#conceito-' + f.id === location.hash);
 const inicial = FASES.findIndex(f => '#' + f.id === location.hash);
-abrir(inicial >= 0 ? inicial : Math.max(0, FASES.findIndex(f => !feitas.has(f.id))));
+if (hashLicao >= 0) abrirLicao(hashLicao);
+else abrir(inicial >= 0 ? inicial : Math.max(0, FASES.findIndex(f => !feitas.has(f.id))));

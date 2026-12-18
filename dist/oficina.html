@@ -33,7 +33,14 @@
   </aside>
 
   <section class="palco">
-    <div class="cartao">
+    <article id="licao" class="licao" hidden aria-label="Lição">
+      <div class="slide-topo"><span id="slideIco"></span><span class="slide-marca" id="licaoTit">LIÇÃO<small id="slideSecao"></small></span><span class="pontos" id="pontos"></span></div>
+      <div id="introtxt" class="slide-corpo"></div>
+      <div id="defbox" class="defbox" hidden aria-live="polite"></div>
+      <div id="slideRodape" class="slide-rodape"></div>
+      <div id="intronav" class="slide-nav"></div>
+    </article>
+    <div class="cartao" id="cartao">
       <div class="trabalho">
         <div class="cabeca">
           <div>
@@ -42,7 +49,7 @@
             <p id="objetivo" class="objetivo"></p>
           </div>
           <div class="acoes">
-            <button id="ajuda" class="bt-claro"></button>
+            <button id="ajuda" class="bt-ajuda" aria-expanded="false" aria-controls="ajudaPop"></button>
             <button id="reiniciar" class="bt-claro"></button>
           </div>
         </div>
@@ -68,18 +75,12 @@
         </div>
         <p class="legenda">Fio <span class="tag v1">1</span> laranja com pontinhos andando = energia passando · fio <span class="tag v0">0</span> azul parado = sem energia. Clique num fio para removê-lo. Arraste as peças para organizar.</p>
       </div>
-      <aside id="painel" class="painel" aria-label="Conceito da missão">
-        <div class="slide-topo"><span id="slideIco"></span><span class="slide-marca">CONCEITO<small id="slideSecao"></small></span><span class="pontos" id="pontos"></span></div>
-        <div id="introtxt" class="slide-corpo"></div>
-        <div id="defbox" class="defbox" hidden aria-live="polite"></div>
-        <div id="slideRodape" class="slide-rodape"></div>
-        <div id="intronav" class="slide-nav"></div>
-      </aside>
     </div>
     <div id="resultado" class="resultado" hidden role="region" aria-live="polite"></div>
   </section>
 </div>
 
+<div id="ajudaPop" class="ajuda-pop" hidden role="dialog" aria-label="Ajuda da missão"></div>
 <div id="balao" class="balao" hidden role="status" aria-live="polite"><div id="balaoTxt"></div><div class="balao-nav" id="balaoNav"></div></div>
 <div id="festa" class="festa" hidden></div>
 <script type="module" src="circuitos/oficina.js"></script>
