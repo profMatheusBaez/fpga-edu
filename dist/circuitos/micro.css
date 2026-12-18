@@ -131,3 +131,7 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 /* expressão booleana: barra em cima = NOT */
 .nbar{display:inline-block;border-top:3px solid currentColor;line-height:1.05;padding-top:1px}
 .expr{font:900 1.3em var(--ui);letter-spacing:.04em;white-space:nowrap}
+
+.pkmapa svg.kmapa{width:min(46vw,860px);height:auto;max-height:58vh}.pmini>svg.kmapa,.pfig svg.kmapa{width:min(34vw,520px);max-height:40vh}.popfig svg.kmapa{width:clamp(150px,14vw,280px)}
+.kcel.clicavel{cursor:pointer}.kcel.clicavel:hover rect:first-child{stroke:#1fa463}.kgrupo{animation:kpulsa 1s ease-in-out 2}@keyframes kpulsa{50%{stroke-width:11}}
+@media (max-width:700px){.pkmapa svg.kmapa{width:100%}}
