@@ -5,14 +5,13 @@ export const MODULO_BIT = {
     { nome: 'Do "oi" ao bit', micro: 'O bit é o menor pedaço de informação', ganho: 'Você descobriu o bit', telas: [
       { tipo: 'chat', ok: 'Agora vamos seguir a mensagem por dentro, passo a passo.' },
       { tipo: 'zoom', camadas: [
-        { titulo: 'Passo 1: cada letra vira um número', cena: 'passoNumero', legenda: 'Como a lista de chamada: cada letra tem o seu número. o = 111.' },
-        { titulo: 'Passo 2: o número vira 8 lampadinhas', cena: 'passoLuzes', legenda: 'O 111 é escrito com 8 lampadinhas: acesa (1) ou apagada (0).' },
-        { titulo: 'Passo 3: os sinais viajam pelo cabo', cena: 'passoCabo', foco: [420, 330], legenda: 'Eles vão um atrás do outro pelo cabo azul, como vagões de um trem.' },
-        { titulo: 'Passo 4: zoom num vagão do cabo', cena: 'passoVagao', legenda: 'Um sinal só: tem energia (1) ou não (0). É o BIT (menor pedaço de informação).' },
-        { titulo: 'Passo 5: o computador 2 monta de volta', cena: 'passoChega', legenda: 'Sinais viram o número 111, que vira a letra o. Chegou o "oi"!' },
+        { titulo: 'Passo 1: a mensagem vira 0 e 1', cena: 'passoConverte', legenda: 'Cada letra vira 8 zeros e uns.' },
+        { titulo: 'Passo 2: os 0 e 1 viajam pelo cabo', cena: 'passoCabo', foco: [420, 330], legenda: 'Eles vão um atrás do outro pelo cabo azul, como vagões de um trem.' },
+        { titulo: 'Passo 3: zoom num vagão', cena: 'passoVagao', legenda: 'Cada vagão leva um sinal: com energia (1) ou sem (0). É o BIT (menor pedaço de informação).' },
+        { titulo: 'Passo 4: o computador 2 monta de volta', cena: 'passoChega', legenda: 'O computador 2 transforma os 0 e 1 de volta em "oi". Chegou!' },
       ] },
       { tipo: 'zoom', camadas: [
-        { titulo: 'Agora é você quem manda os bits!', cena: 'ponte', legenda: 'O computador 1 manda energia (1) ou não (0). No computador 2, a lâmpada mostra o que chegou.' },
+        { titulo: 'Agora é você quem manda os bits!', cena: 'ponte', legenda: 'Agora você é o computador 1: mande um vagão de cada vez!' },
       ] },
       { tipo: 'energia', inicio: 0, etapas: [
         { instr: 'Mande um bit 1: clique no interruptor para ligar.', quer: 1, legenda: 'Ligado: a energia passa. Você mandou o bit 1!' },
@@ -23,7 +22,6 @@ export const MODULO_BIT = {
         ok: 'Isso! Lâmpada acesa = energia passando = bit 1.', erro: 'Acesa quer dizer que a energia está passando. Isso é o...' },
       { tipo: 'escolha', instr: 'Qual desenho mostra o bit 0?', ops: [['Ligado', 'energia1'], ['Desligado', 'energia0']], certa: 1,
         ok: 'Isso! Desligado, sem energia: bit 0.', erro: 'O 0 é quando a energia NÃO passa: a lâmpada fica...' },
-      { tipo: 'conceito', titulo: 'De volta ao "oi"', nome: '8 BITS = 1 LETRA', frase: 'Cada letra = <b>8 bits</b>. Seu "oi" viajou como <b>16 bits</b>!', figura: 'letra8' },
       { tipo: 'escolha', instr: 'O que é um bit?', ops: [['8 sinais juntos', 'txt'], ['Uma letra', 'txt'], ['Um sinal só: 1 ou 0', 'txt']], certa: 2,
         ok: 'Isso! Bit = menor pedaço de informação: 1 ou 0.', erro: 'Lembre do zoom: mensagem → letras → números → sinais. O menor de todos é o...' },
     ] },

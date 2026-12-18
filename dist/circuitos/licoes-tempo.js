@@ -7,8 +7,7 @@ export const MODULO_BIN = {
   fases: [
     { nome: 'Conheça', micro: 'Cada lâmpada vale um número', ganho: 'Você contou até 3 com luzes', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Lembra do "oi"?', cena: 'oiNumero', foco: [560, 190], legenda: 'Cada letra vira um número. A letra "o" é o 111.' },
-        { titulo: 'Mas no fio só tem 1 e 0...', cena: 'soLuzes', legenda: 'Como escrever 111 só com luzes acesas e apagadas? Com o sistema binário (contar só com 0 e 1).' },
+        { titulo: 'Lembra? O computador só tem 0 e 1.', cena: 'soLuzes', legenda: 'Então como ele escreve um número, como o 5, só com luzes acesas e apagadas? Com o binário (contar só com 0 e 1).' },
       ] },
       { tipo: 'historia', cena: 'placar', texto: 'Vamos treinar num placar de videogame que só tem lâmpadas.', destaque: 'Bora mostrar os pontos só com luzes?' },
       { tipo: 'conceito', nome: 'LÂMPADA COM VALOR', frase: 'Cada lâmpada <b>acesa</b> vale o número de cima. Apagada vale 0.', figura: 'b-10ps' },
