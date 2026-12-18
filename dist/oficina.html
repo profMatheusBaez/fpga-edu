@@ -21,18 +21,13 @@
 </header>
 
 <div class="oficina">
-  <aside class="lado">
-    <div class="curriculo">
-      <button class="trilha-bt" id="trilhaBt" aria-label="Mostrar ou esconder os nomes das missões" aria-expanded="false"></button>
-      <span class="curriculo-ico" id="curIco"></span>
-      <div><h2>Módulo 0 · Oficina</h2><small id="contagem">0 de 0 missões</small></div>
-      <div class="anel" id="anel"><span id="anelTxt">0%</span></div>
-    </div>
-    <ol id="fases" class="trilha"></ol>
-    <button id="zerar" class="link-zerar">Zerar progresso</button>
-  </aside>
-
   <section class="palco">
+    <nav class="faixa" aria-label="Trilha">
+      <button class="trilha-bt" id="trilhaBt" aria-controls="mapa" aria-expanded="false"></button>
+      <div class="faixa-secao"><span class="curriculo-ico" id="curIco"></span><div><small id="secaoParte"></small><b id="secaoNome"></b></div></div>
+      <ol class="passos" id="passos"></ol>
+      <div class="faixa-prog"><small id="contagem"></small><div class="anel" id="anel"><span id="anelTxt">0%</span></div></div>
+    </nav>
     <article id="licao" class="licao" hidden aria-label="Lição">
       <div class="slide-topo"><span id="slideIco"></span><span class="slide-marca" id="licaoTit">LIÇÃO<small id="slideSecao"></small></span><span class="pontos" id="pontos"></span></div>
       <div id="introtxt" class="slide-corpo"></div>
@@ -80,6 +75,11 @@
   </section>
 </div>
 
+<aside id="mapa" class="mapa" hidden aria-label="Trilha completa">
+  <div class="mapa-topo"><b>Trilha da Oficina</b><button id="mapaFechar" class="bt-claro pequeno" aria-label="Fechar a trilha">✕</button></div>
+  <div id="fases" class="mapa-lista"></div>
+  <button id="zerar" class="link-zerar">Zerar progresso</button>
+</aside>
 <div id="ajudaPop" class="ajuda-pop" hidden role="dialog" aria-label="Ajuda da missão"></div>
 <div id="balao" class="balao" hidden role="status" aria-live="polite"><div id="balaoTxt"></div><div class="balao-nav" id="balaoNav"></div></div>
 <div id="festa" class="festa" hidden></div>

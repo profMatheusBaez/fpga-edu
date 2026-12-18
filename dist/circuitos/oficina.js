@@ -422,40 +422,48 @@ function desenharPlacar() {
   $('#contagem').textContent = feitas.size + ' de ' + FASES.length + ' missões';
 }
 
+function entrarNa(i) { fecharMapa(); if (lidas.has(FASES[i].id)) abrir(i); else abrirLicao(i); }
 function desenharLista() {
-  const ul = $('#fases');
-  ul.innerHTML = '';
-  FASES.forEach((f, i) => {
-    if (f.secao && f.secao !== FASES[i - 1]?.secaoReal) {
-      const m = SECOES[f.secao] || { ico: 'chip', cor: COR.teal, curto: '' };
-      const fs = fasesDaSecao(f.secao);
-      const h = document.createElement('li');
-      h.innerHTML = `<div class="grupo" style="--cor:${m.cor}"><span class="gico">${icone(m.ico)}</span><div><small>${m.curto}</small><b>${esc(f.secao)}</b></div><span class="cnt">${fs.filter(x => feitas.has(x.id)).length}/${fs.length}</span></div>`;
-      ul.appendChild(h);
-    }
-    // lição antes da missão
-    const lli = document.createElement('li'), lb = document.createElement('button');
-    const lida = lidas.has(f.id);
-    lb.className = 'fase-item licao-item' + (i === indice && modo === 'licao' ? ' atual' : '') + (lida ? ' lida' : '');
-    lb.innerHTML = `<span class="num">${icone(lida ? 'check' : 'livro')}</span><span class="tit">Lição: ${esc(tituloLicao(f))}</span><span class="xpf">${lida ? 'lida' : 'ler'}</span>`;
-    lb.title = 'Lição ' + (i + 1) + ': ' + tituloLicao(f);
-    if (i === indice && modo === 'licao') lb.setAttribute('aria-current', 'step');
-    lb.addEventListener('click', () => abrirLicao(i));
-    lli.appendChild(lb); ul.appendChild(lli);
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    const feita = feitas.has(f.id);
-    const bloqueada = !lidas.has(f.id);
-    b.className = 'fase-item' + (i === indice && modo === 'fase' ? ' atual' : '') + (feita ? ' feita' : '') + (bloqueada ? ' bloqueada' : '');
-    b.innerHTML = `<span class="num">${feita ? icone('check') : bloqueada ? icone('cadeado') : i + 1}</span><span class="tit">Missão ${i + 1}: ${esc(f.titulo)}</span><span class="xpf">${xpDe(f)} XP</span>`;
-    b.title = (i + 1) + '. ' + f.titulo;
-    b.setAttribute('aria-label', 'Missão ' + (i + 1) + ': ' + f.titulo + (feita ? ', concluída' : bloqueada ? ', abre depois da lição' : ''));
-    if (i === indice && modo === 'fase') b.setAttribute('aria-current', 'step');
-    b.addEventListener('click', () => abrir(i));
-    li.appendChild(b); ul.appendChild(li);
+  const atual = FASES[indice], secAtual = atual.secaoReal, m0 = SECOES[secAtual] || { ico: 'chip', cor: COR.teal, curto: '' };
+  // faixa fina no topo: só a parte atual, uma bolinha por missão
+  $('#curIco').innerHTML = icone(m0.ico); $('#curIco').style.background = m0.cor;
+  $('#secaoParte').textContent = m0.curto; $('#secaoNome').textContent = secAtual;
+  $('#passos').innerHTML = '';
+  fasesDaSecao(secAtual).forEach(f => {
+    const i = FASES.indexOf(f), feita = feitas.has(f.id), lida = lidas.has(f.id), eu = i === indice;
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.className = 'passo' + (feita ? ' feita' : '') + (eu ? ' atual' : '') + (!lida && !eu ? ' bloqueada' : '');
+    b.innerHTML = feita ? icone('check') : String(i + 1);
+    b.title = (i + 1) + '. ' + f.titulo + (feita ? ' (feita)' : !lida ? ' (comece pela lição)' : '');
+    b.setAttribute('aria-label', 'Missão ' + b.title);
+    if (eu) b.setAttribute('aria-current', 'step');
+    b.addEventListener('click', () => entrarNa(i));
+    li.appendChild(b); $('#passos').appendChild(li);
+  });
+  // trilha completa (gaveta lateral): uma linha por missão, com a lição e a missão juntas
+  const box = $('#fases'); box.innerHTML = '';
+  Object.entries(SECOES).forEach(([nome, m]) => {
+    const fs = fasesDaSecao(nome), det = document.createElement('details');
+    det.open = nome === secAtual;
+    det.innerHTML = `<summary class="grupo" style="--cor:${m.cor}"><span class="gico">${icone(m.ico)}</span><div><small>${m.curto}</small><b>${esc(nome)}</b></div><span class="cnt">${fs.filter(x => feitas.has(x.id)).length}/${fs.length}</span></summary>`;
+    const ol = document.createElement('ol'); ol.className = 'trilha';
+    fs.forEach(f => {
+      const i = FASES.indexOf(f), feita = feitas.has(f.id), lida = lidas.has(f.id), eu = i === indice;
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.className = 'fase-item' + (eu ? ' atual' : '') + (feita ? ' feita' : '') + (!lida ? ' bloqueada' : '');
+      b.innerHTML = `<span class="num">${feita ? icone('check') : i + 1}</span><span class="tit">${esc(f.titulo)}</span>` +
+        `<span class="estado"><i class="${lida ? 'ok' : ''}">${icone(lida ? 'check' : 'livro')}Lição</i><i class="${feita ? 'ok' : ''}">${icone(feita ? 'check' : lida ? 'alvo' : 'cadeado')}Missão</i></span>`;
+      b.setAttribute('aria-label', (i + 1) + '. ' + f.titulo + (feita ? ', concluída' : !lida ? ', comece pela lição' : ''));
+      if (eu) b.setAttribute('aria-current', 'step');
+      b.addEventListener('click', () => entrarNa(i));
+      li.appendChild(b); ol.appendChild(li);
+    });
+    det.appendChild(ol); box.appendChild(det);
   });
   desenharPlacar();
 }
+function abrirMapa() { $('#mapa').hidden = false; $('#trilhaBt').setAttribute('aria-expanded', 'true'); $('#mapa .atual')?.scrollIntoView({ block: 'center' }); }
+function fecharMapa() { $('#mapa').hidden = true; $('#trilhaBt').setAttribute('aria-expanded', 'false'); }
 
 // ----- comemoração -----
 function festejar(fez) {
@@ -481,20 +489,38 @@ function pararAnim() { clearInterval(animTimer); animTimer = null; }
 function rodarAnim(nome, alvo) {
   pararAnim();
   const a = ANIM[nome]; if (!a || !alvo) return;
-  // As figuras trocam de quadro devagar (é conteúdo da aula), então rodam mesmo com "reduzir animações" ligado.
-  // Há um botão para pausar e avançar quadro a quadro.
+  // Slider de cenas: cada bolinha é uma cena. Passa sozinho; clicar numa bolinha, nas setas
+  // ou deslizar o dedo (celular) leva à cena e pausa. Roda mesmo com "reduzir animações" ligado.
   let t = 0, pausado = false;
-  const quadro = () => { alvo.querySelector('.figquadro').innerHTML = a.svg(t); };
-  alvo.innerHTML = '<div class="figquadro"></div>' + (a.passos > 1 ? `<div class="figctl"><button class="figpausa" aria-label="Pausar animação">${icone('pausa')}</button><button class="figpasso" aria-label="Próximo quadro">${icone('dir')}</button><span>${'<i></i>'.repeat(a.passos)}</span></div>` : '');
-  const marcar = () => alvo.querySelectorAll('.figctl i').forEach((i, k) => i.classList.toggle('on', k === t));
-  quadro(); marcar();
-  if (a.passos > 1) {
-    const avancar = () => { t = (t + 1) % a.passos; quadro(); marcar(); };
-    animTimer = setInterval(() => { if (!pausado) avancar(); }, a.ms);
-    const bp = alvo.querySelector('.figpausa');
-    bp.addEventListener('click', () => { pausado = !pausado; bp.innerHTML = icone(pausado ? 'play' : 'pausa'); bp.setAttribute('aria-label', pausado ? 'Continuar animação' : 'Pausar animação'); });
-    alvo.querySelector('.figpasso').addEventListener('click', () => { pausado = true; bp.innerHTML = icone('play'); avancar(); });
-  }
+  const n = a.passos;
+  alvo.innerHTML = '<div class="figquadro"></div>' + (n > 1 ? `<div class="figctl">
+    <button class="figvolta" aria-label="Cena anterior">${icone('esq')}</button>
+    <span class="figbolas">${Array.from({ length: n }, (_, k) => `<button class="figbola" aria-label="Cena ${k + 1} de ${n}"></button>`).join('')}</span>
+    <button class="figpasso" aria-label="Próxima cena">${icone('dir')}</button>
+    <button class="figpausa" aria-label="Pausar animação">${icone('pausa')}</button></div>` : '');
+  const fq = alvo.querySelector('.figquadro');
+  const quadro = () => {
+    fq.innerHTML = a.svg(t);
+    alvo.querySelectorAll('.figbola').forEach((b, k) => { b.classList.toggle('on', k === t); b.setAttribute('aria-current', k === t ? 'true' : 'false'); });
+  };
+  quadro();
+  if (n < 2) return;
+  const bp = alvo.querySelector('.figpausa');
+  const pausar = v => { pausado = v; bp.innerHTML = icone(v ? 'play' : 'pausa'); bp.setAttribute('aria-label', v ? 'Continuar animação' : 'Pausar animação'); };
+  const ir = (k, manual) => { t = (k + n) % n; if (manual) pausar(true); fq.classList.remove('troca'); void fq.offsetWidth; fq.classList.add('troca'); quadro(); };
+  animTimer = setInterval(() => { if (!pausado) ir(t + 1); }, a.ms);
+  bp.addEventListener('click', () => pausar(!pausado));
+  alvo.querySelector('.figpasso').addEventListener('click', () => ir(t + 1, true));
+  alvo.querySelector('.figvolta').addEventListener('click', () => ir(t - 1, true));
+  alvo.querySelectorAll('.figbola').forEach((b, k) => b.addEventListener('click', () => ir(k, true)));
+  // deslizar o dedo
+  let x0 = null, y0 = 0;
+  fq.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
+  fq.addEventListener('pointerup', e => {
+    if (x0 === null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) ir(t + (dx < 0 ? 1 : -1), true);
+  });
+  fq.addEventListener('pointercancel', () => { x0 = null; });
 }
 
 function telasDaFase() {
@@ -694,13 +720,13 @@ let inspetorAtual = null;
 function explicar(chaveDef) {
   const g = GLOSSARIO[chaveDef]; if (!g || inspetorAtual === chaveDef) return;
   inspetorAtual = chaveDef;
-  const box = $('#inspetor');
+  const box = $('#inspetor'); box.classList.remove('inicial');
   box.innerHTML = `<span class="insp-ico">${icone('ideia')}</span><div><b>${esc(g.nome)}:</b> ${esc(g.def)}</div><button class="insp-todos" aria-label="Ver todos os nomes desta missão">${icone('livro')} Todos</button>`;
   box.querySelector('.insp-todos').addEventListener('click', inspetorInicial);
 }
 function inspetorInicial() {
   inspetorAtual = null;
-  const box = $('#inspetor');
+  const box = $('#inspetor'); box.classList.add('inicial');
   box.innerHTML = `<span class="insp-ico">${icone('pergunta')}</span><div><b>O que é isso?</b> Passe o mouse ou toque numa peça, bolinha ou fio. Ou escolha um nome: <span class="chips">${termosDaFase().map(chip).join('')}</span></div>`;
   box.querySelectorAll('.chip-termo').forEach(b => b.addEventListener('click', () => explicar(b.dataset.t)));
 }
@@ -758,18 +784,14 @@ function abrirFase(i) {
 }
 const abrir = abrirFase;
 
-// trilha compacta (só números) para sobrar espaço para o tabuleiro e o painel
-const CHAVE_MINI = 'fpgaedu-trilha-mini';
-const miniSalvo = localStorage.getItem(CHAVE_MINI);
-document.body.classList.toggle('trilha-mini', miniSalvo === null ? innerWidth < 1750 : miniSalvo === '1');
-$('#trilhaBt').innerHTML = icone('menu');
-$('#trilhaBt').addEventListener('click', () => {
-  const m = document.body.classList.toggle('trilha-mini'); localStorage.setItem(CHAVE_MINI, m ? '1' : '0');
-  $('#trilhaBt').setAttribute('aria-expanded', String(!m)); setTimeout(() => destacarAtual(false), 50);
-});
+$('#trilhaBt').innerHTML = icone('menu') + '<span>Trilha</span>';
+$('#trilhaBt').addEventListener('click', () => ($('#mapa').hidden ? abrirMapa() : fecharMapa()));
+$('#mapaFechar').addEventListener('click', fecharMapa);
+document.addEventListener('click', e => { if (!$('#mapa').hidden && !e.target.closest('#mapa,#trilhaBt')) fecharMapa(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharMapa(); });
 
 // rótulos com ícones
-$('#marcaIco').innerHTML = icone('chip'); $('#curIco').innerHTML = icone('chip');
+$('#marcaIco').innerHTML = icone('chip');
 $('#navInicio').innerHTML = icone('casa') + ' Módulos';
 $('#ajuda').innerHTML = icone('pergunta') + ' Ajuda';
 $('#reiniciar').innerHTML = icone('refazer') + ' Reiniciar';
@@ -786,7 +808,7 @@ $('#ajuda').addEventListener('click', abrirAjuda);
 $('#anterior').addEventListener('click', () => abrirLicao(indice));
 $('#seguinte').addEventListener('click', () => abrir(indice + 1));
 $('#zerar').addEventListener('click', () => {
-  if (confirm('Apagar o progresso da Oficina neste navegador?')) { feitas.clear(); salvar(); desenharLista(); }
+  if (confirm('Apagar o progresso da Oficina neste navegador?')) { feitas.clear(); lidas.clear(); localStorage.removeItem('fpgaedu-lidas'); salvar(); desenharLista(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && selecionado) { selecionado = null; aviso(''); desenhar(); } });
 
