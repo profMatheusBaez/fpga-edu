@@ -51,8 +51,8 @@ test('fios inválidos são recusados com explicação', () => {
   const c = criarCircuito([{ id: 'A', tipo: 'chave' }, { id: 'B', tipo: 'chave' }, { id: 'L', tipo: 'luz' }, { id: 'N', tipo: 'not' }]);
   assert.ok(ligar(c, 'A', 'L', 0).ok);
   assert.match(ligar(c, 'B', 'L', 0).motivo, /já tem um fio/);
-  assert.match(ligar(c, 'L', 'N', 0).motivo, /não tem saída/);
-  assert.match(ligar(c, 'A', 'L', 3).motivo, /não é uma entrada/);
+  assert.match(ligar(c, 'L', 'N', 0).motivo, /não tem pino que envia/);
+  assert.match(ligar(c, 'A', 'L', 3).motivo, /não recebe bits/);
 });
 
 test('ciclos são impedidos', () => {

@@ -63,7 +63,7 @@ function desenhar() {
   const camadaZonas = el('g', {}, svg);
   const temEntrada = circuito.pecas.some(p => ['chave', 'um', 'zero'].includes(p.tipo)) || fase.gaveta.some(t => t === 'um' || t === 'zero');
   [[8, 250, 'entrada', 'ENTRADA: chaves e bits'], [258, 742, 'regra', 'REGRA (lógica): portas e memórias'], [750, 992, 'saida', 'SAÍDA: luzes']].forEach(([x0, x1, tipo, rot]) => {
-    if (tipo === 'entrada' && !temEntrada) rot = 'ENTRADA';
+    if (tipo === 'entrada' && !temEntrada) rot = circuito.pecas.some(p => p.tipo === 'ff') ? 'ENTRADA: o clock' : 'ENTRADA';
     const z = ZONA[tipo], g = el('g', { class: 'zona', 'data-z': tipo }, camadaZonas);
     el('rect', { x: x0, y: 8, width: x1 - x0, height: H - 16, rx: 18, fill: z.fundo, 'fill-opacity': .55, stroke: z.cor, 'stroke-opacity': .3, 'stroke-dasharray': '8 6' }, g);
     const w = rot.length * 9.2 + 26, m = (x0 + x1) / 2;
@@ -127,11 +127,11 @@ function terminal(pai, tx, ty, cx, cy, p, lado, i, solto) {
   el('line', { x1: lado === 'ent' ? tx : cx + tamanho(p.tipo)[0] / 2, y1: ty, x2: lado === 'ent' ? cx - tamanho(p.tipo)[0] / 2 : tx, y2: ty, class: 'perna' }, pai);
   const sel = selecionado && selecionado.id === p.id && selecionado.lado === lado && selecionado.i === i;
   const c = el('circle', { cx: tx, cy: ty, r: 13, class: 'term' + (sel ? ' sel' : '') + (solto ? ' solto' : ''), tabindex: 0, role: 'button',
-    'aria-label': (lado === 'ent' ? 'Entrada ' + (i + 1) : 'Saída') + ' de ' + (TIPOS[p.tipo].nome) }, pai);
-  const chaveDef = solto ? 'solta' : lado === 'ent' ? 'entrada' : 'saida';
+    'aria-label': (lado === 'ent' ? 'Pino que recebe ' + (i + 1) : 'Pino que envia') + ' de ' + (TIPOS[p.tipo].nome) }, pai);
+  const chaveDef = solto ? 'solta' : lado === 'ent' ? 'recebe' : 'envia';
   c.addEventListener('pointerenter', () => explicar(chaveDef));
   c.addEventListener('focus', () => explicar(chaveDef));
-  if (indice < 3) { const r = el('text', { x: tx, y: ty - 20, 'text-anchor': 'middle', class: 'rotterm' }, pai); r.textContent = lado === 'ent' ? 'entrada' : 'saída'; }
+  if (indice < 3) { const r = el('text', { x: tx, y: ty - 20, 'text-anchor': 'middle', class: 'rotterm' }, pai); r.textContent = lado === 'ent' ? '▸ recebe' : 'envia ▸'; }
   const clicar = e => { e.stopPropagation(); explicar(chaveDef); clicarTerminal(p.id, lado, i); };
   c.addEventListener('pointerdown', e => e.stopPropagation());
   c.addEventListener('click', clicar);
@@ -139,10 +139,10 @@ function terminal(pai, tx, ty, cx, cy, p, lado, i, solto) {
 }
 
 function clicarTerminal(id, lado, i) {
-  if (!selecionado) { selecionado = { id, lado, i }; aviso('Agora clique no terminal onde o fio deve chegar.'); desenhar(); return; }
+  if (!selecionado) { selecionado = { id, lado, i }; aviso('Agora clique no pino que vai receber o bit (a bolinha da esquerda da outra peça).'); desenhar(); return; }
   const a = selecionado; selecionado = null;
   if (a.id === id && a.lado === lado && a.i === i) { aviso(''); desenhar(); return; }
-  if (a.lado === lado) { aviso(lado === 'sai' ? 'Ligue uma saída numa entrada.' : 'Ligue uma entrada numa saída.', true); desenhar(); return; }
+  if (a.lado === lado) { aviso(lado === 'sai' ? 'Ligue um pino que envia (direita) num pino que recebe (esquerda).' : 'Ligue um pino que recebe (esquerda) num pino que envia (direita).', true); desenhar(); return; }
   const [de, para, ent] = a.lado === 'sai' ? [a.id, id, i] : [id, a.id, a.i];
   const r = ligar(circuito, de, para, ent);
   aviso(r.ok ? '' : r.motivo, !r.ok);
@@ -518,7 +518,7 @@ function termosDaFase() {
   if (fase.tipo === 'binario') return ['bit', 'binario', 'peso', 'byte'];
   const ts = [];
   if (fase.gaveta.length) ts.push('gaveta');
-  ts.push('zona-entrada', 'zona-regra', 'zona-saida', 'saida', 'entrada', 'fio', 'etiqueta');
+  ts.push('zona-entrada', 'zona-regra', 'zona-saida', 'envia', 'recebe', 'fio', 'etiqueta');
   for (const t of ['um', 'zero', 'chave', 'not', 'and', 'or', 'xor', 'nand', 'nor', 'ff', 'luz']) if (tipos.has(t)) ts.push(t);
   if (tipos.has('ff')) ts.push('pulso');
   if (fase.objetivo.tipo === 'regra') ts.push('tabela');

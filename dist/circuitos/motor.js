@@ -37,11 +37,11 @@ export function peca(circuito, id) {
 export function motivoFioInvalido(circuito, de, para, entrada) {
   const a = peca(circuito, de), b = peca(circuito, para);
   if (!a || !b) return 'Peça não encontrada.';
-  if (!TIPOS[a.tipo].saida) return 'A luz não tem saída: comece o fio numa saída.';
-  if (entrada < 0 || entrada >= TIPOS[b.tipo].entradas) return 'Esse terminal não é uma entrada.';
-  if (de === para) return 'Uma peça não pode ligar a saída na própria entrada.';
+  if (!TIPOS[a.tipo].saida) return 'A luz não tem pino que envia: comece o fio no pino da direita de outra peça.';
+  if (entrada < 0 || entrada >= TIPOS[b.tipo].entradas) return 'Esse pino não recebe bits.';
+  if (de === para) return 'Uma peça não pode mandar o fio para ela mesma.';
   if (circuito.fios.some(f => f.para === para && f.entrada === entrada))
-    return 'Essa entrada já tem um fio. Cada entrada recebe só um fio.';
+    return 'Esse pino já tem um fio. Cada pino que recebe aceita só um fio.';
   if (!TIPOS[b.tipo].sequencial && alcanca(circuito, para, de))
     return 'Esse fio faria o sinal andar em círculo. Para voltar o sinal, passe por uma memória.';
   return null;

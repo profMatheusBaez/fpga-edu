@@ -264,7 +264,7 @@ function comoLigar(t) {
   if (t === 2) c += fioArte('M146,100 H306', 1, 8);
   const mao = t === 0 ? [150, 110] : [310, 110];
   c += `<g transform="translate(${mao[0]},${mao[1]})"><svg x="0" y="0" width="44" height="44" viewBox="0 0 24 24" class="mao">${I.dedo}</svg></g>`;
-  c += T(230, 185, ['1º clique: na bolinha de SAÍDA (direita da peça)', '2º clique: na bolinha de ENTRADA (esquerda da outra)', 'pronto: o fio leva o bit!'][t], 'fnome', `fill="${COR.texto}"`);
+  c += T(230, 185, ['1º clique: no pino que ENVIA (à direita da peça)', '2º clique: no pino que RECEBE (à esquerda da outra)', 'pronto: o fio leva o bit!'][t], 'fnome', `fill="${COR.texto}"`);
   return fig(460, 200, c);
 }
 
@@ -276,7 +276,7 @@ function cascata(t) {
   c += em(198, 90, 0.85, simbolo('and', COR.and)) + fioArte('M220,90 C250,90 255,128 285,128', ab) + etiquetaBit(250, 68, ab);
   c += em(318, 140, 0.85, simbolo('and', COR.and)) + fioArte('M340,140 H380', s);
   c += em(415, 136, 0.95, ledArte(s));
-  c += T(250, 232, 'a saída de uma porta entra na outra', 'fnome', `fill="${COR.texto}"`);
+  c += T(250, 232, 'o bit que sai de uma porta chega na outra', 'fnome', `fill="${COR.texto}"`);
   return fig(470, 245, c, [[4, 108], [112, 378], [382, 466]]);
 }
 
@@ -300,11 +300,11 @@ function clockTambor(t) {
 const SEQ_MEM = [[0, 0, 0], [1, 0, 0], [1, 1, 1], [0, 0, 1], [0, 1, 0], [0, 0, 0]];
 function memoria(t) {
   const [ent, pul, q] = SEQ_MEM[t];
-  let c = em(60, 100, 0.8, chaveArte(ent)) + T(60, 145, 'entrada = ' + ent, 'fsub') + fioArte('M96,100 H175', ent);
+  let c = em(60, 100, 0.8, chaveArte(ent)) + T(60, 145, 'chave = ' + ent, 'fsub') + fioArte('M96,100 H175', ent);
   c += em(255, 100, 0.9, memoriaArte(q)) + fioArte('M314,100 H370', q) + em(405, 96, 1, ledArte(q));
   c += em(255, 196, 1, `<rect x="-62" y="-16" width="124" height="32" rx="16" fill="${pul ? '#5fd3c2' : '#e4eef5'}"/>`) + T(255, 202, pul ? 'PULSO! copia' : 'esperando pulso', 'fsub', pul ? 'font-weight="800" fill="#0b4f45"' : '');
   if (pul) c += `<path d="M255,180 V158" stroke="#5fd3c2" stroke-width="5" stroke-linecap="round"/>`;
-  c += T(230, 238, t === 1 ? 'a entrada mudou, mas a memória ainda não copiou' : pul ? 'no pulso, a memória copia a entrada' : t === 3 ? 'a entrada voltou a 0, a memória continua com 1' : 'a memória guarda o valor', 'fnome', `fill="${COR.texto}"`);
+  c += T(230, 238, t === 1 ? 'a chave mudou, mas a memória ainda não copiou' : pul ? 'no pulso, a memória copia o bit que chega' : t === 3 ? 'a chave voltou a 0, a memória continua com 1' : 'a memória guarda o valor', 'fnome', `fill="${COR.texto}"`);
   return fig(470, 250, c, [[4, 118], [170, 340], [360, 466]]);
 }
 
