@@ -486,42 +486,56 @@ function festejar(fez) {
 // ----- carrossel de conceito -----
 let animTimer = null;
 function pararAnim() { clearInterval(animTimer); animTimer = null; }
+let animAtiva = null;
+const toqueTela = matchMedia('(pointer:coarse)').matches;
 function rodarAnim(nome, alvo) {
-  pararAnim();
+  pararAnim(); animAtiva = null;
   const a = ANIM[nome]; if (!a || !alvo) return;
-  // Slider de cenas: cada bolinha é uma cena. Passa sozinho; clicar numa bolinha, nas setas
-  // ou deslizar o dedo (celular) leva à cena e pausa. Roda mesmo com "reduzir animações" ligado.
-  let t = 0, pausado = false;
+  // Slider de cenas controlado pelo aluno (nada passa sozinho), como no digitaBR:
+  // setas ← → do teclado, as setas na tela, as bolinhas ou deslizar o dedo no celular.
+  let t = 0, viuTudo = false;
   const n = a.passos;
+  const tecla = (s, cls) => `<kbd class="tecla-dica ${cls}">${s}</kbd>`;
   alvo.innerHTML = '<div class="figquadro"></div>' + (n > 1 ? `<div class="figctl">
     <button class="figvolta" aria-label="Cena anterior">${icone('esq')}</button>
     <span class="figbolas">${Array.from({ length: n }, (_, k) => `<button class="figbola" aria-label="Cena ${k + 1} de ${n}"></button>`).join('')}</span>
-    <button class="figpasso" aria-label="Próxima cena">${icone('dir')}</button>
-    <button class="figpausa" aria-label="Pausar animação">${icone('pausa')}</button></div>` : '');
-  const fq = alvo.querySelector('.figquadro');
+    <button class="figpasso" aria-label="Próxima cena">${icone('dir')}</button></div>
+    <p class="figdica" aria-live="polite"></p>` : '');
+  const fq = alvo.querySelector('.figquadro'), dica = alvo.querySelector('.figdica');
   const quadro = () => {
     fq.innerHTML = a.svg(t);
-    alvo.querySelectorAll('.figbola').forEach((b, k) => { b.classList.toggle('on', k === t); b.setAttribute('aria-current', k === t ? 'true' : 'false'); });
+    alvo.querySelectorAll('.figbola').forEach((b, k) => { b.classList.toggle('on', k === t); b.classList.toggle('vista', k < t); b.setAttribute('aria-current', k === t ? 'true' : 'false'); });
+    if (!dica) return;
+    const ultima = t === n - 1; if (ultima) viuTudo = true;
+    alvo.querySelector('.figpasso').classList.toggle('chama', !ultima);
+    dica.innerHTML = ultima
+      ? `${icone('check')} Você viu as ${n} cenas! ${toqueTela ? 'Toque em' : 'Clique em'} <b>Próxima</b> para continuar.`
+      : toqueTela ? `Deslize para o lado ou toque em ${icone('dir')} para ver a cena ${t + 2} de ${n}`
+        : `Aperte ${tecla('→', 'dir')} para a próxima cena${t > 0 ? ` e ${tecla('←', 'esq')} para voltar` : ''} · cena ${t + 1} de ${n}`;
+    dica.classList.toggle('fim', ultima);
+    document.querySelector('#intronav .bt-ok, #intronav button:last-child')?.classList.toggle('chama', viuTudo && alvo.closest('#licao') !== null);
   };
   quadro();
   if (n < 2) return;
-  const bp = alvo.querySelector('.figpausa');
-  const pausar = v => { pausado = v; bp.innerHTML = icone(v ? 'play' : 'pausa'); bp.setAttribute('aria-label', v ? 'Continuar animação' : 'Pausar animação'); };
-  const ir = (k, manual) => { t = (k + n) % n; if (manual) pausar(true); fq.classList.remove('troca'); void fq.offsetWidth; fq.classList.add('troca'); quadro(); };
-  animTimer = setInterval(() => { if (!pausado) ir(t + 1); }, a.ms);
-  bp.addEventListener('click', () => pausar(!pausado));
-  alvo.querySelector('.figpasso').addEventListener('click', () => ir(t + 1, true));
-  alvo.querySelector('.figvolta').addEventListener('click', () => ir(t - 1, true));
-  alvo.querySelectorAll('.figbola').forEach((b, k) => b.addEventListener('click', () => ir(k, true)));
-  // deslizar o dedo
+  const ir = k => { if (k < 0 || k >= n) return; t = k; fq.classList.remove('troca'); void fq.offsetWidth; fq.classList.add('troca'); quadro(); };
+  const apertou = lado => { const b = alvo.querySelector(lado === 'dir' ? '.figpasso' : '.figvolta'); b.classList.add('apertado'); setTimeout(() => b.classList.remove('apertado'), 180); };
+  animAtiva = { alvo, ir: d => { apertou(d > 0 ? 'dir' : 'esq'); ir(t + d); } };
+  alvo.querySelector('.figpasso').addEventListener('click', () => ir(t + 1));
+  alvo.querySelector('.figvolta').addEventListener('click', () => ir(t - 1));
+  alvo.querySelectorAll('.figbola').forEach((b, k) => b.addEventListener('click', () => ir(k)));
   let x0 = null, y0 = 0;
   fq.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
   fq.addEventListener('pointerup', e => {
     if (x0 === null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) ir(t + (dx < 0 ? 1 : -1), true);
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) ir(t + (dx < 0 ? 1 : -1));
   });
   fq.addEventListener('pointercancel', () => { x0 = null; });
 }
+document.addEventListener('keydown', e => {
+  if (!animAtiva || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || e.target.closest('input,textarea,select')) return;
+  if (!animAtiva.alvo.isConnected || animAtiva.alvo.offsetParent === null) return;
+  e.preventDefault(); animAtiva.ir(e.key === 'ArrowRight' ? 1 : -1);
+});
 
 function telasDaFase() {
   const c = CONCEITOS[fase.id];
