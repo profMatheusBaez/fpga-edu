@@ -534,6 +534,7 @@ function telasDaFase() {
 const CHAVE_LIDAS = 'fpgaedu-lidas';
 const lidas = (() => { try { return new Set(JSON.parse(localStorage.getItem(CHAVE_LIDAS)) || []); } catch { return new Set(); } })();
 let modo = 'fase';
+const LER_COM_TEMPO = false;
 const tempoLeitura = html => { const n = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length; return Math.min(8000, Math.max(2500, n * 230)); };
 const telasLicao = f => { const c = CONCEITOS[f.id]; return c ? c.filter(t => !t.missao) : f.telas.map(t => (typeof t === 'string' ? { texto: t } : t)); };
 const tituloLicao = f => { const t = telasLicao(f)[0]; return (t && t.titulo) || f.titulo; };
@@ -558,8 +559,9 @@ function abrirLicao(i) {
     abrirFase(indice);
   };
   const rotuloFinal = 'Li e entendi: ir para a missão ' + icone('dir');
+  // Tempo mínimo de leitura: desligado por enquanto, a pedido do professor (2026-12-18). Para religar, LER_COM_TEMPO = true.
   const avancar = (b, fn, html) => {
-    if (k < visto) return;
+    if (!LER_COM_TEMPO || k < visto) return;
     const ms = tempoLeitura(html);
     b.disabled = true; b.classList.add('esperando'); b.style.setProperty('--ler', ms + 'ms');
     b.title = 'Leia a tela com calma. O botão libera em alguns segundos.';
