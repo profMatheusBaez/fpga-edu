@@ -1,6 +1,7 @@
 // Interface da Oficina de circuitos (Módulo 0).
 try { document.body.classList.toggle('light', !!JSON.parse(localStorage.getItem('fpgaedu-light'))); } catch {}
-import { TIPOS, criarCircuito, ligar, desligar, removerPeca, simular, conferir, paraVerilog, peca } from './motor.js';
+import { TIPOS, criarCircuito, ligar, desligar, removerPeca, simular, conferir, paraVerilog, peca, pulso, zerarMemorias, memorias, luzes } from './motor.js';
+import { projetoGowin, motivoNaoExporta, zip } from './gowin.js';
 import { FASES } from './fases.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -12,10 +13,10 @@ const lerProgresso = () => { try { return new Set(JSON.parse(localStorage.getIte
 const feitas = lerProgresso();
 const salvar = () => localStorage.setItem(CHAVE_PROGRESSO, JSON.stringify([...feitas]));
 
-let indice = 0, fase, circuito, selecionado = null, arrastando = null, contador = 0, gaveta = [];
+let indice = 0, fase, circuito, selecionado = null, arrastando = null, contador = 0, gaveta = [], historico = [];
 
 // Tamanho e posição dos terminais de cada tipo de peça.
-const tamanho = tipo => ({ zero: [70, 70], um: [70, 70], chave: [90, 70], luz: [70, 70] }[tipo] || [110, 80]);
+const tamanho = tipo => ({ zero: [70, 70], um: [70, 70], chave: [90, 70], luz: [70, 70], ff: [130, 100] }[tipo] || [110, 80]);
 const centro = p => [p.x / 100 * W, p.y / 100 * H];
 function terminais(p) {
   const [x, y] = centro(p), [w] = tamanho(p.tipo), t = TIPOS[p.tipo];
@@ -61,6 +62,17 @@ function desenharCorpo(g, p, valor) {
       t.textContent = valor ? 'acesa' : 'apagada';
       break;
     }
+    case 'ff': {
+      el('rect', { x, y, width: w, height: h, rx: 14, class: 'mem' }, g);
+      const t = el('text', { x: 0, y: -22, 'text-anchor': 'middle', class: 'memtit' }, g);
+      t.textContent = 'MEMÓRIA';
+      el('rect', { x: -22, y: -10, width: 44, height: 44, rx: 8, class: 'membit v' + (p.q ? 1 : 0) }, g);
+      const v = el('text', { x: 0, y: 23, 'text-anchor': 'middle', class: 'membittxt' }, g);
+      v.textContent = p.q ? '1' : '0';
+      // triângulo do clock na borda de baixo
+      el('path', { d: `M-12,${h / 2} L0,${h / 2 - 12} L12,${h / 2}`, class: 'memclk' }, g);
+      break;
+    }
     default: {
       // Corpo das portas: caixa arredondada com símbolo e nome, mais fácil de ler que o símbolo ANSI.
       el('rect', { x, y, width: w, height: h, rx: 16, class: 'porta', style: '--c:' + portaCor }, g);
@@ -89,7 +101,7 @@ function desenhar() {
     const toque = el('path', { d, class: 'fiotoque', tabindex: 0, role: 'button', 'aria-label': 'Fio com valor ' + v + '. Clique para remover.' }, camadaFios);
     const t = el('text', { x: mx, y: (y1 + y2) / 2 - 8, 'text-anchor': 'middle', class: 'fiotxt v' + v }, camadaFios);
     t.textContent = v;
-    const remover = () => { desligar(circuito, f.para, f.entrada); limparResultado(); desenhar(); };
+    const remover = () => { desligar(circuito, f.para, f.entrada); limparResultado(); desenhar(); circuitoMudou(); };
     toque.addEventListener('click', remover);
     toque.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Delete') remover(); });
     fio.dataset.v = v;
@@ -140,10 +152,47 @@ function clicarTerminal(id, lado, i) {
   const r = ligar(circuito, de, para, ent);
   aviso(r.ok ? '' : r.motivo, !r.ok);
   limparResultado();
-  desenhar();
+  desenhar(); if (r.ok) circuitoMudou();
 }
 
 function alternar(p) { p.ligada = !p.ligada; limparResultado(); desenhar(); }
+
+// ----- clock -----
+function registrarHistorico() {
+  let sim; try { sim = simular(circuito); } catch { return; }
+  historico.push(Object.fromEntries(luzes(circuito).map(l => [l.id, sim.valor[l.id]])));
+  if (historico.length > 16) historico.shift();
+}
+function darPulso() {
+  try { pulso(circuito); } catch (e) { aviso(e.message, true); return; }
+  registrarHistorico(); limparResultado(); desenhar(); desenharOnda();
+  const b = $('#pulso'); b.classList.remove('bate'); void b.offsetWidth; b.classList.add('bate');
+}
+function zerarRelogio() { zerarMemorias(circuito); historico = []; registrarHistorico(); limparResultado(); desenhar(); desenharOnda(); }
+
+function desenharOnda() {
+  const box = $('#onda');
+  const temMem = memorias(circuito).length > 0;
+  $('#relogio').hidden = !temMem;
+  if (!temMem) return;
+  const ls = luzes(circuito), passo = 44, alto = 26, esq = 70;
+  const largura = esq + Math.max(historico.length, 1) * passo + 20;
+  const altura = (ls.length + 1) * (alto + 18) + 6;
+  let svg = `<svg width="${largura}" height="${altura}" viewBox="0 0 ${largura} ${altura}" role="img" aria-label="Forma de onda das luzes a cada pulso">`;
+  // linha do clock
+  let d = '', y0 = 8, yb = y0 + alto;
+  historico.forEach((_, k) => { const x = esq + k * passo; d += (k ? `L${x},${yb} ` : `M${x},${yb} `) + (k ? `L${x},${y0} L${x + passo / 2},${y0} L${x + passo / 2},${yb} ` : ''); });
+  svg += `<text x="4" y="${y0 + 18}" class="ondanome">clock</text><path d="${d}L${esq + historico.length * passo},${yb}" class="ondaclk"/>`;
+  ls.forEach((l, i) => {
+    const top = (i + 1) * (alto + 18) + 8, bot = top + alto;
+    let p = '';
+    historico.forEach((h, k) => { const x = esq + k * passo, y = h[l.id] ? top : bot; p += (k ? `L${x},${y} ` : `M${x},${y} `) + `L${x + passo},${y} `; });
+    svg += `<text x="4" y="${top + 18}" class="ondanome">${esc(ls.length > 1 ? 'luz ' + l.id : 'luz')}</text><path d="${p}" class="ondasinal"/>`;
+    historico.forEach((h, k) => { svg += `<text x="${esq + k * passo + passo / 2}" y="${top + 18}" text-anchor="middle" class="ondabit v${h[l.id]}">${h[l.id]}</text>`; });
+  });
+  box.innerHTML = svg + '</svg>';
+  $('#npulsos').textContent = Math.max(0, historico.length - 1);
+}
 
 function pontoSvg(e) {
   const svg = $('#tabuleiro'), r = svg.getBoundingClientRect();
@@ -191,9 +240,15 @@ function desenharGaveta() {
 
 function colocar(tipo) {
   if (!(tipo === 'zero' || tipo === 'um')) gaveta.splice(gaveta.indexOf(tipo), 1);
-  const ocupado = (x, y) => circuito.pecas.some(p => Math.abs(p.x - x) < 14 && Math.abs(p.y - y) < 18);
-  let x = 30, y = 20;
-  outer: for (y = 18; y <= 82; y += 16) for (x = 30; x <= 65; x += 12) if (!ocupado(x, y)) break outer;
+  // procura um lugar livre, considerando o tamanho das peças e a folga para os terminais
+  const [w0, h0] = tamanho(tipo);
+  const ocupado = (x, y) => circuito.pecas.some(p => {
+    const [w, h] = tamanho(p.tipo);
+    return Math.abs(p.x - x) * W / 100 < (w + w0) / 2 + 60 && Math.abs(p.y - y) * H / 100 < (h + h0) / 2 + 30;
+  });
+  let x = 30, y = 20, achou = false;
+  outer: for (y = 15; y <= 85; y += 7) for (x = 25; x <= 70; x += 5) if (!ocupado(x, y)) { achou = true; break outer; }
+  if (!achou) { x = 50; y = 85; }
   circuito.pecas.push({ id: 'p' + (++contador), tipo, x, y, extra: true });
   limparResultado(); desenharGaveta(); desenhar();
 }
@@ -203,6 +258,8 @@ function aviso(txt, ruim) {
 }
 
 function limparResultado() { $('#resultado').hidden = true; }
+// Quando o circuito muda, a linha do tempo antiga deixa de valer.
+function circuitoMudou() { if (!memorias(circuito).length) return; historico = []; registrarHistorico(); desenharOnda(); }
 
 function tabelaHtml(r) {
   if (!r.tabela.length) return '';
@@ -215,6 +272,36 @@ function tabelaHtml(r) {
   return h + '</tbody></table>';
 }
 
+function tempoHtml(r) {
+  if (!r.tempo) return '';
+  const ids = Object.keys(r.tempo.esperado), n = r.tempo.esperado[ids[0]].length;
+  let h = '<table class="tv"><caption>Luzes depois de cada pulso (começando com a memória zerada)</caption><thead><tr><th></th>';
+  for (let k = 0; k < n; k++) h += '<th>' + (k === 0 ? 'início' : 'pulso ' + k) + '</th>';
+  h += '</tr></thead><tbody>';
+  for (const id of ids) {
+    const nome = ids.length > 1 ? 'luz ' + id : 'luz';
+    h += '<tr><th>' + esc(nome) + ' pedida</th>' + r.tempo.esperado[id].map(v => '<td>' + v + '</td>').join('') + '</tr>';
+    h += '<tr><th>' + esc(nome) + ' sua</th>' + r.tempo.obtido[id].map((v, k) => '<td class="' + (v === r.tempo.esperado[id][k] ? 'tdok' : 'tderro') + '">' + v + '</td>').join('') + '</tr>';
+  }
+  return h + '</tbody></table>';
+}
+
+function exportarHtml() {
+  if (!fase.exportar) return '';
+  const motivo = motivoNaoExporta(circuito);
+  if (motivo) return '<p class="miudo">' + esc(motivo) + '</p>';
+  return '<div class="exportar"><h4>Levar para a Tang Primer 20K</h4><p>Baixe o projeto, abra no GOWIN e grave na SRAM. O LED da Dock vai piscar no ritmo do seu circuito, com 2 pulsos por segundo.</p>' +
+    '<button class="primario" id="baixar">⬇ Baixar projeto GOWIN (.zip)</button><p class="miudo">O ZIP traz o Verilog, os pinos (clock H11, LED L14) e um LEIA-ME com o passo a passo. Gravação só em SRAM: ao desligar, a placa esquece.</p></div>';
+}
+function baixar() {
+  const nome = fase.id.replace(/[^a-z0-9]/gi, '_');
+  const dados = zip(projetoGowin(circuito, { nome }), nome + '/');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([dados], { type: 'application/zip' }));
+  a.download = nome + '.zip'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function ok() {
@@ -225,14 +312,15 @@ function ok() {
   if (r.ok) {
     feitas.add(fase.id); salvar(); desenharLista();
     box.className = 'resultado bom';
-    box.innerHTML = '<h3>Muito bem!</h3>' + (fase.depois ? '<p>' + fase.depois + '</p>' : '') + tabelaHtml(r) +
+    box.innerHTML = '<h3>Muito bem!</h3>' + (fase.depois ? '<p>' + fase.depois + '</p>' : '') + tabelaHtml(r) + tempoHtml(r) +
       '<details open><summary>Seu circuito em Verilog</summary><pre><code>' + esc(paraVerilog(circuito)) + '</code></pre>' +
-      '<p class="miudo">Essa é a mesma linguagem que a FPGA entende. Nas próximas missões você vai escrever código assim.</p></details>' +
+      '<p class="miudo">Essa é a mesma linguagem que a FPGA entende. Nas próximas missões você vai escrever código assim.</p></details>' + exportarHtml() +
       (indice < FASES.length - 1 ? '<button class="primario" id="proxima">Próxima fase →</button>' : '<p><b>Você terminou a Oficina!</b></p>');
     $('#proxima')?.addEventListener('click', () => abrir(indice + 1));
+    $('#baixar')?.addEventListener('click', baixar);
   } else {
     box.className = 'resultado ruim';
-    box.innerHTML = '<h3>Ainda não</h3><p>' + esc(r.motivo) + '</p>' + tabelaHtml(r) +
+    box.innerHTML = '<h3>Ainda não</h3><p>' + esc(r.motivo) + '</p>' + tabelaHtml(r) + tempoHtml(r) +
       (r.tabela.length ? '<p class="miudo">As linhas marcadas com ✗ mostram as posições das chaves em que a luz fez o contrário do pedido.</p>' : '');
   }
   desenhar();
@@ -242,6 +330,9 @@ function desenharLista() {
   const ul = $('#fases');
   ul.innerHTML = '';
   FASES.forEach((f, i) => {
+    if (f.secao && f.secao !== FASES[i - 1]?.secao) {
+      const h = document.createElement('li'); h.className = 'secao'; h.textContent = f.secao; ul.appendChild(h);
+    }
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.textContent = (i + 1) + '. ' + f.titulo;
@@ -288,14 +379,17 @@ function abrir(i) {
   fase = FASES[indice];
   circuito = criarCircuito(fase.pecas, fase.fios);
   gaveta = fase.gaveta.filter(t => t !== 'zero' && t !== 'um');
-  selecionado = null;
+  selecionado = null; historico = [];
+  registrarHistorico();
   $('#titulo').textContent = (indice + 1) + '. ' + fase.titulo;
   $('#objetivo').innerHTML = fase.objetivo.texto ? 'Objetivo: <b>' + esc(fase.objetivo.texto) + '</b>' : (fase.objetivo.tipo === 'acender' ? 'Objetivo: <b>acender a luz</b>' : 'Objetivo: <b>apagar a luz</b>');
-  aviso(''); limparResultado(); desenharGaveta(); desenharLista(); desenhar(); mostrarIntro();
+  aviso(''); limparResultado(); desenharGaveta(); desenharLista(); desenhar(); desenharOnda(); mostrarIntro();
   history.replaceState(null, '', '#' + fase.id);
 }
 
 $('#ok').addEventListener('click', ok);
+$('#pulso').addEventListener('click', darPulso);
+$('#zerarmem').addEventListener('click', zerarRelogio);
 $('#reiniciar').addEventListener('click', () => abrir(indice));
 $('#ajuda').addEventListener('click', mostrarIntro);
 $('#anterior').addEventListener('click', () => abrir(indice - 1));

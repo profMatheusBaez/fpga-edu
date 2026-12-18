@@ -68,3 +68,22 @@ pre{background:#060b14;color:#d9e6ff;padding:14px;border-radius:12px;overflow:au
 .legenda{margin-top:14px}
 .tag{display:inline-block;padding:0 8px;border-radius:6px;font-weight:800;color:#fff}.tag.v1{background:var(--um)}.tag.v0{background:var(--zero)}
 @media (max-width:900px){.intro{position:fixed;z-index:20}.oficina{grid-template-columns:1fr}.lado{position:static}.area{flex-direction:column}.gaveta{flex-direction:row;flex-wrap:wrap}.introcard p{font-size:18px}}
+
+.mem{fill:var(--panel2);stroke:#2fc7a6;stroke-width:4}
+.memtit{font:800 15px system-ui;letter-spacing:1.5px;fill:var(--muted)}
+.membit{stroke-width:3}.membit.v1{fill:#fff4e5;stroke:var(--um)}.membit.v0{fill:#eaf0ff;stroke:var(--zero)}
+.membittxt{font:800 30px system-ui;fill:#1b2333}
+.memclk{fill:none;stroke:#2fc7a6;stroke-width:3}
+.relogio{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.pulso{background:#2fc7a6;color:#05261f;border-color:#2fc7a6;font-weight:800;font-size:17px}
+.pulso.bate{animation:bate .25s}
+@keyframes bate{50%{transform:scale(.94)}}
+.onda{flex-basis:100%;overflow-x:auto}.onda svg{display:block;max-width:100%;height:auto}
+.ondanome{font:600 13px system-ui;fill:var(--muted)}
+.ondaclk{fill:none;stroke:#2fc7a6;stroke-width:2.5}
+.ondasinal{fill:none;stroke:var(--text);stroke-width:2.5}
+.ondabit{font:700 12px system-ui}.ondabit.v1{fill:var(--um)}.ondabit.v0{fill:var(--zero)}
+.fases .secao{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin:12px 0 2px 10px}
+.tv th[scope],.tv tbody th{text-align:left;font-weight:600}
+.tdok{color:var(--accent)}.tderro{background:#ff5a5a26;font-weight:800}
+.exportar{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.exportar h4{margin:0 0 4px}

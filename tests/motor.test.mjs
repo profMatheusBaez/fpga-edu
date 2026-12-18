@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   TIPOS, criarCircuito, ligar, simular, conferir, combinacoes, paraVerilog, ordem, removerPeca,
+  pulso, zerarMemorias, linhaDoTempo,
 } from '../dist/circuitos/motor.js';
+import { projetoGowin, motivoNaoExporta, zip, crc32 } from '../dist/circuitos/gowin.js';
 import { FASES } from '../dist/circuitos/fases.js';
 
 const duasChaves = (porta) => {
@@ -126,6 +128,14 @@ const solucoes = {
     add(c, 'and', 'G1'); add(c, 'and', 'G2');
     ligar(c, 'A', 'G1', 0); ligar(c, 'B', 'G1', 1); ligar(c, 'G1', 'G2', 0); ligar(c, 'C', 'G2', 1); ligar(c, 'G2', 'L', 0);
   },
+  'm0-memoria': c => { add(c, 'um', 'U'); ligar(c, 'U', 'M', 0); ligar(c, 'M', 'L', 0); },
+  'm0-pisca': c => { add(c, 'not', 'N'); ligar(c, 'M', 'N', 0); ligar(c, 'N', 'M', 0); ligar(c, 'M', 'L', 0); },
+  'm0-contador': c => {
+    add(c, 'not', 'N'); add(c, 'xor', 'X');
+    ligar(c, 'M0', 'N', 0); ligar(c, 'N', 'M0', 0);
+    ligar(c, 'M0', 'X', 0); ligar(c, 'M1', 'X', 1); ligar(c, 'X', 'M1', 0);
+    ligar(c, 'M0', 'L0', 0); ligar(c, 'M1', 'L1', 0);
+  },
   'm0-alarme': c => {
     add(c, 'not', 'N'); add(c, 'and', 'G');
     ligar(c, 'B', 'N', 0); ligar(c, 'A', 'G', 0); ligar(c, 'N', 'G', 1); ligar(c, 'G', 'L', 0);
@@ -160,4 +170,74 @@ test('fases sem solução não passam', () => {
   const c = criarCircuito(f.pecas, f.fios);
   ligar(c, 'A', 'L', 0);
   assert.equal(conferir(c, f.objetivo).ok, false);
+});
+
+const pisca = () => {
+  const c = criarCircuito([{ id: 'M', tipo: 'ff' }, { id: 'N', tipo: 'not' }, { id: 'L', tipo: 'luz' }]);
+  ligar(c, 'M', 'N', 0); ligar(c, 'N', 'M', 0); ligar(c, 'M', 'L', 0);
+  return c;
+};
+
+test('memória só muda no pulso e todas mudam juntas', () => {
+  const c = criarCircuito([{ id: 'A', tipo: 'ff' }, { id: 'B', tipo: 'ff' }, { id: 'U', tipo: 'um' }]);
+  ligar(c, 'U', 'A', 0); ligar(c, 'A', 'B', 0);
+  assert.equal(simular(c).valor.A, 0);
+  pulso(c);
+  // B copiou o valor antigo de A (0), não o novo: atualização simultânea
+  assert.deepEqual([c.pecas[0].q, c.pecas[1].q], [1, 0]);
+  pulso(c);
+  assert.deepEqual([c.pecas[0].q, c.pecas[1].q], [1, 1]);
+  zerarMemorias(c);
+  assert.equal(simular(c).valor.B, 0);
+});
+
+test('laço passando por memória é permitido; laço sem memória não', () => {
+  const c = pisca();
+  assert.equal(c.fios.length, 3);
+  assert.deepEqual(linhaDoTempo(c, ['L'], 4).L, [0, 1, 0, 1, 0]);
+});
+
+test('linha do tempo não altera o circuito original', () => {
+  const c = pisca();
+  linhaDoTempo(c, ['L'], 3);
+  assert.equal(c.pecas[0].q, undefined);
+});
+
+test('conferir sequência aponta o primeiro pulso errado', () => {
+  const c = criarCircuito([{ id: 'M', tipo: 'ff' }, { id: 'U', tipo: 'um' }, { id: 'L', tipo: 'luz' }]);
+  ligar(c, 'U', 'M', 0); ligar(c, 'M', 'L', 0);
+  const r = conferir(c, { tipo: 'sequencia', esperado: { L: [0, 1, 0, 1] } });
+  assert.equal(r.ok, false);
+  assert.match(r.motivo, /pulso 2/);
+});
+
+test('Verilog sequencial', () => {
+  const v = paraVerilog(pisca());
+  assert.match(v, /input\s+wire clk/);
+  assert.match(v, /reg mem1 = 1'b0;/);
+  assert.match(v, /assign fio1 = ~mem1;/);
+  assert.match(v, /always @\(posedge clk\) begin\n\s+mem1 <= fio1;/);
+  assert.match(v, /assign luz = mem1;/);
+});
+
+test('projeto GOWIN usa os pinos conferidos e clock lento', () => {
+  const p = projetoGowin(pisca(), { nome: 'pisca', pulsosPorSegundo: 2 });
+  assert.deepEqual(Object.keys(p).sort(), ['LEIA-ME.txt', 'build.tcl', 'pisca.cst', 'pisca.gprj', 'pisca.sdc', 'pisca.v']);
+  assert.match(p['pisca.cst'], /IO_LOC "clk" H11;/);
+  assert.match(p['pisca.cst'], /IO_LOC "led" L14;/);
+  assert.match(p['pisca.gprj'], /GW2A-LV18PG256C8\/I7/);
+  // 27 MHz / 2 pulsos por segundo / 2 meias-ondas = 6 750 000 contagens
+  assert.match(p['pisca.v'], /contador == 23'd6749999/);
+  assert.match(p['pisca.v'], /meu_circuito circuito \(\.clk\(clock_lento\), \.luz\(led\)\);/);
+});
+
+test('circuito com chave não exporta', () => {
+  const c = duasChaves('and');
+  assert.match(motivoNaoExporta(c), /chaves/);
+});
+
+test('zip tem assinatura e CRC corretos', () => {
+  assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
+  const z = zip({ 'a.txt': 'oi' });
+  assert.deepEqual([...z.slice(0, 4)], [0x50, 0x4b, 0x03, 0x04]);
 });

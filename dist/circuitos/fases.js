@@ -5,6 +5,7 @@
 export const FASES = [
   {
     id: 'm0-bit-1',
+    secao: 'Bits e portas lógicas',
     titulo: 'O que é um bit?',
     telas: [
       'Um <b>bit</b> é a menor informação que um computador guarda. Ele só pode valer <b>0</b> ou <b>1</b>.',
@@ -176,5 +177,61 @@ export const FASES = [
     fios: [],
     objetivo: { tipo: 'regra', regra: (a, b) => a & (1 - b), texto: 'Luz = armado AND NOT fechada' },
     depois: 'Você acabou de projetar um circuito de verdade. Na FPGA, ele cabe em poucas células lógicas.',
+  },
+
+  // ---------- Parte 2: tempo e memória ----------
+  {
+    id: 'm0-memoria',
+    secao: 'Tempo e memória',
+    titulo: 'Uma memória de 1 bit',
+    telas: [
+      'Até agora a luz mudava na mesma hora. Agora vamos guardar um bit.',
+      'A peça <b>Memória</b> (o nome técnico é <b>flip-flop</b>) guarda 1 bit. Ela só olha a entrada quando chega um <b>pulso de clock</b>.',
+      'O <b>clock</b> é como o tambor que marca o passo de uma fanfarra: a cada batida, todas as memórias copiam a entrada ao mesmo tempo.',
+      'Ligue o 1 na entrada da memória e a saída dela na luz. Depois aperte <b>Pulso de clock</b>.',
+    ],
+    previsao: { pergunta: 'Antes do primeiro pulso, a memória começa com qual valor?', opcoes: ['0', '1'], certa: 0 },
+    gaveta: ['um'],
+    pecas: [{ id: 'M', tipo: 'ff', x: 50, y: 45 }, { id: 'L', tipo: 'luz', x: 82, y: 45 }],
+    fios: [],
+    objetivo: { tipo: 'sequencia', esperado: { L: [0, 1, 1, 1] }, texto: 'Luz apagada no começo e acesa depois do 1º pulso' },
+    depois: 'A luz só acendeu no pulso, mesmo com o 1 ligado desde o começo. É assim que a FPGA guarda informação.',
+  },
+  {
+    id: 'm0-pisca',
+    secao: 'Tempo e memória',
+    titulo: 'Pisca-pisca',
+    telas: [
+      'Agora o desafio: fazer a luz <b>piscar</b>. A cada pulso ela deve trocar: apagada, acesa, apagada, acesa...',
+      'Dica: a memória precisa receber o <b>contrário</b> do que ela guarda agora. Qual porta faz o contrário?',
+    ],
+    previsao: { pergunta: 'Se a memória guarda 1 e recebe NOT 1, o que ela guarda depois do pulso?', opcoes: ['0', '1'], certa: 0 },
+    gaveta: ['not'],
+    pecas: [{ id: 'M', tipo: 'ff', x: 45, y: 45 }, { id: 'L', tipo: 'luz', x: 82, y: 45 }],
+    fios: [],
+    objetivo: { tipo: 'sequencia', esperado: { L: [0, 1, 0, 1, 0, 1] }, texto: 'A luz troca a cada pulso' },
+    depois: 'Esse é o famoso <b>blink</b>, o primeiro programa de toda placa. Repare que o fio volta da saída para a entrada passando pela memória: sem a memória, isso seria um círculo sem fim.',
+    exportar: true,
+  },
+  {
+    id: 'm0-contador',
+    secao: 'Tempo e memória',
+    titulo: 'Contando em binário',
+    telas: [
+      'Com duas memórias dá para <b>contar</b>. A luz 0 vale 1 ponto e a luz 1 vale 2 pontos.',
+      'A luz 0 pisca a cada pulso, como antes. A luz 1 troca só quando a luz 0 está acesa.',
+      'Com as luzes, conte 0, 1, 2, 3 e volte para 0. Isso é <b>contar em binário</b>.',
+      'Dica: "trocar só quando a outra está acesa" é a regra da porta XOR.',
+    ],
+    gaveta: ['not', 'xor', 'and'],
+    pecas: [
+      { id: 'M0', tipo: 'ff', x: 38, y: 28 },
+      { id: 'M1', tipo: 'ff', x: 38, y: 68 },
+      { id: 'L0', tipo: 'luz', x: 85, y: 28 },
+      { id: 'L1', tipo: 'luz', x: 85, y: 68 },
+    ],
+    fios: [],
+    objetivo: { tipo: 'sequencia', esperado: { L0: [0, 1, 0, 1, 0], L1: [0, 0, 1, 1, 0] }, texto: 'L1 L0 contam 00, 01, 10, 11, 00' },
+    depois: 'Você montou um <b>contador</b>. O blink de verdade na placa usa um contador de 24 bits para contar 13,5 milhões de pulsos do cristal de 27 MHz antes de trocar o LED.',
   },
 ];

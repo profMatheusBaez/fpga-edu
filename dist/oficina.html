@@ -14,7 +14,7 @@
 <div class="oficina">
   <aside class="lado">
     <div class="eyebrow">Módulo 0</div>
-    <h2>Bits e portas lógicas</h2>
+    <h2>Oficina de circuitos</h2>
     <p class="muted">Progresso: <b id="contagem">0/0</b></p>
     <ol id="fases" class="fases"></ol>
     <button id="zerar" class="pequeno">Zerar progresso</button>
@@ -33,6 +33,12 @@
         <svg id="tabuleiro" viewBox="0 0 1000 600" role="img" aria-label="Tabuleiro do circuito" tabindex="-1"></svg>
         <div id="intro" class="intro" hidden><div class="introcard"><p id="introtxt"></p><div id="intronav" class="intronav"></div></div></div>
       </div>
+    </div>
+    <div id="relogio" class="relogio" hidden>
+      <button id="pulso" class="pulso">⏱ Pulso de clock</button>
+      <button id="zerarmem" class="pequeno">Zerar memórias</button>
+      <span class="miudo">pulsos: <b id="npulsos">0</b></span>
+      <div id="onda" class="onda"></div>
     </div>
     <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
     <div class="rodape">

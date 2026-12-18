@@ -12,7 +12,13 @@ export const TIPOS = {
   xor:   { nome: 'XOR',    entradas: 2, saida: true,  calc: ([a, b]) => a ^ b },
   nand:  { nome: 'NAND',   entradas: 2, saida: true,  calc: ([a, b]) => 1 - (a & b) },
   nor:   { nome: 'NOR',    entradas: 2, saida: true,  calc: ([a, b]) => 1 - (a | b) },
+  // Flip-flop D: guarda 1 bit. A saída só muda no pulso de clock, quando copia a entrada.
+  ff:    { nome: 'Memória', entradas: 1, saida: true, sequencial: true, calc: (_, p) => (p.q ? 1 : 0) },
 };
+
+const sequencial = (circuito, id) => !!TIPOS[peca(circuito, id)?.tipo]?.sequencial;
+// Fios que entram numa memória não contam para a ordem de cálculo: a memória só lê no pulso.
+const fiosComb = circuito => circuito.fios.filter(f => !sequencial(circuito, f.para));
 
 export const PORTAS = ['not', 'and', 'or', 'xor', 'nand', 'nor'];
 
@@ -36,7 +42,8 @@ export function motivoFioInvalido(circuito, de, para, entrada) {
   if (de === para) return 'Uma peça não pode ligar a saída na própria entrada.';
   if (circuito.fios.some(f => f.para === para && f.entrada === entrada))
     return 'Essa entrada já tem um fio. Cada entrada recebe só um fio.';
-  if (alcanca(circuito, para, de)) return 'Esse fio faria o sinal andar em círculo.';
+  if (!TIPOS[b.tipo].sequencial && alcanca(circuito, para, de))
+    return 'Esse fio faria o sinal andar em círculo. Para voltar o sinal, passe por uma memória.';
   return null;
 }
 
@@ -64,7 +71,7 @@ function alcanca(circuito, origem, alvo) {
     if (atual === alvo) return true;
     if (vistos.has(atual)) continue;
     vistos.add(atual);
-    for (const f of circuito.fios) if (f.de === atual) pilha.push(f.para);
+    for (const f of fiosComb(circuito)) if (f.de === atual) pilha.push(f.para);
   }
   return false;
 }
@@ -72,13 +79,14 @@ function alcanca(circuito, origem, alvo) {
 // Ordem topológica: cada peça aparece depois das peças que a alimentam.
 export function ordem(circuito) {
   const grau = new Map(circuito.pecas.map(p => [p.id, 0]));
-  for (const f of circuito.fios) grau.set(f.para, grau.get(f.para) + 1);
+  const fios = fiosComb(circuito);
+  for (const f of fios) grau.set(f.para, grau.get(f.para) + 1);
   const fila = circuito.pecas.filter(p => grau.get(p.id) === 0).map(p => p.id);
   const saida = [];
   while (fila.length) {
     const id = fila.shift();
     saida.push(id);
-    for (const f of circuito.fios) if (f.de === id) {
+    for (const f of fios) if (f.de === id) {
       grau.set(f.para, grau.get(f.para) - 1);
       if (grau.get(f.para) === 0) fila.push(f.para);
     }
@@ -97,12 +105,43 @@ export function simular(circuito, trocas = {}) {
     for (let i = 0; i < t.entradas; i++) {
       const f = circuito.fios.find(w => w.para === id && w.entrada === i);
       if (!f) soltas.push({ id, entrada: i });
-      ent.push(f ? valor[f.de] : 0);
+      ent.push(f && f.de in valor ? valor[f.de] : 0);
     }
     const props = id in trocas ? { ...p, ligada: !!trocas[id] } : p;
     valor[id] = t.calc(ent, props);
   }
   return { valor, soltas };
+}
+
+export function memorias(circuito) {
+  return circuito.pecas.filter(p => TIPOS[p.tipo].sequencial);
+}
+
+// Um pulso de clock: todas as memórias copiam a entrada ao mesmo tempo.
+export function pulso(circuito, trocas = {}) {
+  const { valor } = simular(circuito, trocas);
+  const novos = memorias(circuito).map(m => {
+    const f = circuito.fios.find(w => w.para === m.id && w.entrada === 0);
+    return [m, f ? valor[f.de] : 0];
+  });
+  for (const [m, q] of novos) m.q = q;
+}
+
+export function zerarMemorias(circuito) {
+  for (const m of memorias(circuito)) m.q = 0;
+}
+
+// Valor de cada luz pedida depois de 0, 1, 2... pulsos, começando com memórias zeradas.
+export function linhaDoTempo(circuito, idsLuzes, pulsos) {
+  const c = criarCircuito(circuito.pecas, circuito.fios);
+  zerarMemorias(c);
+  const linhas = Object.fromEntries(idsLuzes.map(id => [id, []]));
+  for (let k = 0; k <= pulsos; k++) {
+    const { valor } = simular(c);
+    for (const id of idsLuzes) linhas[id].push(valor[id]);
+    if (k < pulsos) pulso(c);
+  }
+  return linhas;
 }
 
 export function chaves(circuito) {
@@ -137,6 +176,22 @@ export function conferir(circuito, objetivo) {
       : { ok: false, motivo: quer ? 'A luz continua apagada.' : 'A luz continua acesa.', tabela: [] };
   }
 
+  if (objetivo.tipo === 'sequencia') {
+    const ids = Object.keys(objetivo.esperado);
+    for (const id of ids) if (!circuito.fios.some(f => f.para === id))
+      return { ok: false, motivo: 'A luz ' + id + ' ainda não recebeu nenhum fio.', tabela: [], tempo: null };
+    const n = objetivo.esperado[ids[0]].length - 1;
+    const obtido = linhaDoTempo(circuito, ids, n);
+    const erros = [];
+    for (const id of ids) obtido[id].forEach((v, k) => { if (v !== objetivo.esperado[id][k]) erros.push({ id, k }); });
+    const tempo = { esperado: objetivo.esperado, obtido, erros };
+    if (!erros.length) return { ok: true, tabela: [], tempo };
+    const k = Math.min(...erros.map(e => e.k));
+    return { ok: false, tabela: [], tempo, motivo: k === 0
+      ? 'Antes do primeiro pulso, com a memória zerada, a luz já está diferente do pedido.'
+      : 'Depois do pulso ' + k + ' a luz fez diferente do pedido.' };
+  }
+
   const cs = chaves(circuito);
   const tabela = combinacoes(cs.length).map(bits => {
     const trocas = Object.fromEntries(cs.map((c, i) => [c.id, bits[i]]));
@@ -150,51 +205,49 @@ export function conferir(circuito, objetivo) {
     : { ok: false, tabela, motivo: erradas === 1 ? '1 linha da tabela não confere.' : erradas + ' linhas da tabela não conferem.' };
 }
 
-// Transforma o circuito em Verilog. Chaves viram entradas, luz vira saída.
+// Transforma o circuito em Verilog. Chaves viram entradas, luzes viram saídas,
+// memórias viram registradores atualizados na borda de subida do clock.
 export function paraVerilog(circuito, nomeModulo = 'meu_circuito') {
   const nomes = {};
-  const cs = chaves(circuito), ls = luzes(circuito);
+  const cs = chaves(circuito), ls = luzes(circuito), ms = memorias(circuito);
   cs.forEach((c, i) => { nomes[c.id] = c.nome || 'abcdefgh'[i]; });
   ls.forEach((l, i) => { nomes[l.id] = ls.length === 1 ? 'luz' : 'luz' + i; });
-  let n = 0;
+  ms.forEach((m, i) => { nomes[m.id] = 'mem' + (i + 1); });
+  const portasLogicas = ordem(circuito).map(id => peca(circuito, id)).filter(p => PORTAS.includes(p.tipo));
+  portasLogicas.forEach((p, i) => { nomes[p.id] = 'fio' + (i + 1); });
   const op = { and: '&', or: '|', xor: '^' };
   const expr = id => {
     const p = peca(circuito, id);
     if (p.tipo === 'zero') return "1'b0";
     if (p.tipo === 'um') return "1'b1";
-    if (nomes[id]) return nomes[id];
-    return id;
+    return nomes[id];
   };
   const entrada = (id, i) => {
     const f = circuito.fios.find(w => w.para === id && w.entrada === i);
     return f ? expr(f.de) : "1'b0";
   };
   const linhas = [];
-  const fiosInternos = [];
-  for (const id of ordem(circuito)) {
-    const p = peca(circuito, id);
-    if (!PORTAS.includes(p.tipo)) continue;
-    const nome = 'fio' + (++n);
-    nomes[id] = nome;
-    fiosInternos.push(nome);
-    const a = entrada(id, 0), b = entrada(id, 1);
+  for (const m of ms) linhas.push('    reg ' + nomes[m.id] + " = 1'b0;   // memória de 1 bit (flip-flop)");
+  if (portasLogicas.length) linhas.push('    wire ' + portasLogicas.map(p => nomes[p.id]).join(', ') + ';');
+  for (const p of portasLogicas) {
+    const a = entrada(p.id, 0), b = entrada(p.id, 1);
     let e;
     if (p.tipo === 'not') e = '~' + a;
     else if (op[p.tipo]) e = a + ' ' + op[p.tipo] + ' ' + b;
     else e = '~(' + a + ' ' + (p.tipo === 'nand' ? '&' : '|') + ' ' + b + ')';
-    linhas.push('    assign ' + nome + ' = ' + e + ';   // porta ' + TIPOS[p.tipo].nome);
+    linhas.push('    assign ' + nomes[p.id] + ' = ' + e + ';   // porta ' + TIPOS[p.tipo].nome);
   }
   for (const l of ls) linhas.push('    assign ' + nomes[l.id] + ' = ' + entrada(l.id, 0) + ';');
+  if (ms.length) {
+    linhas.push('', '    // a cada pulso de clock, todas as memórias copiam a entrada ao mesmo tempo');
+    linhas.push('    always @(posedge clk) begin');
+    for (const m of ms) linhas.push('        ' + nomes[m.id] + ' <= ' + entrada(m.id, 0) + ';');
+    linhas.push('    end');
+  }
   const portas = [
+    ...(ms.length ? ['    input  wire clk'] : []),
     ...cs.map(c => '    input  wire ' + nomes[c.id]),
     ...ls.map(l => '    output wire ' + nomes[l.id]),
   ];
-  return [
-    'module ' + nomeModulo + ' (',
-    portas.join(',\n'),
-    ');',
-    ...(fiosInternos.length ? ['    wire ' + fiosInternos.join(', ') + ';'] : []),
-    ...linhas,
-    'endmodule',
-  ].join('\n');
+  return ['module ' + nomeModulo + ' (', portas.join(',\n'), ');', ...linhas, 'endmodule'].join('\n');
 }
