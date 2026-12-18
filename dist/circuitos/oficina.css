@@ -235,3 +235,20 @@ pre{background:#f4f9fd;color:#19344d;border:1px solid var(--borda);padding:14px;
 }
 @media (max-width:520px){.placar .xp{display:none}.slide-fig{min-height:0}.cartao{padding:14px 12px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- "O que é isso?" ---------- */
+.inspetor{display:flex;align-items:flex-start;gap:12px;margin-top:12px;background:#fffbea;border:1px solid #f3e3a6;border-radius:14px;padding:10px 14px;font-size:14.5px;line-height:1.5;min-height:52px}
+.insp-ico{color:#c79100;margin-top:1px}.insp-ico .ui-icon{width:24px;height:24px}
+.inspetor>div{flex:1}
+.insp-todos{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:5px 10px;flex-shrink:0}
+.chips{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:4px;vertical-align:middle}
+.chip-termo{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;border-color:#e8d48a;background:#fff;color:#7a5a00}
+.chip-termo:hover{background:#fff3c4}
+.rotterm{font:700 12px var(--ui);fill:var(--teal-escuro)}
+.termo{font:inherit;font-weight:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;border-bottom:2.5px dotted var(--teal);cursor:help}
+.termo:hover{background:var(--info-bg)}
+.defbox{display:flex;gap:10px;align-items:flex-start;margin:0 26px 10px;background:#fffbea;border:1px solid #f3e3a6;border-radius:12px;padding:9px 14px;font-size:15px;line-height:1.45}
+.defbox .ui-icon{color:#c79100;width:22px;height:22px}
+@media (max-width:900px){.defbox{margin:0 14px 10px}}
+.zonatxt{font:800 14px var(--ui);fill:#fff;letter-spacing:.6px}.fzona{font:800 12px var(--ui);fill:#fff;letter-spacing:.5px}
+.zona{cursor:help}

@@ -4,8 +4,9 @@ import { projetoGowin, motivoNaoExporta, zip } from './gowin.js';
 import { pesos, somar, textoBinario, verilogBinario, dica } from './binario.js';
 import { FIGURAS, led, tabelaBinaria } from './figuras.js';
 import { FASES } from './fases.js';
-import { icone, ledArte, bitArte, chaveArte, portaArte, memoriaArte, ANIM, COR } from './arte.js';
+import { icone, ledArte, bitArte, chaveArte, portaArte, memoriaArte, ANIM, COR, ZONA } from './arte.js';
 import { CONCEITOS } from './conceitos.js';
+import { GLOSSARIO, PALAVRAS } from './glossario.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const W = 1000, H = 600;
@@ -58,6 +59,18 @@ function desenhar() {
   svg.innerHTML = '';
   let sim;
   try { sim = simular(circuito); } catch { sim = { valor: {}, soltas: [] }; }
+  // zonas ENTRADA / REGRA / SAÍDA ao fundo
+  const camadaZonas = el('g', {}, svg);
+  const temEntrada = circuito.pecas.some(p => ['chave', 'um', 'zero'].includes(p.tipo)) || fase.gaveta.some(t => t === 'um' || t === 'zero');
+  [[8, 250, 'entrada', 'ENTRADA: chaves e bits'], [258, 742, 'regra', 'REGRA (lógica): portas e memórias'], [750, 992, 'saida', 'SAÍDA: luzes']].forEach(([x0, x1, tipo, rot]) => {
+    if (tipo === 'entrada' && !temEntrada) rot = 'ENTRADA';
+    const z = ZONA[tipo], g = el('g', { class: 'zona', 'data-z': tipo }, camadaZonas);
+    el('rect', { x: x0, y: 8, width: x1 - x0, height: H - 16, rx: 18, fill: z.fundo, 'fill-opacity': .55, stroke: z.cor, 'stroke-opacity': .3, 'stroke-dasharray': '8 6' }, g);
+    const w = rot.length * 9.2 + 26, m = (x0 + x1) / 2;
+    el('rect', { x: m - w / 2, y: 16, width: w, height: 26, rx: 13, fill: z.cor }, g);
+    const t = el('text', { x: m, y: 34, 'text-anchor': 'middle', class: 'zonatxt' }, g); t.textContent = rot;
+    g.addEventListener('pointerenter', () => explicar('zona-' + tipo));
+  });
   const camadaFios = el('g', {}, svg), camadaPecas = el('g', {}, svg);
 
   for (const f of circuito.fios) {
@@ -76,6 +89,8 @@ function desenhar() {
     }
     const remover = () => { desligar(circuito, f.para, f.entrada); limparResultado(); desenhar(); circuitoMudou(); };
     toque.addEventListener('click', remover);
+    toque.addEventListener('pointerenter', () => explicar('fio'));
+    toque.addEventListener('focus', () => explicar('fio'));
     toque.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Delete') remover(); });
     fio.dataset.v = v;
   }
@@ -84,7 +99,9 @@ function desenhar() {
     const [x, y] = centro(p);
     const g = el('g', { transform: `translate(${x},${y})`, class: 'peca', 'data-id': p.id }, camadaPecas);
     desenharCorpo(g, p, sim.valor[p.id]);
-    g.addEventListener('pointerdown', e => iniciarArrasto(e, p));
+    g.addEventListener('pointerdown', e => { explicar(p.tipo); iniciarArrasto(e, p); });
+    g.addEventListener('pointerenter', () => explicar(p.tipo));
+    g.addEventListener('focus', () => explicar(p.tipo));
     if (p.tipo === 'chave') {
       g.setAttribute('tabindex', 0); g.setAttribute('role', 'switch');
       g.setAttribute('aria-checked', p.ligada ? 'true' : 'false');
@@ -97,6 +114,7 @@ function desenhar() {
       el('circle', { r: 13 }, lixo); const lx = el('text', { y: 5, 'text-anchor': 'middle' }, lixo); lx.textContent = '✕';
       const devolver = e => { e.stopPropagation(); removerPeca(circuito, p.id); gaveta.push(p.tipo); limparResultado(); desenharGaveta(); desenhar(); };
       lixo.addEventListener('pointerdown', e => e.stopPropagation());
+      lixo.addEventListener('pointerenter', () => explicar('devolver'));
       lixo.addEventListener('click', devolver);
     }
     const tm = terminais(p);
@@ -110,7 +128,11 @@ function terminal(pai, tx, ty, cx, cy, p, lado, i, solto) {
   const sel = selecionado && selecionado.id === p.id && selecionado.lado === lado && selecionado.i === i;
   const c = el('circle', { cx: tx, cy: ty, r: 13, class: 'term' + (sel ? ' sel' : '') + (solto ? ' solto' : ''), tabindex: 0, role: 'button',
     'aria-label': (lado === 'ent' ? 'Entrada ' + (i + 1) : 'Saída') + ' de ' + (TIPOS[p.tipo].nome) }, pai);
-  const clicar = e => { e.stopPropagation(); clicarTerminal(p.id, lado, i); };
+  const chaveDef = solto ? 'solta' : lado === 'ent' ? 'entrada' : 'saida';
+  c.addEventListener('pointerenter', () => explicar(chaveDef));
+  c.addEventListener('focus', () => explicar(chaveDef));
+  if (indice < 3) { const r = el('text', { x: tx, y: ty - 20, 'text-anchor': 'middle', class: 'rotterm' }, pai); r.textContent = lado === 'ent' ? 'entrada' : 'saída'; }
+  const clicar = e => { e.stopPropagation(); explicar(chaveDef); clicarTerminal(p.id, lado, i); };
   c.addEventListener('pointerdown', e => e.stopPropagation());
   c.addEventListener('click', clicar);
   c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); clicar(e); } });
@@ -211,6 +233,8 @@ function desenharGaveta() {
     b.innerHTML = miniPeca(t) + '<span>' + (ilimitado ? 'bit ' + TIPOS[t].nome : TIPOS[t].nome) + '</span>' + (ilimitado ? '<small>à vontade</small>' : '<small>×' + resta + '</small>');
     b.setAttribute('aria-label', 'Colocar ' + TIPOS[t].nome + ' no tabuleiro');
     b.addEventListener('click', () => colocar(t));
+    b.addEventListener('pointerenter', () => explicar(t));
+    b.addEventListener('focus', () => explicar(t));
     box.appendChild(b);
   }
 }
@@ -223,9 +247,11 @@ function colocar(tipo) {
     const [w, h] = tamanho(p.tipo);
     return Math.abs(p.x - x) * W / 100 < (w + w0) / 2 + 60 && Math.abs(p.y - y) * H / 100 < (h + h0) / 2 + 30;
   });
-  let x = 30, y = 20, achou = false;
-  outer: for (y = 15; y <= 85; y += 7) for (x = 25; x <= 70; x += 5) if (!ocupado(x, y)) { achou = true; break outer; }
-  if (!achou) { x = 50; y = 85; }
+  // bits vão para a zona de ENTRADA; portas e memórias, para a zona da REGRA
+  const ehBit = tipo === 'zero' || tipo === 'um', [xa, xb] = ehBit ? [12, 20] : [34, 66];
+  let x = xa, y = 20, achou = false;
+  outer: for (y = 18; y <= 85; y += 7) for (x = xa; x <= xb; x += 4) if (!ocupado(x, y)) { achou = true; break outer; }
+  if (!achou) { x = ehBit ? 15 : 50; y = 85; }
   circuito.pecas.push({ id: 'p' + (++contador), tipo, x, y, extra: true });
   limparResultado(); desenharGaveta(); desenhar();
 }
@@ -444,7 +470,7 @@ function mostrarIntro() {
   const total = telas.length + (fase.previsao ? 1 : 0);
   const pontos = () => { $('#pontos').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join(''); };
   const passo = () => {
-    pararAnim(); nav.innerHTML = ''; rod.textContent = ''; pontos();
+    pararAnim(); nav.innerHTML = ''; rod.textContent = ''; pontos(); $('#defbox').hidden = true;
     if (k < telas.length) {
       const t = telas[k];
       if (t.missao) {
@@ -458,6 +484,7 @@ function mostrarIntro() {
         corpo.innerHTML = `<div class="slide-txt"><h2 class="slide-tit" id="slideTit">${esc(fase.titulo)}</h2><p>${t.texto}</p>${t.anim ? '<div class="slide-fig" id="figAlvo"></div>' : ''}${FIGURAS[t.figura] ? '<div class="introfig">' + FIGURAS[t.figura]() + '</div>' : ''}</div>`;
         if (t.anim) rodarAnim(t.anim, $('#figAlvo'));
       }
+      marcarTermos(corpo);
       botao(nav, 'Pular', fechar, false, 'pular');
       if (k > 0) botao(nav, icone('esq') + ' Anterior', () => { k--; passo(); });
       botao(nav, k === total - 1 ? 'Começar ' + icone('play') : 'Próxima ' + icone('dir'), () => { k++; passo(); }, true);
@@ -485,6 +512,61 @@ function botao(pai, html, fn, primario, cls = '') {
   b.addEventListener('click', fn); pai.appendChild(b); if (primario) setTimeout(() => b.focus(), 0);
 }
 
+// ----- "O que é isso?": definições no simulador e nas explicações -----
+function termosDaFase() {
+  const tipos = new Set([...fase.pecas.map(p => p.tipo), ...fase.gaveta]);
+  if (fase.tipo === 'binario') return ['bit', 'binario', 'peso', 'byte'];
+  const ts = [];
+  if (fase.gaveta.length) ts.push('gaveta');
+  ts.push('zona-entrada', 'zona-regra', 'zona-saida', 'saida', 'entrada', 'fio', 'etiqueta');
+  for (const t of ['um', 'zero', 'chave', 'not', 'and', 'or', 'xor', 'nand', 'nor', 'ff', 'luz']) if (tipos.has(t)) ts.push(t);
+  if (tipos.has('ff')) ts.push('pulso');
+  if (fase.objetivo.tipo === 'regra') ts.push('tabela');
+  ts.push('ok');
+  return ts;
+}
+const chip = k => `<button class="chip-termo" data-t="${k}">${esc(GLOSSARIO[k].nome)}</button>`;
+let inspetorAtual = null;
+function explicar(chaveDef) {
+  const g = GLOSSARIO[chaveDef]; if (!g || inspetorAtual === chaveDef) return;
+  inspetorAtual = chaveDef;
+  const box = $('#inspetor');
+  box.innerHTML = `<span class="insp-ico">${icone('ideia')}</span><div><b>${esc(g.nome)}:</b> ${esc(g.def)}</div><button class="insp-todos" aria-label="Ver todos os nomes desta missão">${icone('livro')} Todos</button>`;
+  box.querySelector('.insp-todos').addEventListener('click', inspetorInicial);
+}
+function inspetorInicial() {
+  inspetorAtual = null;
+  const box = $('#inspetor');
+  box.innerHTML = `<span class="insp-ico">${icone('pergunta')}</span><div><b>O que é isso?</b> Passe o mouse ou toque numa peça, bolinha ou fio. Ou escolha um nome: <span class="chips">${termosDaFase().map(chip).join('')}</span></div>`;
+  box.querySelectorAll('.chip-termo').forEach(b => b.addEventListener('click', () => explicar(b.dataset.t)));
+}
+
+function marcarTermos(raiz) {
+  const usados = new Set();
+  const alvos = raiz.querySelectorAll('.bloco p, .missao p, .slide-txt p, .previsao p');
+  for (const p of alvos) {
+    const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+    const nos = []; while (walker.nextNode()) nos.push(walker.currentNode);
+    for (const no of nos) {
+      for (const [palavra, chaveDef] of PALAVRAS) {
+        if (usados.has(chaveDef) || !no.parentNode) continue;
+        const re = new RegExp('(?<![\\p{L}-])' + palavra + '(?![\\p{L}-])', 'iu');
+        const m = re.exec(no.nodeValue); if (!m) continue;
+        usados.add(chaveDef);
+        const depois = no.splitText(m.index); depois.nodeValue = depois.nodeValue.slice(m[0].length);
+        const b = document.createElement('button'); b.className = 'termo'; b.dataset.t = chaveDef; b.textContent = m[0];
+        b.title = GLOSSARIO[chaveDef].def;
+        no.parentNode.insertBefore(b, depois);
+        break;
+      }
+    }
+  }
+  raiz.querySelectorAll('.termo').forEach(b => {
+    const mostrar = () => { const d = $('#defbox'); d.hidden = false; d.innerHTML = `${icone('ideia')}<div><b>${esc(GLOSSARIO[b.dataset.t].nome)}:</b> ${esc(GLOSSARIO[b.dataset.t].def)}</div>`; };
+    b.addEventListener('click', mostrar); b.addEventListener('pointerenter', mostrar); b.addEventListener('focus', mostrar);
+  });
+}
+
 function abrir(i) {
   indice = Math.max(0, Math.min(FASES.length - 1, i));
   fase = FASES[indice];
@@ -504,7 +586,7 @@ function abrir(i) {
   $('#titulo').textContent = fase.titulo;
   const obj = ehBin ? 'acender as lâmpadas que somam o número pedido' : fase.objetivo.texto || (fase.objetivo.tipo === 'acender' ? 'acender a luz' : 'apagar a luz');
   $('#objetivo').innerHTML = icone('alvo') + '<span>Objetivo: <b>' + esc(obj) + '</b></span>';
-  aviso(''); limparResultado(); desenharGaveta(); desenharLista(); desenhar(); desenharOnda(); mostrarIntro();
+  aviso(''); limparResultado(); desenharGaveta(); desenharLista(); desenhar(); desenharOnda(); inspetorInicial(); mostrarIntro();
   history.replaceState(null, '', '#' + fase.id);
 }
 

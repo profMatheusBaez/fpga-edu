@@ -51,6 +51,7 @@
           <svg id="tabuleiro" viewBox="0 0 1000 600" role="img" aria-label="Tabuleiro do circuito" tabindex="-1"></svg>
         </div>
       </div>
+      <div id="inspetor" class="inspetor" aria-live="polite"></div>
       <div id="relogio" class="relogio" hidden>
         <button id="pulso" class="pulso"></button>
         <button id="zerarmem" class="bt-claro pequeno">Zerar memórias</button>
@@ -73,6 +74,7 @@
   <div class="slide" role="dialog" aria-modal="true" aria-labelledby="slideTit">
     <div class="slide-topo"><span id="slideIco"></span><span class="slide-marca">FPGA EDU<small id="slideSecao"></small></span><span class="pontos" id="pontos"></span></div>
     <div id="introtxt" class="slide-corpo"></div>
+    <div id="defbox" class="defbox" hidden aria-live="polite"></div>
     <div id="slideRodape" class="slide-rodape"></div>
     <div id="intronav" class="slide-nav"></div>
   </div>

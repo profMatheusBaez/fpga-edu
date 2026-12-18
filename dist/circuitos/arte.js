@@ -102,7 +102,23 @@ export function memoriaArte(q) {
 
 // ---------------- figuras dos conceitos ----------------
 // Cada figura: { passos, ms, svg(t) }. A Oficina redesenha a cada "ms" com t = 0, 1, 2...
-const fig = (w, h, corpo) => `<svg viewBox="0 0 ${w} ${h}" class="figanim" role="img" aria-hidden="true">${corpo}</svg>`;
+// Zonas ENTRADA / REGRA / SAÍDA: o mesmo modelo usado no tabuleiro.
+export const ZONA = {
+  entrada: { nome: 'ENTRADA', cor: '#2f80ed', fundo: '#e8f1ff' },
+  regra: { nome: 'REGRA (lógica)', cor: '#8b4fd8', fundo: '#f3ebff' },
+  saida: { nome: 'SAÍDA', cor: '#148a32', fundo: '#e1f9e9' },
+};
+export function faixaZona(x0, x1, y0, y1, tipo, rotulo = ZONA[tipo].nome) {
+  const z = ZONA[tipo], m = (x0 + x1) / 2, lw = Math.min(x1 - x0 - 8, rotulo.length * 8.4 + 22);
+  return `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="14" fill="${z.fundo}" stroke="${z.cor}" stroke-opacity=".35" stroke-dasharray="6 5"/>` +
+    `<rect x="${m - lw / 2}" y="${y0 + 4}" width="${lw}" height="22" rx="11" fill="${z.cor}"/><text x="${m}" y="${y0 + 19.5}" text-anchor="middle" class="fzona">${rotulo}</text>`;
+}
+const fig = (w, h, corpo, zonas) => {
+  if (!zonas) return `<svg viewBox="0 0 ${w} ${h}" class="figanim" role="img" aria-hidden="true">${corpo}</svg>`;
+  const tipos = ['entrada', 'regra', 'saida'];
+  const faixas = zonas.map((z, i) => (z ? faixaZona(z[0], z[1], 2, h + 30, z[2] || tipos[i], z[3]) : '')).join('');
+  return `<svg viewBox="0 0 ${w} ${h + 34}" class="figanim" role="img" aria-hidden="true">${faixas}<g transform="translate(0,32)">${corpo}</g></svg>`;
+};
 const T = (x, y, txt, cls = 'ft', extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" class="${cls}" ${extra}>${txt}</text>`;
 const em = (x, y, s, corpo) => `<g transform="translate(${x},${y}) scale(${s})">${corpo}</g>`;
 // Fio com o valor: laranja com "corrente andando" quando vale 1, azul parado quando vale 0.
@@ -155,31 +171,33 @@ function cicloPorta(tipo) {
         if (r === t) c += `<rect x="${x0 + 6}" y="${y}" width="${n === 1 ? 128 : 158}" height="${lh - 4}" rx="7" fill="#ffe680"/>`;
         [...b, o].forEach((v, k) => { c += T(x0 + 35 + k * 50, y + 19, v, 'ftab' + (k === b.length ? ' fsai' : '')); });
       }
-      return fig(640, 240, c);
+      return fig(640, 240, c, [[8, 140], tipo === 'id' ? null : [150, 316], [322, 428]]);
     },
   };
 }
 
+const caixaRegra2 = (x, tipo, txt) => em(x, 105, 1, `<rect x="-46" y="-40" width="92" height="80" rx="14" fill="#fff" stroke="${COR[tipo]}" stroke-width="3"/>`) + em(x, 92, 0.75, simbolo(tipo, COR[tipo])) + T(x, 132, txt, 'fnome', `fill="${COR[tipo]}"`);
 function cofre(t) {
   const a = t >> 1, b = t & 1, abre = a & b;
   const chaveIcone = (x, y, girada, rot) => em(x, y, 1, `<g transform="rotate(${girada ? 90 : 0})" class="giro"><circle cx="-16" cy="0" r="11" fill="none" stroke="#c78f00" stroke-width="6"/><path d="M-5,0 H24 M14,0 v9 M21,0 v7" stroke="#c78f00" stroke-width="6" stroke-linecap="round"/></g>`) + T(x, y + 40, rot + (girada ? ' girou' : ' parada'), 'fsub');
-  let c = chaveIcone(70, 80, a, 'chave A') + chaveIcone(70, 180, b, 'chave B');
-  c += `<rect x="200" y="40" width="200" height="170" rx="16" fill="#5d6b79"/><rect x="214" y="54" width="172" height="142" rx="10" fill="#2f3b47"/>`;
+  let c = chaveIcone(70, 80, a, 'chave A') + chaveIcone(70, 180, b, 'chave B') + caixaRegra2(205, 'and', 'A E B') + fioArte('M120,80 C150,80 140,95 160,95', a, 5) + fioArte('M120,180 C150,180 140,118 160,118', b, 5) + fioArte('M252,105 H285', abre, 5);
+  c += `<g transform="translate(110,0)"><rect x="200" y="40" width="200" height="170" rx="16" fill="#5d6b79"/><rect x="214" y="54" width="172" height="142" rx="10" fill="#2f3b47"/>`;
   c += abre ? `<g><rect x="226" y="66" width="148" height="118" rx="6" fill="#1d2630"/>${T(300, 140, '★', 'festrela')}</g><path d="M214,54 L170,36 L170,214 L214,196 Z" fill="#7d8a97" stroke="#4b5763" stroke-width="3"/>`
     : `<circle cx="300" cy="125" r="34" fill="#7d8a97" stroke="#c9d3dc" stroke-width="5"/><path d="M300,98 v10 M300,142 v10 M273,125 h10 M317,125 h10" stroke="#c9d3dc" stroke-width="4"/>`;
-  c += T(300, 232, abre ? 'cofre ABERTO = 1' : 'cofre fechado = 0', 'fnome', `fill="${abre ? COR.ok || '#148a32' : '#52749b'}"`);
-  return fig(460, 250, c);
+  c += T(300, 232, abre ? 'cofre ABERTO = 1' : 'cofre fechado = 0', 'fnome', `fill="${abre ? '#148a32' : '#52749b'}"`) + '</g>';
+  return fig(570, 250, c, [[8, 140], [150, 262], [272, 562]]);
 }
 function campainha(t) {
   const a = t >> 1, b = t & 1, toca = a | b;
   const botao = (x, y, ap, nome) => `<rect x="${x - 30}" y="${y - 30}" width="60" height="60" rx="12" fill="#fff" stroke="#bcd3e7" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${ap ? 13 : 16}" fill="${ap ? COR.um : '#c5d3e0'}" stroke="#00000022" stroke-width="2"/>` + T(x, y + 50, nome + (ap ? ': apertou' : ''), 'fsub');
-  let c = botao(70, 70, a, 'frente') + botao(70, 180, b, 'fundos');
-  c += `<path d="M210,215 V105 L300,45 L390,105 V215 Z" fill="#fff" stroke="#bcd3e7" stroke-width="4"/>`;
+  let c = botao(70, 70, a, 'frente') + botao(70, 180, b, 'fundos') + caixaRegra2(205, 'or', 'A OU B') + fioArte('M100,70 C140,70 140,95 160,95', a, 5) + fioArte('M100,180 C140,180 140,118 160,118', b, 5) + fioArte('M252,105 H315', toca, 5);
+  c += `<g transform="translate(110,0)"><path d="M210,215 V105 L300,45 L390,105 V215 Z" fill="#fff" stroke="#bcd3e7" stroke-width="4"/>`;
   c += em(300, 140, 1, `<g class="${toca ? 'balanca' : ''}"><path d="M-30,20 Q-30,-30 0,-32 Q30,-30 30,20 L38,28 H-38 Z" fill="${toca ? '#ffd83d' : '#d8dee5'}" stroke="${toca ? '#d9a400' : '#9aa8b6'}" stroke-width="3"/><circle cx="0" cy="34" r="7" fill="#9aa8b6"/></g>
     ${toca ? '<path d="M44,-16 q12,16 0,32 M56,-26 q20,26 0,52 M-44,-16 q-12,16 0,32 M-56,-26 q-20,26 0,52" stroke="#f2b600" stroke-width="4" fill="none" stroke-linecap="round"/>' : ''}`);
-  c += T(300, 238, toca ? 'campainha TOCA = 1' : 'silêncio = 0', 'fnome', `fill="${toca ? '#148a32' : '#52749b'}"`);
-  return fig(460, 250, c);
+  c += T(300, 238, toca ? 'campainha TOCA = 1' : 'silêncio = 0', 'fnome', `fill="${toca ? '#148a32' : '#52749b'}"`) + '</g>';
+  return fig(570, 250, c, [[8, 140], [150, 262], [272, 562]]);
 }
+const pilula = (x, y, tipo, txt = ZONA[tipo].nome) => { const w = txt.length * 8.4 + 22; return `<rect x="${x - w / 2}" y="${y - 11}" width="${w}" height="22" rx="11" fill="${ZONA[tipo].cor}"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" class="fzona">${txt}</text>`; };
 function escada(t) {
   const a = t >> 1, b = t & 1, acesa = a ^ b;
   let c = '<path d="M60,220 H130 V180 H190 V140 H250 V100 H310 V60 H400" fill="none" stroke="#9fb6cc" stroke-width="6" stroke-linejoin="round"/>';
@@ -187,6 +205,7 @@ function escada(t) {
   c += interruptorParede(400, 110, b, 0.8) + T(400, 160, 'em cima = ' + b, 'fsub');
   c += lampadaCasa(240, 52, acesa, 0.85);
   c += T(240, 245, acesa ? 'diferentes: luz ACESA' : 'iguais: luz apagada', 'fnome', `fill="${acesa ? '#148a32' : '#52749b'}"`);
+  c += pilula(60, 108, 'entrada') + pilula(400, 58, 'entrada') + pilula(330, 22, 'saida') + `<g transform="translate(115,6)">${pilula(0, 16, 'regra', 'REGRA: XOR')}</g>`;
   return fig(460, 255, c);
 }
 function alarme(t) {
@@ -197,9 +216,10 @@ function alarme(t) {
   c += T(90, 235, fechada ? 'porta fechada = 1' : 'porta aberta = 0', 'fsub');
   c += em(230, 110, 1, `<path d="M0,-42 L34,-28 V2 C34,26 18,40 0,48 C-18,40 -34,26 -34,2 V-28 Z" fill="${armado ? '#2f80ed' : '#d8dee5'}" stroke="${armado ? '#1b5fbf' : '#9aa8b6'}" stroke-width="3"/>
     <path d="M-12,2 l9,10 l17,-20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${armado ? 1 : 0.4}"/>`) + T(230, 180, armado ? 'armado = 1' : 'desarmado = 0', 'fsub');
-  c += em(370, 110, 1, `<g class="${toca ? 'pisca-sirene' : ''}"><path d="M-30,30 V-6 A30,30 0 0 1 30,-6 V30 Z" fill="${toca ? '#ff4d4d' : '#e6c9c9'}" stroke="${toca ? '#b81f1f' : '#b9a0a0'}" stroke-width="3"/><rect x="-38" y="30" width="76" height="12" rx="4" fill="#5d6b79"/></g>
-    ${toca ? '<path d="M-48,-22 l-12,-10 M48,-22 l12,-10 M0,-48 v-14" stroke="#ff4d4d" stroke-width="5" stroke-linecap="round"/>' : ''}`) + T(370, 180, toca ? 'SIRENE TOCA' : 'sirene quieta', 'fnome', `fill="${toca ? '#d93025' : '#52749b'}"`);
-  return fig(460, 250, c);
+  c += caixaRegra2(355, 'and', 'armado E') + T(355, 160, 'NÃO fechada', 'fnome', `fill="${COR.and}"`) + fioArte('M275,110 H305', armado, 5) + fioArte('M405,105 H440', toca, 5);
+  c += `<g transform="translate(120,0)">` + em(370, 110, 1, `<g class="${toca ? 'pisca-sirene' : ''}"><path d="M-30,30 V-6 A30,30 0 0 1 30,-6 V30 Z" fill="${toca ? '#ff4d4d' : '#e6c9c9'}" stroke="${toca ? '#b81f1f' : '#b9a0a0'}" stroke-width="3"/><rect x="-38" y="30" width="76" height="12" rx="4" fill="#5d6b79"/></g>
+    ${toca ? '<path d="M-48,-22 l-12,-10 M48,-22 l12,-10 M0,-48 v-14" stroke="#ff4d4d" stroke-width="5" stroke-linecap="round"/>' : ''}`) + T(370, 180, toca ? 'SIRENE TOCA' : 'sirene quieta', 'fnome', `fill="${toca ? '#d93025' : '#52749b'}"`) + '</g>';
+  return fig(580, 250, c, [[8, 285], [295, 418], [428, 572]]);
 }
 
 function caixaRegra(t) {
@@ -210,8 +230,8 @@ function caixaRegra(t) {
   c += `<g class="engrenagem" style="transform-origin:240px 105px"><circle cx="240" cy="105" r="20" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="9 6"/></g>`;
   c += T(240, 165, 'REGRA', 'fbranco');
   c += fioArte('M310,120 H380', t !== 2 ? 1 : 0) + em(410, 118, 0.9, ledArte(t !== 2));
-  c += T(120, 228, 'bits entram', 'fsub') + T(240, 228, 'a porta decide', 'fsub') + T(410, 228, 'sai 1 bit', 'fsub');
-  return fig(470, 240, c);
+  c += T(100, 228, 'bits entram', 'fsub') + T(240, 228, 'a porta decide', 'fsub') + T(410, 228, 'sai 1 bit', 'fsub');
+  return fig(470, 240, c, [[8, 160], [162, 318], [350, 462]]);
 }
 
 function fpgaChip(t) {
@@ -232,7 +252,7 @@ function fioBit(t) {
   let c = em(80, 100, 1, bitArte(v)) + fioArte('M118,100 C200,100 220,100 330,100', v, 8) + etiquetaBit(225, 72, v);
   c += em(380, 96, 1.1, ledArte(v)) + T(380, 170, v ? 'acesa' : 'apagada', 'fsub');
   c += T(225, 160, v ? 'fio laranja: está levando 1' : 'fio azul: está levando 0', 'fnome', `fill="${v ? COR.um : COR.zero}"`);
-  return fig(460, 200, c);
+  return fig(460, 200, c, [[8, 150], null, [320, 452]]);
 }
 
 function comoLigar(t) {
@@ -257,7 +277,7 @@ function cascata(t) {
   c += em(318, 140, 0.85, simbolo('and', COR.and)) + fioArte('M340,140 H380', s);
   c += em(415, 136, 0.95, ledArte(s));
   c += T(250, 232, 'a saída de uma porta entra na outra', 'fnome', `fill="${COR.texto}"`);
-  return fig(470, 245, c);
+  return fig(470, 245, c, [[4, 108], [112, 378], [382, 466]]);
 }
 
 function onda(xs, valores, y, alto, cor, ate) {
@@ -285,7 +305,7 @@ function memoria(t) {
   c += em(255, 196, 1, `<rect x="-62" y="-16" width="124" height="32" rx="16" fill="${pul ? '#5fd3c2' : '#e4eef5'}"/>`) + T(255, 202, pul ? 'PULSO! copia' : 'esperando pulso', 'fsub', pul ? 'font-weight="800" fill="#0b4f45"' : '');
   if (pul) c += `<path d="M255,180 V158" stroke="#5fd3c2" stroke-width="5" stroke-linecap="round"/>`;
   c += T(230, 238, t === 1 ? 'a entrada mudou, mas a memória ainda não copiou' : pul ? 'no pulso, a memória copia a entrada' : t === 3 ? 'a entrada voltou a 0, a memória continua com 1' : 'a memória guarda o valor', 'fnome', `fill="${COR.texto}"`);
-  return fig(470, 250, c);
+  return fig(470, 250, c, [[4, 118], [170, 340], [360, 466]]);
 }
 
 function pisca(t) {
@@ -299,7 +319,7 @@ function pisca(t) {
   c += T(530, 40, 'luz no tempo', 'fsub') + `<g opacity=".2">${onda(480, todos, 70, 40, COR.um, 8).replace(/34/g, '19')}</g>`;
   c += vals.map((v, k) => `<rect x="${480 + k * 19}" y="${v ? 70 : 104}" width="19" height="${v ? 40 : 6}" fill="${v ? COR.um : COR.zero}" opacity=".85"/>`).join('');
   c += T(530, 160, 'pulso ' + t, 'fnome', `fill="${COR.texto}"`);
-  return fig(640, 230, c);
+  return fig(640, 230, c, [null, [70, 300], [330, 440]]);
 }
 
 function contador(t) {
@@ -325,7 +345,7 @@ function missao() {
 }
 
 export const ANIM = {
-  interruptor: { passos: 2, ms: 1500, svg: t => fig(460, 210, interruptorParede(110, 100, t) + lampadaCasa(300, 100, t) + T(110, 175, t ? 'ligado' : 'desligado', 'fsub') + `<rect x="380" y="55" width="70" height="80" rx="14" fill="${t ? COR.um : COR.zero}"/>` + T(415, 113, t, 'fbranco-g')) },
+  interruptor: { passos: 2, ms: 1500, svg: t => fig(460, 210, interruptorParede(110, 100, t) + lampadaCasa(300, 100, t) + T(110, 175, t ? 'ligado' : 'desligado', 'fsub') + `<rect x="380" y="55" width="70" height="80" rx="14" fill="${t ? COR.um : COR.zero}"/>` + T(415, 113, t, 'fbranco-g'), [[40, 180, 'entrada'], null, [220, 456, 'saida']]) },
   fpga: { passos: 6, ms: 900, svg: fpgaChip },
   fioBit: { passos: 2, ms: 1800, svg: fioBit },
   comoLigar: { passos: 3, ms: 1500, svg: comoLigar },
