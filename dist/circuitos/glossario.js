@@ -5,7 +5,8 @@ export const GLOSSARIO = {
   'zona-entrada': { nome: 'Zona de ENTRADA', def: 'Onde ficam as peças que MANDAM bits para o circuito: chaves e bits 0 e 1. Todo circuito começa aqui.' },
   'zona-regra': { nome: 'Zona da REGRA (lógica)', def: 'Onde ficam as portas lógicas e as memórias. Elas recebem os bits da entrada, seguem uma regra e decidem o resultado.' },
   'zona-saida': { nome: 'Zona de SAÍDA', def: 'Onde fica o resultado: as luzes mostram o bit que a regra decidiu. Entrada, regra e saída: é assim em todo circuito e em todo computador.' },
-  bit: { nome: 'Bit', def: 'A menor informação que existe no computador. Só pode valer 0 (desligado) ou 1 (ligado).' },
+  bit: { nome: 'Bit', def: 'A menor informação que existe no computador. Só pode valer 1 (tem energia passando) ou 0 (sem energia).' },
+  energia: { nome: 'Corrente elétrica', def: 'Energia andando pelo fio. No simulador, aparece como pontinhos amarelos correndo no fio laranja. Com energia, o bit é 1; sem energia, é 0.' },
   um: { nome: 'Bit 1', def: 'Fica na zona de ENTRADA. Manda o valor 1 (ligado) o tempo todo pelo fio. Pense numa pilha que está sempre ligada.' },
   zero: { nome: 'Bit 0', def: 'Fica na zona de ENTRADA. Manda o valor 0 (desligado) o tempo todo pelo fio.' },
   gaveta: { nome: 'Gaveta', def: 'O estoque de peças da missão. Clique numa peça da gaveta para colocá-la no tabuleiro. O número (×1, ×2) diz quantas ainda restam.' },
@@ -14,7 +15,7 @@ export const GLOSSARIO = {
   recebe: { nome: 'Pino que recebe', def: 'A bolinha do lado ESQUERDO de uma peça. É por ela que o bit CHEGA na peça. Recebe só um fio. (Não confunda com a zona de ENTRADA: até a luz, que fica na SAÍDA, tem um pino que recebe.)' },
   pino: { nome: 'Pino', def: 'As bolinhas onde os fios se ligam. Na placa de verdade, os pinos são as perninhas de metal do chip.' },
   solta: { nome: 'Pino sem fio', def: 'Um pino que recebe, mas está sem fio. Fica com borda vermelha. A peça não sabe o que fazer: ligue um fio nele.' },
-  fio: { nome: 'Fio', def: 'Leva o bit do pino que envia até o pino que recebe. Laranja = está levando 1. Azul = está levando 0. Clique no fio para apagá-lo.' },
+  fio: { nome: 'Fio', def: 'Leva o bit do pino que envia até o pino que recebe. Laranja com pontinhos andando = energia passando (1). Azul parado = sem energia (0). Clique no fio para apagá-lo.' },
   etiqueta: { nome: 'Etiqueta do fio', def: 'O quadradinho no meio do fio mostra o valor que ele está levando agora: 1 ou 0.' },
   devolver: { nome: 'Botão ✕', def: 'Devolve a peça para a gaveta. Os fios ligados nela também somem.' },
   luz: { nome: 'Luz (LED)', def: 'Fica na zona de SAÍDA. Mostra o bit que chega no pino dela: acesa = 1, apagada = 0. Na placa de verdade é um LED.' },
@@ -43,5 +44,5 @@ export const GLOSSARIO = {
 export const PALAVRAS = [
   ['tabela-verdade', 'tabela'], ['flip-flop', 'ff'], ['porta lógica', 'porta'], ['pulso de clock', 'pulso'],
   ['realimentação', 'realimentacao'], ['sistema binário', 'binario'], ['byte', 'byte'], ['FPGA', 'fpga'], ['Verilog', 'verilog'],
-  ['clock', 'clock'], ['bits', 'bit'], ['bit', 'bit'], ['pino que envia', 'envia'], ['pino que recebe', 'recebe'], ['fio', 'fio'], ['memória', 'ff'], ['chave', 'chave'],
+  ['corrente elétrica', 'energia'], ['energia', 'energia'], ['clock', 'clock'], ['bits', 'bit'], ['bit', 'bit'], ['pino que envia', 'envia'], ['pino que recebe', 'recebe'], ['fio', 'fio'], ['memória', 'ff'], ['chave', 'chave'],
 ];

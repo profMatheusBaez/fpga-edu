@@ -102,8 +102,9 @@ progress::-moz-progress-bar{background:var(--teal)}
 .term.solto{stroke:var(--erro);stroke-dasharray:4 3}
 @keyframes pisca-term{50%{stroke-width:9}}
 .fio{fill:none;stroke-width:7;stroke-linecap:round}.fio.v1{stroke:var(--um)}.fio.v0{stroke:var(--zero)}
-.fluxo{fill:none;stroke:#fff3c4;stroke-dasharray:3 16;stroke-linecap:round;animation:corre .9s linear infinite;pointer-events:none}
-@keyframes corre{to{stroke-dashoffset:-19}}
+.fluxo{fill:none;stroke:#fff58a;stroke-dasharray:.1 14;stroke-linecap:round;animation:corre .55s linear infinite;pointer-events:none;filter:drop-shadow(0 0 3px #ffe600)}
+.fio.v1{filter:drop-shadow(0 0 4px #ff8a0088)}
+@keyframes corre{to{stroke-dashoffset:-14.1}}
 .fiotoque{fill:none;stroke:transparent;stroke-width:22;cursor:pointer}
 .fiotoque:hover,.fiotoque:focus{stroke:#d9302522;outline:none}
 .fiotxt{font:800 15px var(--ui);fill:#fff}

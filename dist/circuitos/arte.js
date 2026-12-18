@@ -126,7 +126,7 @@ const em = (x, y, s, corpo) => `<g transform="translate(${x},${y}) scale(${s})">
 const atraso = () => `style="animation-delay:-${(performance.now() % 900) / 1000}s"`;
 export function fioArte(d, v, largura = 6) {
   return `<path d="${d}" fill="none" stroke="${v ? COR.um : COR.zero}" stroke-width="${largura}" stroke-linecap="round"/>` +
-    (v ? `<path d="${d}" fill="none" class="fluxo" stroke-width="${largura - 2}" ${atraso()}/>` : '');
+    (v ? `<path d="${d}" fill="none" class="fluxo" stroke-width="${largura}" ${atraso()}/>` : '');
 }
 const etiquetaBit = (x, y, v) => `<g transform="translate(${x},${y})"><rect x="-13" y="-13" width="26" height="26" rx="7" fill="${v ? COR.um : COR.zero}"/>${T(0, 6, v, 'fbit')}</g>`;
 
@@ -248,11 +248,28 @@ function fpgaChip(t) {
   return fig(460, 262, c);
 }
 
+// Circuito de verdade: pilha, interruptor e lâmpada. Fechado = energia passando = 1; aberto = sem energia = 0.
+function energia(t) {
+  const on = t === 1, laco = 'M110,70 H370 V170 H110 Z';
+  let c = `<path d="${laco}" fill="none" stroke="${on ? COR.um : '#9fb6cc'}" stroke-width="8" stroke-linejoin="round"/>`;
+  if (on) c += `<path d="${laco}" fill="none" class="fluxo" stroke-width="7" ${atraso()}/>`;
+  // pilha
+  c += `<g transform="translate(110,120)"><rect x="-22" y="-38" width="44" height="76" rx="8" fill="#3c4a59"/><rect x="-22" y="-38" width="44" height="26" rx="8" fill="${COR.um}"/><rect x="-8" y="-46" width="16" height="9" rx="2" fill="#8a96a3"/>
+    <text x="0" y="-18" text-anchor="middle" class="fbit">+</text><text x="0" y="28" text-anchor="middle" class="fbit">−</text></g>`;
+  // interruptor (faca) no fio de cima
+  c += `<rect x="200" y="60" width="80" height="20" fill="#f7fbff"/><circle cx="205" cy="70" r="7" fill="#5d6b79"/><circle cx="275" cy="70" r="7" fill="#5d6b79"/>
+    <path d="M205,70 L${on ? '275,70' : '262,28'}" stroke="#5d6b79" stroke-width="7" stroke-linecap="round"/>`;
+  c += T(240, on ? 46 : 22, on ? 'caminho fechado' : 'caminho aberto', 'fsub');
+  c += lampadaCasa(370, 112, on, 0.8);
+  c += `<rect x="150" y="196" width="180" height="40" rx="12" fill="${on ? COR.um : COR.zero}"/>` + T(240, 223, on ? '1 = passa energia' : '0 = sem energia', 'fbranco');
+  return fig(460, 245, c);
+}
+
 function fioBit(t) {
   const v = t === 0 ? 1 : 0;
   let c = em(80, 100, 1, bitArte(v)) + fioArte('M118,100 C200,100 220,100 330,100', v, 8) + etiquetaBit(225, 72, v);
   c += em(380, 96, 1.1, ledArte(v)) + T(380, 170, v ? 'acesa' : 'apagada', 'fsub');
-  c += T(225, 160, v ? 'fio laranja: está levando 1' : 'fio azul: está levando 0', 'fnome', `fill="${v ? COR.um : COR.zero}"`);
+  c += T(225, 160, v ? 'energia passando: bit 1' : 'sem energia: bit 0', 'fnome', `fill="${v ? COR.um : COR.zero}"`);
   return fig(460, 200, c, [[8, 150], null, [320, 452]]);
 }
 
@@ -348,6 +365,7 @@ function missao() {
 export const ANIM = {
   interruptor: { passos: 2, ms: 1500, svg: t => fig(460, 210, interruptorParede(110, 100, t) + lampadaCasa(300, 100, t) + T(110, 175, t ? 'ligado' : 'desligado', 'fsub') + `<rect x="380" y="55" width="70" height="80" rx="14" fill="${t ? COR.um : COR.zero}"/>` + T(415, 113, t, 'fbranco-g'), [[40, 180, 'entrada'], null, [220, 456, 'saida']]) },
   fpga: { passos: 6, ms: 900, svg: fpgaChip },
+  energia: { passos: 2, ms: 2200, svg: energia },
   fioBit: { passos: 2, ms: 1800, svg: fioBit },
   comoLigar: { passos: 3, ms: 1500, svg: comoLigar },
   chaveLuz: cicloPorta('id'),

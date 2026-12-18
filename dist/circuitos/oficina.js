@@ -89,7 +89,7 @@ function desenhar() {
     const mx = (x1 + x2) / 2;
     const d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
     const fio = el('path', { d, class: 'fio v' + v }, camadaFios);
-    if (v === 1) el('path', { d, class: 'fluxo', 'stroke-width': 4, style: 'animation-delay:-' + (performance.now() % 900) / 1000 + 's' }, camadaFios);
+    if (v === 1) el('path', { d, class: 'fluxo', 'stroke-width': 6, style: 'animation-delay:-' + (performance.now() % 900) / 1000 + 's' }, camadaFios);
     const toque = el('path', { d, class: 'fiotoque', tabindex: 0, role: 'button', 'aria-label': 'Fio com valor ' + v + '. Clique para remover.' }, camadaFios);
     if (v === 0 || v === 1) {
       const eg = el('g', { transform: `translate(${mx},${(y1 + y2) / 2})`, 'pointer-events': 'none' }, camadaFios);
@@ -541,7 +541,7 @@ function termosDaFase() {
   if (fase.tipo === 'binario') return ['bit', 'binario', 'peso', 'byte'];
   const ts = [];
   if (fase.gaveta.length) ts.push('gaveta');
-  ts.push('zona-entrada', 'zona-regra', 'zona-saida', 'envia', 'recebe', 'fio', 'etiqueta');
+  ts.push('zona-entrada', 'zona-regra', 'zona-saida', 'energia', 'envia', 'recebe', 'fio', 'etiqueta');
   for (const t of ['um', 'zero', 'chave', 'not', 'and', 'or', 'xor', 'nand', 'nor', 'ff', 'luz']) if (tipos.has(t)) ts.push(t);
   if (tipos.has('ff')) ts.push('pulso');
   if (fase.objetivo.tipo === 'regra') ts.push('tabela');
