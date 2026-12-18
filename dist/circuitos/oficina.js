@@ -460,9 +460,20 @@ function pararAnim() { clearInterval(animTimer); animTimer = null; }
 function rodarAnim(nome, alvo) {
   pararAnim();
   const a = ANIM[nome]; if (!a || !alvo) return;
-  let t = 0; alvo.innerHTML = a.svg(0);
-  if (a.passos > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-    animTimer = setInterval(() => { t = (t + 1) % a.passos; alvo.innerHTML = a.svg(t); }, a.ms);
+  // As figuras trocam de quadro devagar (é conteúdo da aula), então rodam mesmo com "reduzir animações" ligado.
+  // Há um botão para pausar e avançar quadro a quadro.
+  let t = 0, pausado = false;
+  const quadro = () => { alvo.querySelector('.figquadro').innerHTML = a.svg(t); };
+  alvo.innerHTML = '<div class="figquadro"></div>' + (a.passos > 1 ? `<div class="figctl"><button class="figpausa" aria-label="Pausar animação">${icone('pausa')}</button><button class="figpasso" aria-label="Próximo quadro">${icone('dir')}</button><span>${'<i></i>'.repeat(a.passos)}</span></div>` : '');
+  const marcar = () => alvo.querySelectorAll('.figctl i').forEach((i, k) => i.classList.toggle('on', k === t));
+  quadro(); marcar();
+  if (a.passos > 1) {
+    const avancar = () => { t = (t + 1) % a.passos; quadro(); marcar(); };
+    animTimer = setInterval(() => { if (!pausado) avancar(); }, a.ms);
+    const bp = alvo.querySelector('.figpausa');
+    bp.addEventListener('click', () => { pausado = !pausado; bp.innerHTML = icone(pausado ? 'play' : 'pausa'); bp.setAttribute('aria-label', pausado ? 'Continuar animação' : 'Pausar animação'); });
+    alvo.querySelector('.figpasso').addEventListener('click', () => { pausado = true; bp.innerHTML = icone('play'); avancar(); });
+  }
 }
 
 function telasDaFase() {

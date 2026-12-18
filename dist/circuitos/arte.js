@@ -20,6 +20,7 @@ const I = {
   check: '<path d="m5 12 5 5 9-10"/>',
   esq: '<path d="m15 5-7 7 7 7"/>', dir: '<path d="m9 5 7 7-7 7"/>',
   play: '<path d="M7 4v16l13-8z"/>',
+  pausa: '<path d="M8 5v14M16 5v14"/>',
   relogio: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
   porta: '<path d="M4 6h7a6 6 0 0 1 0 12H4z"/><path d="M17 12h4M1 9h3M1 15h3"/>',
   binario: '<rect x="3" y="5" width="7" height="14" rx="3.5"/><path d="M16 5v14M14 7l2-2"/>',
