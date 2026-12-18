@@ -7,6 +7,7 @@ import { FASES } from './fases.js';
 import { icone, ledArte, bitArte, chaveArte, portaArte, memoriaArte, ANIM, COR, ZONA } from './arte.js';
 import { CONCEITOS } from './conceitos.js';
 import { GLOSSARIO, PALAVRAS } from './glossario.js';
+import { GUIAS, guiaPadrao } from './guias.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const W = 1000, H = 600;
@@ -106,7 +107,7 @@ function desenhar() {
 
   for (const p of circuito.pecas) {
     const [x, y] = centro(p);
-    const g = el('g', { transform: `translate(${x},${y})`, class: 'peca', 'data-id': p.id }, camadaPecas);
+    const g = el('g', { transform: `translate(${x},${y})`, class: 'peca', 'data-id': p.id, 'data-tipo': p.tipo }, camadaPecas);
     desenharCorpo(g, p, sim.valor[p.id]);
     g.addEventListener('pointerdown', e => { explicar(p.tipo); iniciarArrasto(e, p); });
     g.addEventListener('pointerenter', () => explicar(p.tipo));
@@ -130,12 +131,15 @@ function desenhar() {
     tm.ent.forEach(([tx, ty], i) => terminal(camadaPecas, tx, ty, x, y, p, 'ent', i, sim.soltas.some(s => s.id === p.id && s.entrada === i)));
     if (tm.sai) terminal(camadaPecas, tm.sai[0], tm.sai[1], x, y, p, 'sai', 0, false);
   }
+  destacarAtual(false); atualizarDicas();
 }
 
 function terminal(pai, tx, ty, cx, cy, p, lado, i, solto) {
   el('line', { x1: lado === 'ent' ? tx : cx + tamanho(p.tipo)[0] / 2, y1: ty, x2: lado === 'ent' ? cx - tamanho(p.tipo)[0] / 2 : tx, y2: ty, class: 'perna' }, pai);
   const sel = selecionado && selecionado.id === p.id && selecionado.lado === lado && selecionado.i === i;
-  const c = el('circle', { cx: tx, cy: ty, r: 13, class: 'term' + (sel ? ' sel' : '') + (solto ? ' solto' : ''), tabindex: 0, role: 'button',
+  const compat = selecionado && !sel && selecionado.id !== p.id && (selecionado.lado === 'sai') === (lado === 'ent');
+  const c = el('circle', { cx: tx, cy: ty, r: 13, class: 'term' + (sel ? ' sel' : '') + (solto ? ' solto' : '') + (compat ? ' compat' : ''), tabindex: 0, role: 'button',
+    'data-tipo': p.tipo, 'data-lado': lado === 'ent' ? 'recebe' : 'envia', 'data-peca': p.id,
     'aria-label': (lado === 'ent' ? 'Pino que recebe ' + (i + 1) : 'Pino que envia') + ' de ' + (TIPOS[p.tipo].nome) }, pai);
   const chaveDef = solto ? 'solta' : lado === 'ent' ? 'recebe' : 'envia';
   c.addEventListener('pointerenter', () => explicar(chaveDef));
@@ -148,7 +152,11 @@ function terminal(pai, tx, ty, cx, cy, p, lado, i, solto) {
 }
 
 function clicarTerminal(id, lado, i) {
-  if (!selecionado) { selecionado = { id, lado, i }; aviso('Agora clique no pino que vai receber o bit (a bolinha da esquerda da outra peça).'); desenhar(); return; }
+  if (!selecionado) {
+    selecionado = { id, lado, i };
+    aviso(lado === 'sai' ? 'Agora clique no pino que vai receber o bit (a bolinha da esquerda da outra peça). Os pinos que piscam aceitam o fio.' : 'Agora clique no pino que envia (a bolinha da direita da outra peça). Os pinos que piscam aceitam o fio.');
+    desenhar(); eventoGuia('selecionou'); return;
+  }
   const a = selecionado; selecionado = null;
   if (a.id === id && a.lado === lado && a.i === i) { aviso(''); desenhar(); return; }
   if (a.lado === lado) { aviso(lado === 'sai' ? 'Ligue um pino que envia (direita) num pino que recebe (esquerda).' : 'Ligue um pino que recebe (esquerda) num pino que envia (direita).', true); desenhar(); return; }
@@ -156,10 +164,10 @@ function clicarTerminal(id, lado, i) {
   const r = ligar(circuito, de, para, ent);
   aviso(r.ok ? '' : r.motivo, !r.ok);
   limparResultado();
-  desenhar(); if (r.ok) circuitoMudou();
+  desenhar(); if (r.ok) { circuitoMudou(); eventoGuia('fio'); }
 }
 
-function alternar(p) { p.ligada = !p.ligada; limparResultado(); desenhar(); }
+function alternar(p) { p.ligada = !p.ligada; limparResultado(); desenhar(); eventoGuia('chave'); }
 
 // ----- clock -----
 function registrarHistorico() {
@@ -169,7 +177,7 @@ function registrarHistorico() {
 }
 function darPulso() {
   try { pulso(circuito); } catch (e) { aviso(e.message, true); return; }
-  registrarHistorico(); limparResultado(); desenhar(); desenharOnda();
+  registrarHistorico(); limparResultado(); desenhar(); desenharOnda(); eventoGuia('pulso');
   const b = $('#pulso'); b.classList.remove('bate'); void b.offsetWidth; b.classList.add('bate');
 }
 function zerarRelogio() { zerarMemorias(circuito); historico = []; registrarHistorico(); limparResultado(); desenhar(); desenharOnda(); }
@@ -265,7 +273,7 @@ function colocar(tipo) {
   outer: for (y = 18; y <= 85; y += 7) for (x = xa + 1; x <= xb; x += 4) if (!ocupado(x, y)) { achou = true; break outer; }
   if (!achou) { x = (xa + xb) / 2; y = 85; }
   circuito.pecas.push({ id: 'p' + (++contador), tipo, x, y, extra: true });
-  limparResultado(); desenharGaveta(); desenhar();
+  limparResultado(); desenharGaveta(); desenhar(); eventoGuia('colocou');
 }
 
 function aviso(txt, ruim) {
@@ -339,9 +347,10 @@ function desenharBinario() {
   h += '</div><div class="binprog">' + bin.acertos + '/' + bin.numeros.length + '</div>';
   box.innerHTML = h;
   box.querySelectorAll('.binlamp').forEach(b => b.addEventListener('click', () => {
-    const i = +b.dataset.i; bin.bits[i] = 1 - bin.bits[i]; limparResultado(); desenharBinario();
+    const i = +b.dataset.i; bin.bits[i] = 1 - bin.bits[i]; limparResultado(); desenharBinario(); eventoGuia('lampada');
     box.querySelector('.binlamp[data-i="' + i + '"]').focus();
   }));
+  destacarAtual(false);
 }
 
 function okBinario() {
@@ -364,6 +373,8 @@ function okBinario() {
 }
 
 function ok() {
+  if (travado) return;
+  setTimeout(() => eventoGuia('ok'), 0);
   if (fase.tipo === 'binario') return okBinario();
   selecionado = null;
   const r = conferir(circuito, fase.objetivo);
@@ -427,7 +438,8 @@ function desenharLista() {
     const b = document.createElement('button');
     const feita = feitas.has(f.id);
     b.className = 'fase-item' + (i === indice ? ' atual' : '') + (feita ? ' feita' : '');
-    b.innerHTML = `<span class="num">${feita ? icone('check') : i + 1}</span><span>${esc(f.titulo)}</span><span class="xpf">${xpDe(f)} XP</span>`;
+    b.innerHTML = `<span class="num">${feita ? icone('check') : i + 1}</span><span class="tit">${esc(f.titulo)}</span><span class="xpf">${xpDe(f)} XP</span>`;
+    b.title = (i + 1) + '. ' + f.titulo;
     b.setAttribute('aria-label', (i + 1) + '. ' + f.titulo + (feita ? ', concluída' : ''));
     if (i === indice) b.setAttribute('aria-current', 'step');
     b.addEventListener('click', () => abrir(i));
@@ -482,57 +494,174 @@ function telasDaFase() {
   return fase.telas.map(t => typeof t === 'string' ? { texto: t } : t);
 }
 
-function mostrarIntro() {
+// O conceito fica num painel ao lado do tabuleiro (nada cobre a tela).
+// O simulador fica travado até o aluno ler todas as telas e apertar "Li e entendi".
+const CHAVE_LIDAS = 'fpgaedu-lidas';
+const lidas = (() => { try { return new Set(JSON.parse(localStorage.getItem(CHAVE_LIDAS)) || []); } catch { return new Set(); } })();
+let travado = false;
+function travar(sim) {
+  travado = sim;
+  for (const sel of ['.area', '#ok', '#relogio']) $(sel).inert = sim;
+  $('.trabalho').classList.toggle('travado', sim);
+  $('#cadeado')?.remove();
+  if (sim) {
+    const c = document.createElement('div'); c.id = 'cadeado'; c.className = 'cadeado';
+    c.innerHTML = icone('cadeado') + '<span><b>Simulador travado.</b> Leia o conceito <span class="so-largo">ao lado</span><span class="so-estreito">acima</span> e aperte <b>Li e entendi</b> para liberar.</span>';
+    $('.mesa').appendChild(c);
+  }
+}
+const tempoLeitura = html => { const n = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length; return Math.min(8000, Math.max(2500, n * 230)); };
+
+function mostrarIntro(revisao = false) {
   const telas = telasDaFase();
-  let k = 0;
-  const box = $('#intro'), corpo = $('#introtxt'), nav = $('#intronav'), rod = $('#slideRodape');
-  const m = SECOES[fase.secaoReal] || { ico: 'chip' };
-  $('#slideIco').innerHTML = icone('chip');
-  $('#slideSecao').textContent = (fase.secaoReal || '') + ' · Missão ' + (indice + 1);
-  box.hidden = false;
+  let k = 0, visto = 0;
+  const corpo = $('#introtxt'), nav = $('#intronav'), rod = $('#slideRodape'), painel = $('#painel');
+  $('#slideIco').innerHTML = icone('livro');
+  $('#slideSecao').textContent = 'Missão ' + (indice + 1) + ' · ' + (fase.secaoReal || '');
+  painel.classList.remove('resumo');
+  const jaLida = lidas.has(fase.id);
+  if (!jaLida && !revisao) travar(true);
   const total = telas.length + (fase.previsao ? 1 : 0);
-  const pontos = () => { $('#pontos').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join(''); };
+  const pontos = () => { $('#pontos').innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i === k ? 'on' : i < k ? 'lido' : ''}"></i>`).join(''); };
+  const proximoComEspera = (rotulo, fn, html) => {
+    const b = botao(nav, rotulo, fn, true);
+    if (jaLida || k < visto) return b;
+    const ms = tempoLeitura(html);
+    b.disabled = true; b.classList.add('esperando'); b.style.setProperty('--ler', ms + 'ms');
+    b.title = 'Leia a tela com calma. O botão libera em alguns segundos.';
+    setTimeout(() => { b.disabled = false; b.classList.remove('esperando'); b.title = ''; }, ms);
+    return b;
+  };
+  const concluir = () => {
+    lidas.add(fase.id); try { localStorage.setItem(CHAVE_LIDAS, JSON.stringify([...lidas])); } catch {}
+    travar(false); mostrarResumo(); iniciarGuia();
+  };
   const passo = () => {
     pararAnim(); nav.innerHTML = ''; rod.textContent = ''; pontos(); $('#defbox').hidden = true;
+    const ultima = k === total - 1;
+    const rotuloFinal = revisao || jaLida ? 'Voltar ao circuito ' + icone('check') : 'Li e entendi ' + icone('check');
     if (k < telas.length) {
       const t = telas[k];
       if (t.missao) {
         corpo.innerHTML = `<div class="missao"><div id="figAlvo"></div><div><span class="etq">Sua missão</span><p>${t.missao}</p></div></div>`;
         rodarAnim('missao', $('#figAlvo'));
       } else if (t.blocos) {
-        corpo.innerHTML = `<h2 class="slide-tit" id="slideTit">${t.titulo}</h2><div class="slide-grade"><div>${t.blocos.map(([h, p]) => `<div class="bloco"><h4>${h}</h4><p>${p}</p></div>`).join('')}</div><div class="slide-fig" id="figAlvo"></div></div>`;
+        corpo.innerHTML = `<h2 class="slide-tit" id="slideTit">${t.titulo}</h2><div class="slide-fig" id="figAlvo"></div>${t.blocos.map(([h, p]) => `<div class="bloco"><h4>${h}</h4><p>${p}</p></div>`).join('')}`;
         rodarAnim(t.anim, $('#figAlvo'));
-        if (t.exemplo) rod.innerHTML = 'Exemplo: ' + t.exemplo;
+        if (t.exemplo) rod.innerHTML = '<b>Exemplo:</b> ' + t.exemplo;
       } else {
-        corpo.innerHTML = `<div class="slide-txt"><h2 class="slide-tit" id="slideTit">${esc(fase.titulo)}</h2><p>${t.texto}</p>${t.anim ? '<div class="slide-fig" id="figAlvo"></div>' : ''}${FIGURAS[t.figura] ? '<div class="introfig">' + FIGURAS[t.figura]() + '</div>' : ''}</div>`;
+        corpo.innerHTML = `<div class="slide-txt"><h2 class="slide-tit" id="slideTit">${esc(fase.titulo)}</h2>${t.anim ? '<div class="slide-fig" id="figAlvo"></div>' : ''}${FIGURAS[t.figura] ? '<div class="introfig">' + FIGURAS[t.figura]() + '</div>' : ''}<p>${t.texto}</p></div>`;
         if (t.anim) rodarAnim(t.anim, $('#figAlvo'));
       }
       marcarTermos(corpo);
-      botao(nav, 'Pular', fechar, false, 'pular');
+      corpo.scrollTop = 0;
       if (k > 0) botao(nav, icone('esq') + ' Anterior', () => { k--; passo(); });
-      botao(nav, k === total - 1 ? 'Começar ' + icone('play') : 'Próxima ' + icone('dir'), () => { k++; passo(); }, true);
+      proximoComEspera(ultima ? rotuloFinal : 'Próxima ' + icone('dir'), () => { if (ultima) return revisao || jaLida ? mostrarResumo() : concluir(); visto = Math.max(visto, k + 1); k++; passo(); }, corpo.innerHTML + rod.innerHTML);
     } else if (fase.previsao) {
       const pv = fase.previsao;
       corpo.innerHTML = `<div class="previsao"><span class="etq">${icone('ideia')} Antes de testar, faça sua previsão</span><p id="slideTit">${pv.pergunta}</p><div class="opcoes" id="opcoes"></div><p id="pvres" class="miudo"></p></div>`;
       const ops = $('#opcoes');
+      if (k > 0) botao(nav, icone('esq') + ' Anterior', () => { k--; passo(); });
       pv.opcoes.forEach((o, i) => {
         const b = document.createElement('button'); b.textContent = o; ops.appendChild(b);
         b.addEventListener('click', () => {
           ops.querySelectorAll('button').forEach((x, j) => { x.disabled = true; if (j === pv.certa) x.classList.add('certa'); else if (j === i) x.classList.add('errada'); });
           $('#pvres').innerHTML = (i === pv.certa ? '<b>Isso mesmo!</b> ' : '<b>Quase.</b> A resposta é <b>' + pv.opcoes[pv.certa] + '</b>. ') + 'Agora monte o circuito e confira.';
-          nav.innerHTML = ''; botao(nav, 'Começar ' + icone('play'), fechar, true);
+          nav.innerHTML = ''; botao(nav, rotuloFinal, revisao || jaLida ? mostrarResumo : concluir, true);
         });
       });
-      botao(nav, 'Pular', fechar, false, 'pular');
-    } else fechar();
+    }
   };
-  const fechar = () => { pararAnim(); box.hidden = true; $('#tabuleiro').focus?.(); };
-  box.onkeydown = e => { if (e.key === 'Escape') fechar(); };
+  if (jaLida && !revisao) { travar(false); mostrarResumo(); iniciarGuia(); return; }
   passo();
 }
+
+// Depois da leitura, o painel mostra a missão e um botão para rever o conceito.
+function mostrarResumo() {
+  pararAnim();
+  const telas = telasDaFase(), m = telas.find(t => t.missao);
+  const painel = $('#painel'); painel.classList.add('resumo');
+  $('#pontos').innerHTML = ''; $('#slideRodape').textContent = ''; $('#defbox').hidden = true;
+  const ultimoConceito = [...telas].reverse().find(t => t.anim);
+  $('#introtxt').innerHTML = `<div class="missao"><div id="figAlvo"></div><div><span class="etq">Sua missão</span><p>${m ? m.missao : esc(fase.objetivo.texto || fase.titulo)}</p></div></div>` +
+    (ultimoConceito ? `<div class="lembrete"><span class="etq-lembrete">${icone('ideia')} Lembre</span><div class="slide-fig" id="figLembrete"></div></div>` : '');
+  rodarAnim(ultimoConceito ? ultimoConceito.anim : 'missao', $(ultimoConceito ? '#figLembrete' : '#figAlvo'));
+  if (ultimoConceito) $('#figAlvo').innerHTML = ANIM.missao.svg(0);
+  marcarTermos($('#introtxt'));
+  const nav = $('#intronav'); nav.innerHTML = '';
+  botao(nav, icone('livro') + ' Rever o conceito', () => mostrarIntro(true));
+}
+
+// ----- balões guiados -----
+let guia = null;
+function iniciarGuia() {
+  const g = GUIAS[fase.id] || guiaPadrao(fase);
+  guia = { passos: g, i: 0 };
+  mostrarPasso();
+}
+function encerrarGuia() { guia = null; limparDestaque(); $('#balao').hidden = true; atualizarDicas(); }
+function limparDestaque() { document.querySelectorAll('.guia-alvo').forEach(e => e.classList.remove('guia-alvo')); }
+function mostrarPasso() {
+  limparDestaque();
+  if (!guia || guia.i >= guia.passos.length) return encerrarGuia();
+  const p = guia.passos[guia.i];
+  if (typeof p.ate === 'function' && p.ate(circuito)) { guia.i++; return mostrarPasso(); }
+  const alvos = [...document.querySelectorAll(p.alvo)].filter(e => !e.closest('[hidden]'));
+  if (!alvos.length) { guia.i++; return mostrarPasso(); }
+  $('#balaoTxt').innerHTML = `<span class="balao-num">${guia.i + 1}/${guia.passos.length}</span> ${p.texto}`;
+  const nav = $('#balaoNav'); nav.innerHTML = '';
+  if (!p.ate) botao(nav, 'Entendi ' + icone('check'), () => { guia.i++; mostrarPasso(); }, true);
+  const fechar = document.createElement('button'); fechar.className = 'balao-fechar'; fechar.textContent = 'Fechar dicas';
+  fechar.addEventListener('click', encerrarGuia); nav.appendChild(fechar);
+  $('#balao').hidden = false;
+  destacarAtual(true);
+}
+function destacarAtual(rolar) {
+  if (!guia || guia.i >= guia.passos.length) return;
+  const p = guia.passos[guia.i];
+  const alvos = [...document.querySelectorAll(p.alvo)].filter(e => !e.closest('[hidden]'));
+  alvos.forEach(e => e.classList.add('guia-alvo'));
+  if (alvos[0]) posicionarBalao(alvos[0], rolar);
+}
+function posicionarBalao(alvo, rolar) {
+  const b = $('#balao');
+  if (rolar) { const r0 = alvo.getBoundingClientRect(); if (r0.top < 80 || r0.bottom > innerHeight - 160) alvo.scrollIntoView({ block: 'center', behavior: 'instant' }); }
+  const r = alvo.getBoundingClientRect(), bw = Math.min(320, innerWidth - 24);
+  b.style.width = bw + 'px';
+  const bh = b.offsetHeight, embaixo = r.bottom + bh + 18 < innerHeight || r.top < bh + 30;
+  const cx = r.left + r.width / 2;
+  const left = Math.max(12, Math.min(innerWidth - bw - 12, cx - bw / 2));
+  b.style.left = left + scrollX + 'px';
+  b.style.top = (embaixo ? r.bottom + 14 : r.top - bh - 14) + scrollY + 'px';
+  b.classList.toggle('acima', !embaixo);
+  b.style.setProperty('--seta', Math.max(18, Math.min(bw - 18, cx - left)) + 'px');
+}
+addEventListener('resize', () => destacarAtual(false));
+addEventListener('scroll', () => destacarAtual(false), { passive: true });
+function eventoGuia(nome) {
+  if (guia && guia.i < guia.passos.length) {
+    const p = guia.passos[guia.i];
+    const cumpriu = typeof p.ate === 'function' ? p.ate(circuito) : p.ate === nome;
+    if (cumpriu) { guia.i++; setTimeout(mostrarPasso, 120); }
+  }
+  atualizarDicas();
+}
+// Destaques de orientação fora do guia: gaveta quando falta peça, OK quando o circuito está pronto.
+function atualizarDicas() {
+  if (!fase || travado) return;
+  const semGuia = !guia;
+  let sim; try { sim = simular(circuito); } catch { sim = null; }
+  const ls = luzes(circuito);
+  const pronto = sim && !sim.soltas.length && ls.length && ls.every(l => circuito.fios.some(f => f.para === l.id)) && $('#resultado').hidden;
+  $('#ok').classList.toggle('chamar', !!(semGuia && pronto && fase.tipo !== 'binario'));
+  const precisaPeca = fase.gaveta.length && !circuito.pecas.some(p => p.extra);
+  $('#gaveta').classList.toggle('chamar', !!(semGuia && precisaPeca));
+}
+
 function botao(pai, html, fn, primario, cls = '') {
   const b = document.createElement('button'); b.innerHTML = html; b.className = (primario ? 'primario ' : 'bt-claro ') + cls;
-  b.addEventListener('click', fn); pai.appendChild(b); if (primario) setTimeout(() => b.focus(), 0);
+  b.addEventListener('click', fn); pai.appendChild(b);
+  return b;
 }
 
 // ----- "O que é isso?": definições no simulador e nas explicações -----
@@ -598,7 +727,7 @@ function abrir(i) {
   selecionado = null; historico = [];
   registrarHistorico();
   const ehBin = fase.tipo === 'binario';
-  $('#tabuleiro').toggleAttribute('hidden', ehBin); $('#binario').hidden = !ehBin;
+  $('#tabuleiro').toggleAttribute('hidden', ehBin); $('#binario').hidden = !ehBin; $('.legenda').hidden = ehBin;
   if (ehBin) {
     const nums = [...fase.numeros];
     if (fase.embaralhar) for (let i = nums.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]]; }
@@ -609,9 +738,19 @@ function abrir(i) {
   $('#titulo').textContent = fase.titulo;
   const obj = ehBin ? 'acender as lâmpadas que somam o número pedido' : fase.objetivo.texto || (fase.objetivo.tipo === 'acender' ? 'acender a luz' : 'apagar a luz');
   $('#objetivo').innerHTML = icone('alvo') + '<span>Objetivo: <b>' + esc(obj) + '</b></span>';
-  aviso(''); limparResultado(); desenharGaveta(); desenharLista(); desenhar(); desenharOnda(); inspetorInicial(); mostrarIntro();
+  aviso(''); limparResultado(); desenharGaveta(); desenharLista(); desenhar(); desenharOnda(); inspetorInicial(); encerrarGuia(); mostrarIntro();
   history.replaceState(null, '', '#' + fase.id);
 }
+
+// trilha compacta (só números) para sobrar espaço para o tabuleiro e o painel
+const CHAVE_MINI = 'fpgaedu-trilha-mini';
+const miniSalvo = localStorage.getItem(CHAVE_MINI);
+document.body.classList.toggle('trilha-mini', miniSalvo === null ? innerWidth < 1750 : miniSalvo === '1');
+$('#trilhaBt').innerHTML = icone('menu');
+$('#trilhaBt').addEventListener('click', () => {
+  const m = document.body.classList.toggle('trilha-mini'); localStorage.setItem(CHAVE_MINI, m ? '1' : '0');
+  $('#trilhaBt').setAttribute('aria-expanded', String(!m)); setTimeout(() => destacarAtual(false), 50);
+});
 
 // rótulos com ícones
 $('#marcaIco').innerHTML = icone('chip'); $('#curIco').innerHTML = icone('chip');
@@ -627,7 +766,7 @@ $('#ok').addEventListener('click', ok);
 $('#pulso').addEventListener('click', darPulso);
 $('#zerarmem').addEventListener('click', zerarRelogio);
 $('#reiniciar').addEventListener('click', () => abrir(indice));
-$('#ajuda').addEventListener('click', mostrarIntro);
+$('#ajuda').addEventListener('click', () => { mostrarIntro(true); $('#painel').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
 $('#anterior').addEventListener('click', () => abrir(indice - 1));
 $('#seguinte').addEventListener('click', () => abrir(indice + 1));
 $('#zerar').addEventListener('click', () => {

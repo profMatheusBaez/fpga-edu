@@ -24,7 +24,7 @@ export const CONCEITOS = {
       blocos: [['1º clique', 'No <b>pino que envia</b>: a bolinha do lado <b>direito</b> de uma peça. Por ele o bit sai da peça.'],
         ['2º clique', 'No <b>pino que recebe</b>: a bolinha do lado <b>esquerdo</b> da outra peça. Por ele o bit chega.']],
       exemplo: 'para apagar um fio, é só clicar em cima dele.' },
-    { missao: 'Arraste o <b>1</b> da gaveta para o tabuleiro e ligue um fio dele até a luz.' },
+    { missao: 'Clique no <b>1</b> da gaveta para colocá-lo no tabuleiro e ligue um fio dele até a luz.' },
   ],
   'm0-bit-2': [
     { titulo: 'A chave', anim: 'chaveLuz',
