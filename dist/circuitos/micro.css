@@ -106,3 +106,5 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .mlamp{width:min(92vw,1100px);height:auto;max-height:60vh}.mlamp .lamp.clicavel{cursor:pointer}.mlamp .lamp.clicavel:hover rect:first-child{stroke:#ffb020}
 .pmini>svg.mlamp,.pfig svg.mlamp{width:min(40vw,640px)}.popfig svg.mlamp{width:clamp(150px,14vw,280px)}
 .memo-pulso.clicavel,.memo-dado.clicavel{cursor:pointer}.memo-pulso.bate rect{fill:#ffb020}
+.mzoom{max-height:62vh}.voa{animation:voa 2.4s ease-in-out infinite}@keyframes voa{0%{transform:translate(170px,150px)}50%{transform:translate(450px,85px)}100%{transform:translate(730px,150px)}}
+.pulso-bit{animation:pulsa 1.6s ease-in-out infinite}@keyframes pulsa{0%,100%{opacity:1}50%{opacity:.55}}

@@ -1,19 +1,28 @@
 // Unidade "O que é um bit": a explicação mora dentro da cena e o aluno descobre clicando.
 export const MODULO_BIT = {
-  id: 'bit', titulo: 'O bit', historia: 'A energia que acende a casa', capa: 'portas',
+  id: 'bit', titulo: 'O bit', historia: 'Do "oi" ao menor pedaço de informação', capa: 'portas',
   fases: [
-    { nome: 'Energia no fio', micro: '1 = tem energia, 0 = sem energia', ganho: 'Você descobriu o bit', telas: [
-      { tipo: 'historia', cena: 'casaApagada', texto: 'Sua casa está toda apagada...', destaque: 'Vamos descobrir como a luz acende?' },
+    { nome: 'Do "oi" ao bit', micro: 'O bit é o menor pedaço de informação', ganho: 'Você descobriu o bit', telas: [
+      { tipo: 'zoom', camadas: [
+        { titulo: 'Você manda "oi" para um amigo.', cena: 'celulares', legenda: 'A mensagem sai do seu celular e chega no dele. Mas do que ela é feita?' },
+        { titulo: 'Zoom: a mensagem', cena: 'letras', legenda: 'A mensagem "oi" é feita de letras: o + i.' },
+        { titulo: 'Zoom: as letras', cena: 'numeros', legenda: 'O computador não entende letras, só números. Cada letra vira um número.' },
+        { titulo: 'Zoom: o número no fio', cena: 'sinais', legenda: 'No fio, o número viaja como sinais: tem energia ou não tem energia.' },
+        { titulo: 'Zoom: um sinal só', cena: 'bit', legenda: 'Não dá para dividir mais: esse é o BIT (menor pedaço de informação)!' },
+      ] },
+      { tipo: 'conceito', nome: 'BIT (menor pedaço de informação)', frase: 'O <b>bit</b> é o <b>menor pedaço de informação</b> que o computador consegue ler. Ele só tem dois jeitos: <b class="c1">1</b> ou <b class="c0">0</b>.', figura: 'bit10' },
       { tipo: 'energia', inicio: 0, etapas: [
-        { instr: 'Clique no interruptor para fechar o caminho.', quer: 1, legenda: 'Caminho fechado: a energia passa e a lâmpada acende.' },
-        { instr: 'Olhe o número que apareceu. Agora clique de novo.', quer: 0, legenda: 'Caminho aberto: a energia para e a lâmpada apaga.' },
-        { instr: 'Ligue mais uma vez.', quer: 1, legenda: 'Isso é um BIT: só tem dois jeitos, 1 ou 0.' },
+        { instr: 'Mande um bit 1: feche o caminho da energia.', quer: 1, legenda: 'Caminho fechado: a energia passa. Você mandou o bit 1!' },
+        { instr: 'Agora mande um bit 0: abra o caminho.', quer: 0, legenda: 'Caminho aberto: sem energia. Você mandou o bit 0!' },
+        { instr: 'Mande o bit 1 de novo.', quer: 1, legenda: 'Bit (menor pedaço de informação): só 1 ou 0.' },
       ], ok: '1 = tem energia passando. 0 = sem energia.' },
-      { tipo: 'escolha', instr: 'A lâmpada está acesa. Qual é o bit?', figura: 'energia1', ops: [['1', 'bit1'], ['0', 'bit0']], certa: 0,
-        ok: 'Isso! Lâmpada acesa = energia passando = 1.', erro: 'Acesa quer dizer que a energia está passando. Isso é o...' },
+      { tipo: 'escolha', instr: 'A lâmpada está acesa. Qual bit está passando?', figura: 'energia1', ops: [['1', 'bit1'], ['0', 'bit0']], certa: 0,
+        ok: 'Isso! Lâmpada acesa = energia passando = bit 1.', erro: 'Acesa quer dizer que a energia está passando. Isso é o...' },
       { tipo: 'escolha', instr: 'Qual desenho mostra o bit 0?', ops: [['Caminho aberto', 'energia0'], ['Caminho fechado', 'energia1']], certa: 0,
         ok: 'Isso! Caminho aberto, sem energia: 0.', erro: 'O 0 é quando a energia NÃO passa. O caminho está...' },
-      { tipo: 'energia', inicio: 0, etapas: [{ instr: 'Sua vez: deixe o bit em 1.', quer: 1, legenda: 'Bit 1: energia passando!' }], semMao: true, ok: 'Perfeito! Você já sabe o que é um bit.' },
+      { tipo: 'conceito', nome: 'DE VOLTA AO "OI"', frase: '<b>8 bits</b> juntos formam <b>uma letra</b>. O "oi" que você mandou tinha 16 bits!', figura: 'letra8' },
+      { tipo: 'escolha', instr: 'O que é um bit?', ops: [['O menor pedaço de informação', 'txt'], ['Uma mensagem inteira', 'txt'], ['Uma letra', 'txt']], certa: 0,
+        ok: 'Isso! Bit = menor pedaço de informação: 1 ou 0.', erro: 'Lembre do zoom: mensagem → letras → números → sinais. O menor de todos é o...' },
     ] },
     { nome: 'O bit no fio', micro: 'O fio laranja leva o 1, o azul leva o 0', ganho: 'Você aprendeu a ler o fio', telas: [
       { tipo: 'conceito', nome: 'NO SIMULADOR', frase: 'Fio <b class="c1">laranja com pontinhos</b> = 1. Fio <b class="c0">azul parado</b> = 0.', figura: 'fios10' },

@@ -30,32 +30,36 @@ function basico(p, ra, rb, rl) {
 }
 
 // ---------- AND ----------
-const bAnd = basico('and', 'gente', 'calor', 'ventilador');
+const bAnd = basico('and', 'porta', 'botão', 'micro-ondas');
 export const MODULO_AND = {
-  id: 'and', titulo: 'Porta AND', historia: 'O ventilador esperto', capa: 'portas',
+  id: 'and', titulo: 'Porta AND', historia: 'O micro-ondas seguro', capa: 'portas',
   fases: [
     { nome: 'Conheça', micro: 'A AND só liga com as duas em 1', ganho: 'Você conheceu a porta AND', telas: [
-      { tipo: 'historia', cena: 'calor', texto: 'O ventilador fica ligado no quarto vazio...', destaque: 'Bora fazer ele ligar só quando precisa?' },
-      { tipo: 'conceito', nome: 'PORTA AND', frase: 'Só liga se a <b>primeira E a segunda</b> entrada forem 1.', figura: 'p-and-11' },
-      { tipo: 'toque', instr: 'Ligue o ventilador.', circ: circ('and', 0, 0, 'gente', 'calor', 'ventilador'), alvo: e => e.val.l === 1, mao: 'a',
-        ok: 'Isso! Tem gente E está calor: o ventilador liga.' },
+      { tipo: 'zoom', camadas: [
+        { titulo: 'O micro-ondas é seguro.', cena: 'micro', legenda: 'Ele só liga com a porta fechada E o botão apertado. Como ele decide?' },
+        { titulo: 'Zoom: duas entradas', cena: 'microEnt', legenda: 'Ele sente DUAS coisas: a porta e o botão. Duas entradas (coisas que ele sente).' },
+        { titulo: 'Zoom: a peça que decide', cena: 'microAnd', legenda: 'Só liga se as DUAS forem 1. Essa porta lógica se chama AND (porta E).' },
+      ] },
+      { tipo: 'conceito', nome: 'PORTA AND (porta E)', frase: 'Só liga se a <b>primeira E a segunda</b> entrada forem 1.', figura: 'p-and-11' },
+      { tipo: 'toque', instr: 'Ligue o micro-ondas.', circ: circ('and', 0, 0, 'porta', 'botão', 'micro-ondas'), alvo: e => e.val.l === 1, mao: 'a',
+        ok: 'Isso! Porta fechada E botão apertado: liga.' },
       { tipo: 'escolha', instr: 'Uma entrada em 1 e a outra em 0. Liga?', figura: 'p-and-10q', ops: [['Liga', 'luz1'], ['Não liga', 'luz0']], certa: 1,
         ok: 'Isso! A AND precisa das DUAS em 1.', erro: 'A AND é exigente: as duas precisam ser 1.' },
-      { tipo: 'simnao', instr: 'Tem gente, mas está frio. O ventilador liga?', circ: circ('and', 1, 0, 'gente', 'calor', '', false), zona: 'saida', certa: false,
-        ok: 'Não liga! Falta o calor.', erro: 'Calor está em 0. A AND precisa das duas em 1.' },
+      { tipo: 'simnao', instr: 'Porta fechada, mas ninguém apertou o botão. Liga?', circ: circ('and', 1, 0, 'porta', 'botão', '', false), zona: 'saida', certa: false,
+        ok: 'Não liga! Falta o botão.', erro: 'O botão está em 0. A AND precisa das duas em 1.' },
     ] },
-    { ...bAnd.faca, telas: [...bAnd.faca.telas, { tipo: 'toque', instr: 'Teste: ligue o ventilador.', circ: circ('and', 1, 0, 'gente', 'calor', 'ventilador'), alvo: e => e.val.l === 1, mao: 'b', ok: 'Funcionou! As duas em 1.' }] },
+    { ...bAnd.faca, telas: [...bAnd.faca.telas, { tipo: 'toque', instr: 'Teste: ligue o micro-ondas.', circ: circ('and', 1, 0, 'porta', 'botão', 'micro-ondas'), alvo: e => e.val.l === 1, mao: 'b', ok: 'Funcionou! As duas em 1.' }] },
     { nome: 'Varie', micro: 'Os 4 jeitos de juntar dois bits', ganho: 'Você completou a tabela da AND', telas: [
       { tipo: 'tabela', porta: 'and', instr: 'Complete: quando a AND acende?', dadas: [0], ok: 'Isso! Só acende na última linha: 1 e 1.', erro: 'Só tem UM jeito de acender: as duas em 1.' },
       { tipo: 'escolha', instr: 'Qual destes LIGA?', ops: [['1 e 0', 'p-and-10q'], ['1 e 1', 'p-and-11q'], ['0 e 1', 'p-and-01q']], certa: 1,
         ok: 'Isso! Só com as duas em 1.', erro: 'Procure a que tem as DUAS entradas em 1.' },
-      { tipo: 'toque', instr: 'Desligue o ventilador mexendo em UMA chave.', circ: circ('and', 1, 1, 'gente', 'calor', 'ventilador'), alvo: e => e.val.l === 0,
+      { tipo: 'toque', instr: 'Desligue o micro-ondas mexendo em UMA chave.', circ: circ('and', 1, 1, 'porta', 'botão', 'micro-ondas'), alvo: e => e.val.l === 0,
         ok: 'Isso! Basta uma ir para 0 e a AND desliga.', mao: null },
     ] },
-    bAnd.sem({ tipo: 'historia', cena: 'calor', texto: 'Hora de instalar o ventilador esperto.', destaque: 'Agora é com você, sem ajuda!' },
-      { tipo: 'simnao', instr: 'Quarto vazio e calor. O ventilador liga?', circ: circ('and', 0, 1, 'gente', 'calor', 'ventilador'), esconde: 'l', zona: 'saida', certa: false,
-        ok: 'Não liga! Sem gente, não gasta energia.', erro: 'Gente está em 0. A AND precisa das duas.' },
-      ['Ligue o ventilador.', e => e.val.l === 1, 'Ventilador esperto funcionando!'], [0, 0]),
+    bAnd.sem({ tipo: 'historia', cena: 'cozinha', texto: 'Agora a cozinha é sua: monte o micro-ondas seguro.', destaque: 'Agora é com você, sem ajuda!' },
+      { tipo: 'simnao', instr: 'Porta ABERTA e botão apertado. Liga?', circ: circ('and', 0, 1, 'porta', 'botão', 'micro-ondas'), esconde: 'l', zona: 'saida', certa: false,
+        ok: 'Não liga! Com a porta aberta seria perigoso.', erro: 'A porta está em 0. A AND precisa das duas.' },
+      ['Ligue o micro-ondas.', e => e.val.l === 1, 'Micro-ondas seguro funcionando!'], [0, 0]),
     { nome: 'Desafio', micro: 'NOT e AND juntas', ganho: 'Medalha da porta AND', telas: [
       { tipo: 'historia', cena: 'jardim', texto: 'A luz do jardim fica acesa de dia...', destaque: 'Ela deve acender só se estiver ESCURO e tiver GENTE.' },
       { tipo: 'conceito', nome: 'PORTAS EM SEQUÊNCIA', frase: 'O bit que <b>sai</b> de uma porta pode <b>entrar</b> em outra.', figura: 'notand' },
@@ -76,8 +80,12 @@ export const MODULO_OR = {
   id: 'or', titulo: 'Porta OR', historia: 'A campainha das duas portas', capa: 'portas',
   fases: [
     { nome: 'Conheça', micro: 'A OR liga com qualquer uma em 1', ganho: 'Você conheceu a porta OR', telas: [
-      { tipo: 'historia', cena: 'campainha', texto: 'A casa tem duas portas, mas só uma campainha...', destaque: 'Bora fazer as duas tocarem a mesma campainha?' },
-      { tipo: 'conceito', nome: 'PORTA OR', frase: 'Liga se a <b>primeira OU a segunda</b> entrada for 1.', figura: 'p-or-10' },
+      { tipo: 'zoom', camadas: [
+        { titulo: 'A luz de dentro do carro.', cena: 'carro', legenda: 'Ela acende quando QUALQUER porta abre. Não precisa abrir todas.' },
+        { titulo: 'Zoom: a peça que decide', cena: 'carroOr', legenda: 'Basta UMA entrada em 1. Essa porta lógica se chama OR (porta OU).' },
+      ] },
+      { tipo: 'historia', cena: 'campainha', texto: 'Na sua casa tem duas portas, mas só uma campainha...', destaque: 'Bora usar a OR para as duas tocarem?' },
+      { tipo: 'conceito', nome: 'PORTA OR (porta OU)', frase: 'Liga se a <b>primeira OU a segunda</b> entrada for 1.', figura: 'p-or-10' },
       { tipo: 'toque', instr: 'Toque a campainha.', circ: circ('or', 0, 0, 'frente', 'fundos', 'campainha'), alvo: e => e.val.l === 1, mao: 'a',
         ok: 'Isso! Basta um botão em 1.' },
       { tipo: 'escolha', instr: 'As duas entradas em 0. Toca?', figura: 'p-or-00q', ops: [['Toca', 'luz1'], ['Não toca', 'luz0']], certa: 1,
@@ -122,7 +130,10 @@ export const MODULO_XOR = {
   fases: [
     { nome: 'Conheça', micro: 'A XOR liga quando são diferentes', ganho: 'Você conheceu a porta XOR', telas: [
       { tipo: 'historia', cena: 'escada', texto: 'Na escada tem um interruptor embaixo e outro em cima...', destaque: 'Bora fazer os dois mandarem na mesma luz?' },
-      { tipo: 'conceito', nome: 'PORTA XOR', frase: 'Liga quando as entradas são <b>diferentes</b>.', figura: 'p-xor-10' },
+      { tipo: 'zoom', camadas: [
+        { titulo: 'Zoom: a peça que decide', cena: 'escadaXor', legenda: 'Acende quando os interruptores estão DIFERENTES. É a porta XOR (OU exclusivo).' },
+      ] },
+      { tipo: 'conceito', nome: 'PORTA XOR (OU exclusivo)', frase: 'Liga quando as entradas são <b>diferentes</b>.', figura: 'p-xor-10' },
       { tipo: 'toque', instr: 'Acenda a luz da escada.', circ: circ('xor', 0, 0, 'embaixo', 'em cima', 'escada'), alvo: e => e.val.l === 1, mao: 'a',
         ok: 'Isso! Uma em 1 e outra em 0: diferentes, acende.' },
       { tipo: 'escolha', instr: 'As duas em 1. Acende?', figura: 'p-xor-11q', ops: [['Acende', 'luz1'], ['Apaga', 'luz0']], certa: 1,

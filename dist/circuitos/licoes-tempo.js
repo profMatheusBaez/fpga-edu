@@ -6,7 +6,11 @@ export const MODULO_BIN = {
   id: 'bin', titulo: 'Números binários', historia: 'O placar de luzes', capa: 'binario',
   fases: [
     { nome: 'Conheça', micro: 'Cada lâmpada vale um número', ganho: 'Você contou até 3 com luzes', telas: [
-      { tipo: 'historia', cena: 'placar', texto: 'O placar do videogame da casa queimou os números...', destaque: 'Bora mostrar os pontos só com lâmpadas?' },
+      { tipo: 'zoom', camadas: [
+        { titulo: 'Lembra do "oi"?', cena: 'oiNumero', legenda: 'Cada letra vira um número. A letra "o" é o 111.' },
+        { titulo: 'Mas no fio só tem 1 e 0...', cena: 'soLuzes', legenda: 'Como escrever 111 só com luzes acesas e apagadas? Com o sistema binário (contar só com 0 e 1).' },
+      ] },
+      { tipo: 'historia', cena: 'placar', texto: 'Vamos treinar num placar de videogame que só tem lâmpadas.', destaque: 'Bora mostrar os pontos só com luzes?' },
       { tipo: 'conceito', nome: 'LÂMPADA COM VALOR', frase: 'Cada lâmpada <b>acesa</b> vale o número de cima. Apagada vale 0.', figura: 'b-10ps' },
       L(2, 1), L(2, 2), L(2, 3, true, true, 'Mostre o 3. Dica: some as duas.'),
       { tipo: 'escolha', instr: 'Que número está aceso?', figura: 'b-11p', ops: [['1', 'txt'], ['2', 'txt'], ['3', 'txt']], certa: 2,
@@ -19,7 +23,7 @@ export const MODULO_BIN = {
         ok: 'Isso! 4 + 2 = 6.', erro: 'Procure duas lâmpadas que somam 6.' },
     ] },
     { nome: 'Varie', micro: 'Sem a soma pronta', ganho: 'Você soma de cabeça', telas: [
-      { tipo: 'conceito', nome: 'NÚMERO BINÁRIO', frase: 'Lendo os bits: <b class="c1">1</b>0<b class="c1">1</b> é o número <b>5</b> em binário.', figura: 'b-101ps' },
+      { tipo: 'conceito', nome: 'NÚMERO BINÁRIO (escrito só com 0 e 1)', frase: 'Lendo os bits: <b class="c1">1</b>0<b class="c1">1</b> é o número <b>5</b> em binário.', figura: 'b-101ps' },
       L(4, 10, true, false), L(4, 7, true, false), L(4, 14, true, false),
       { tipo: 'escolha', instr: 'Quanto vale 1011?', figura: 'b-1011p', ops: [['9', 'txt'], ['11', 'txt'], ['13', 'txt']], certa: 1,
         ok: 'Isso! 8 + 2 + 1 = 11.', erro: 'Some só as acesas: 8, 2 e 1.' },
@@ -31,7 +35,7 @@ export const MODULO_BIN = {
       L(4, 3, false, false), L(4, 12, false, false), L(4, 15, false, false, 'Mostre o maior número que cabe: 15.'),
     ] },
     { nome: 'Desafio', micro: 'Um byte inteiro', ganho: 'Medalha do binário', telas: [
-      { tipo: 'conceito', nome: 'UM BYTE', frase: '<b>8 lâmpadas</b> formam um <b>byte</b>: dá para contar de 0 até 255.', figura: 'b-10000000p' },
+      { tipo: 'conceito', nome: 'BYTE (8 bits juntos)', frase: '<b>8 lâmpadas</b> formam um <b>byte</b> (8 bits juntos): dá para contar de 0 até 255.', figura: 'b-10000000p' },
       L(8, 57, true, true, 'Mostre o 57. Dica: comece pela maior que cabe.'),
       L(8, 152, true, true),
       { tipo: 'escolha', instr: 'Todas as 8 acesas. Que número é?', figura: 'b-11111111p', ops: [['128', 'txt'], ['200', 'txt'], ['255', 'txt']], certa: 2,
@@ -48,10 +52,14 @@ export const MODULO_MEM = {
   id: 'mem', titulo: 'Memória e clock', historia: 'A casa que lembra', capa: 'tempo',
   fases: [
     { nome: 'Conheça', micro: 'A memória guarda um bit', ganho: 'Você conheceu a memória', telas: [
-      { tipo: 'historia', cena: 'lembrar', texto: 'Você aperta o botão, a luz acende... e apaga quando solta.', destaque: 'Bora fazer a casa LEMBRAR?' },
+      { tipo: 'zoom', camadas: [
+        { titulo: 'O elevador lembra.', cena: 'elevador', legenda: 'Você aperta o 5 e solta. O elevador continua sabendo para onde ir.' },
+        { titulo: 'Zoom: dentro do elevador', cena: 'elevMem', legenda: 'O botão já voltou para 0, mas uma memória (peça que guarda um bit) guardou o 1.' },
+      ] },
+      { tipo: 'conceito', nome: 'MEMÓRIA (guarda um bit)', frase: 'A memória <b>copia</b> o dado (o bit que chega) só quando recebe um <b>pulso</b> (um toque rápido). No resto do tempo, ela <b>lembra</b>.', figura: 'm-dado-1-1' },
       { tipo: 'memo', modo: 'dado', etapas: [
-        D('Coloque o dado em 1.', 'O dado mudou, mas a memória ainda guarda 0.', st => st.dado === 1),
-        P('Agora aperte PULSO.', 'No pulso, a memória copia o dado: guarda 1!'),
+        D('Coloque o dado (o bit que chega) em 1.', 'O dado mudou, mas a memória ainda guarda 0.', st => st.dado === 1),
+        P('Agora aperte PULSO (um toque rápido).', 'No pulso, a memória copia o dado: guarda 1!'),
         D('Volte o dado para 0.', 'A luz continua acesa: a memória LEMBRA o 1.', st => st.dado === 0),
         P('Aperte PULSO de novo.', 'Novo pulso: agora ela copia o 0.'),
       ], ok: 'A memória só muda no pulso. No resto do tempo, ela lembra.' },
@@ -61,7 +69,11 @@ export const MODULO_MEM = {
         ok: 'Acende! No pulso ela copia o 1.', erro: 'No pulso, a memória copia o dado.' },
     ] },
     { nome: 'Faça igual', micro: 'O clock bate sozinho', ganho: 'Você ligou o clock', telas: [
-      { tipo: 'conceito', nome: 'CLOCK', frase: 'O <b>clock</b> é um tambor que dá pulsos <b>sozinho</b>, sem parar.', figura: 'onda' },
+      { tipo: 'zoom', camadas: [
+        { titulo: 'Numa banda...', cena: 'banda', legenda: 'O baterista marca a batida, e todo mundo toca junto, no mesmo tempo.' },
+        { titulo: 'Zoom: a batida do computador', cena: 'ondaClock', legenda: 'No computador, quem marca a batida é o clock (relógio que marca o passo).' },
+      ] },
+      { tipo: 'conceito', nome: 'CLOCK (relógio que marca o passo)', frase: 'O <b>clock</b> dá pulsos <b>sozinho</b>, sem parar. A cada pulso, as memórias copiam juntas.', figura: 'onda' },
       { tipo: 'memo', modo: 'dado', clock: true, etapas: [
         { acao: 'clock', instr: 'Ligue o clock.', legenda: 'Agora os pulsos chegam sozinhos.' },
         D('Coloque o dado em 1.', 'Espere o próximo pulso...', st => st.dado === 1),
@@ -71,7 +83,7 @@ export const MODULO_MEM = {
         ok: 'Isso! 27 MHz: 27 milhões de pulsos por segundo.', erro: 'É muito, MUITO rápido. Mais rápido que piscar o olho!' },
     ] },
     { nome: 'Varie', micro: 'NOT na volta faz piscar', ganho: 'Você fez a luz piscar', telas: [
-      { tipo: 'conceito', nome: 'PISCA-PISCA', frase: 'Se a memória recebe o <b>contrário</b> do que guarda, ela troca a cada pulso.', figura: 'm-pisca-0' },
+      { tipo: 'conceito', nome: 'PISCA-PISCA (blink)', frase: 'Se a memória recebe o <b>contrário</b> do que guarda, ela troca a cada pulso.', figura: 'm-pisca-0' },
       { tipo: 'memo', modo: 'pisca', etapas: [
         P('Aperte PULSO.', 'Acendeu! A NOT mandou 1.'),
         P('Aperte de novo.', 'Apagou! Agora a NOT mandou 0.'),
@@ -90,7 +102,7 @@ export const MODULO_MEM = {
         ok: 'Isso! A NOT faz a memória trocar a cada pulso.', erro: 'Se recebesse sempre o mesmo, a luz não trocaria.' },
     ] },
     { nome: 'Desafio', micro: 'Duas memórias contam', ganho: 'Medalha do tempo', telas: [
-      { tipo: 'conceito', nome: 'CONTADOR', frase: 'Duas memórias juntas <b>contam</b>: 00, 01, 10, 11, e voltam ao 00.', figura: 'm-conta-2' },
+      { tipo: 'conceito', nome: 'CONTADOR (conta os pulsos)', frase: 'Duas memórias juntas <b>contam</b>: 00, 01, 10, 11, e voltam ao 00.', figura: 'm-conta-2' },
       { tipo: 'memo', modo: 'conta', etapas: [
         P('Aperte PULSO.', '01 = 1'), P('De novo.', '10 = 2'), P('De novo.', '11 = 3'), P('Mais um pulso.', 'Depois do 3, volta para 0!'),
       ], ok: 'Você contou em binário com o clock!' },
