@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE gowin-fpga-project>
+<Project>
+    <Version>5</Version>
+    <Template>FPGA</Template>
+    <Device name="GW2A-18C" pn="GW2A-LV18PG256C8/I7" device_version="C">gw2a18c-011</Device>
+    <FileList>
+        <File path="blink.v" type="file.verilog" enable="1"/>
+        <File path="blink.cst" type="file.cst" enable="1"/>
+        <File path="blink.sdc" type="file.sdc" enable="1"/>
+    </FileList>
+</Project>
