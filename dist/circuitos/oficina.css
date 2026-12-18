@@ -87,3 +87,13 @@ pre{background:#060b14;color:#d9e6ff;padding:14px;border-radius:12px;overflow:au
 .tv th[scope],.tv tbody th{text-align:left;font-weight:600}
 .tdok{color:var(--accent)}.tderro{background:#ff5a5a26;font-weight:800}
 .exportar{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.exportar h4{margin:0 0 4px}
+
+.binario{padding:28px 20px 34px;display:grid;gap:20px;justify-items:center;min-height:420px;align-content:center}
+.binalvo{font-size:24px;text-align:center}.binalvo b{font-size:56px;display:block;color:var(--gold);line-height:1.1}.binalvo small{display:block;font-size:14px;color:var(--muted)}
+.binlinha{display:flex;gap:clamp(3px,1.5vw,18px);flex-wrap:nowrap;justify-content:center;max-width:100%}
+.bincol{display:grid;justify-items:center;gap:6px}
+.binpeso{font:800 clamp(12px,2.6vw,20px) system-ui;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px clamp(2px,1vw,10px);min-width:clamp(30px,8vw,44px);text-align:center}
+.binlamp{width:clamp(30px,8vw,72px);height:clamp(30px,8vw,72px);border-radius:50%;background:#3a2a2a;border:clamp(3px,.6vw,5px) solid #222;padding:0}
+.binlamp.acesa{background:#ffe14d;border-color:#c9a400;box-shadow:0 0 22px #ffd000}
+.binbit{font:800 22px ui-monospace,monospace}.binbit.v1{color:var(--um)}.binbit.v0{color:var(--zero)}
+.binsoma{font-size:20px}.binbin{color:var(--muted)}.binbin code{font-size:20px;color:var(--text);letter-spacing:3px}

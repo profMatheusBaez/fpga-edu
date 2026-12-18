@@ -6,7 +6,7 @@ O site é estático (HTML, CSS e JavaScript, sem build) e fica em `dist/`.
 
 | Parte | Onde |
 |---|---|
-| Oficina de circuitos (Módulo 0: bit, portas, memória, clock, pisca-pisca, contador) | `dist/oficina.html`, `dist/circuitos/` |
+| Oficina de circuitos (Módulo 0: bit, portas, números binários, memória, clock, pisca-pisca, contador) | `dist/oficina.html`, `dist/circuitos/` |
 | Motor de simulação (sem DOM, testável no Node) | `dist/circuitos/motor.js` |
 | Fases da Oficina (só dados) | `dist/circuitos/fases.js` |
 | Exportação para GOWIN (pinos H11 e L14, clock lento, ZIP) | `dist/circuitos/gowin.js` |

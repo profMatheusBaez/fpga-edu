@@ -6,6 +6,7 @@ import {
 } from '../dist/circuitos/motor.js';
 import { projetoGowin, motivoNaoExporta, zip, crc32 } from '../dist/circuitos/gowin.js';
 import { FASES } from '../dist/circuitos/fases.js';
+import { pesos, somar, paraBits, verilogBinario, dica } from '../dist/circuitos/binario.js';
 
 const duasChaves = (porta) => {
   const c = criarCircuito([
@@ -146,6 +147,7 @@ function add(c, tipo, id) { c.pecas.push({ id, tipo, x: 50, y: 50 }); }
 test('todas as fases têm solução com as peças da gaveta', () => {
   const ids = new Set();
   for (const f of FASES) {
+    if (f.tipo === 'binario') { ids.add(f.id); continue; }
     assert.ok(!ids.has(f.id), 'id repetido ' + f.id); ids.add(f.id);
     assert.ok(solucoes[f.id], 'falta solução de teste para ' + f.id);
     const c = criarCircuito(f.pecas, f.fios);
@@ -240,4 +242,23 @@ test('zip tem assinatura e CRC corretos', () => {
   assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
   const z = zip({ 'a.txt': 'oi' });
   assert.deepEqual([...z.slice(0, 4)], [0x50, 0x4b, 0x03, 0x04]);
+});
+
+test('números binários', () => {
+  assert.deepEqual(pesos(4), [8, 4, 2, 1]);
+  assert.deepEqual(paraBits(9, 4), [1, 0, 0, 1]);
+  assert.equal(somar([1, 0, 0, 1]), 9);
+  assert.equal(verilogBinario([1, 0, 1, 0]), "4'b1010");
+  assert.equal(dica([0, 1, 0, 0], 9), 'A soma deu 4. Faltam 5.');
+  assert.equal(dica([1, 0, 0, 1], 9), null);
+  for (let n = 0; n < 256; n++) assert.equal(somar(paraBits(n, 8)), n);
+});
+
+test('fases binárias pedem números que cabem nas lâmpadas', () => {
+  const ids = new Set(FASES.map(f => f.id));
+  assert.equal(ids.size, FASES.length, 'ids repetidos');
+  for (const f of FASES.filter(x => x.tipo === 'binario')) {
+    assert.ok(f.numeros.length > 0, f.id);
+    for (const n of f.numeros) assert.ok(n > 0 && n < 2 ** f.bits, f.id + ' pede ' + n);
+  }
 });
