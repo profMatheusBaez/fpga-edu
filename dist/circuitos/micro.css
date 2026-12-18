@@ -94,3 +94,15 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .legenda-cena{animation:sobe-legenda .35s ease-out}@keyframes sobe-legenda{from{opacity:0;transform:translateY(10px)}}
 .mtrava{display:flex;gap:8px;align-items:center;justify-content:center;color:#8aa3bd;font-weight:700;margin:4px 0 0}.mtrava .ui-icon{width:18px;height:18px}
 .c1{color:#ff8a00}.c0{color:#3d7bff}
+.ptab{border-collapse:separate;border-spacing:10px 8px;font:800 22px var(--ui);color:#103765}.ptab th{font-size:16px;color:#52749b;text-transform:uppercase;letter-spacing:.06em;padding:0 10px}.ptab th:last-child{color:var(--c)}
+.ptab td{text-align:center}.bmini{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:12px;color:#fff;font:800 26px var(--ui)}.bmini.b1{background:#ff8a00}.bmini.b0{background:#3d7bff}
+.tcel{position:relative;display:grid;place-items:center;width:70px;height:64px;border-radius:14px;border:3px solid var(--c);background:#fff;cursor:pointer;font:800 28px var(--ui);color:var(--c);box-shadow:0 4px 0 #d6e2ee}.tcel.vazia{border-style:dashed}.tcel .k{position:absolute;right:-12px;bottom:-12px;font-size:11px}
+@media (max-width:700px){.ptab{border-spacing:6px 5px}.bmini{width:40px;height:40px;font-size:20px}.tcel{width:56px;height:50px}}
+.pmini>svg:not(.mcirc){width:min(38vw,640px);height:auto}
+.popfig svg.fporta{width:clamp(180px,17vw,340px)}
+.ptab{border-spacing:14px 12px;font-size:clamp(18px,1.6vw,28px)}.ptab .bmini{width:clamp(48px,4.4vw,84px);height:clamp(48px,4.4vw,84px);font-size:clamp(24px,2.2vw,42px);border-radius:16px}
+.ptab .tcel{width:clamp(64px,5.6vw,106px);height:clamp(58px,5vw,96px)}.ptab .tcel .bmini{width:80%;height:80%}
+@media (max-width:700px){.pmini>svg:not(.mcirc){width:100%}.ptab{border-spacing:6px 5px}.ptab .bmini{width:40px;height:40px;font-size:20px}.ptab .tcel{width:56px;height:50px}}
+.mlamp{width:min(92vw,1100px);height:auto;max-height:60vh}.mlamp .lamp.clicavel{cursor:pointer}.mlamp .lamp.clicavel:hover rect:first-child{stroke:#ffb020}
+.pmini>svg.mlamp,.pfig svg.mlamp{width:min(40vw,640px)}.popfig svg.mlamp{width:clamp(150px,14vw,280px)}
+.memo-pulso.clicavel,.memo-dado.clicavel{cursor:pointer}.memo-pulso.bate rect{fill:#ffb020}
