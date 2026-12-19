@@ -9,6 +9,7 @@ import { MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C } from './licoes-tabel
 import { MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA } from './licoes-somador.js';
 import { MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA } from './licoes-registro.js';
 import { MAQ } from './maquinas.js';
+import { MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA } from './licoes-placa.js';
 import { MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA } from './licoes-estados.js';
 import { MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA } from './licoes-contador.js';
 import { MODULO_FREQ, MODULO_SR, MODULO_ENRST } from './licoes-tempo2.js';
@@ -19,7 +20,7 @@ import { MODULO_BIT } from './licoes-bit.js';
 import { MODULO_AND, MODULO_OR, MODULO_XOR } from './licoes-portas.js';
 import { MODULO_BIN, MODULO_MEM } from './licoes-tempo.js';
 const UNIDADES = [MODULO_BIT, MODULO_NOT, MODULO_AND, MODULO_OR, MODULO_XOR];
-const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST, MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA, MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA, MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA];
+const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST, MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA, MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA, MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA, MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA];
 import { tocar, sons, alternarMudo } from './sons.js';
 
 const $ = s => document.querySelector(s);
@@ -60,7 +61,7 @@ const MODULOS = [
   { id: 'flipflop', titulo: 'Flip-flops e registradores', txt: 'Guardar vários bits de uma vez.', unidades: [MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA] },
   { id: 'contador', titulo: 'Contadores e divisor de clock', txt: 'Como 27 milhões de pulsos viram uma piscada por segundo.', unidades: [MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA] },
   { id: 'estados', titulo: 'Máquina de estados', txt: 'O semáforo: um passo depois do outro.', unidades: [MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA] },
-  { id: 'placa', titulo: 'Conhecendo a Tang Primer 20K', txt: 'A placa, os pinos e a diferença entre SRAM e Flash.', breve: true },
+  { id: 'placa', titulo: 'Conhecendo a Tang Primer 20K', txt: 'A placa, os pinos e a diferença entre SRAM e Flash.', unidades: [MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA] },
   { id: 'verilog', titulo: 'Do circuito ao código', txt: 'Ler o Verilog de cada bloco que você já montou.', breve: true },
   { id: 'cpu', titulo: 'Projeto final: a CPU', txt: 'Juntar tudo e montar um processador de verdade.', breve: true },
 ].map((m, i) => ({ cor: BREVE[m.id] ? BREVE[m.id][1] : '#8b4fd8', fundo: BREVE[m.id] ? BREVE[m.id][2] : '#f1ecfb', ...m, tag: `MÓDULO ${i + 1}` }));
@@ -399,6 +400,40 @@ function acaoMaq(e) {
   if (t.alvo({ estado: st.estado, hist: st.hist, passos: st.passos, ultimo: e })) { estado.bloqueio = true; render(); setTimeout(() => responder(true), 600); } else render();
 }
 window.__maq = () => estado.t.sol;
+// ---------- a placa Tang Primer 20K e a grade de pinos (tela "achar": clique na peça certa) ----------
+const PECAS = {
+  fpga: 'chip FPGA', usb: 'entrada USB', leds: 'LEDs', botoes: 'botões', cristal: 'cristal do clock', hdmi: 'saída HDMI',
+};
+function desenharPlaca(op = {}) {
+  const area = (id, corpo, rx, ry, rw, rh) => { const sel = op.sel === id, ok = op.certo === id && op.mostra; return `<g class="area${op.clicavel ? ' clicavel' : ''}" data-r="${id}" role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="${rx - 8}" y="${ry - 8}" width="${rw + 16}" height="${rh + 16}" rx="14" fill="${sel || ok ? '#fff4c2' : 'transparent'}" stroke="${sel || ok ? '#ff8a00' : 'transparent'}" stroke-width="5" ${op.clicavel && !sel ? 'class="arealvo"' : ''}/>${corpo}${op.rotulos ? `<text x="${id === 'usb' ? rx + 8 : rx + rw / 2}" y="${id === 'cristal' ? ry - 14 : ry + rh + 30}" text-anchor="${id === 'usb' ? 'start' : 'middle'}" style="font:900 17px var(--ui);fill:#fff;paint-order:stroke;stroke:#103765;stroke-width:5px">${PECAS[id]}</text>` : ''}</g>`; };
+  let c = `<rect x="10" y="10" width="880" height="470" rx="26" fill="#1f6b3a"/><rect x="10" y="10" width="880" height="470" rx="26" fill="none" stroke="#14502b" stroke-width="6"/>` + [30, 870].flatMap(x => [30, 460].map(y => `<circle cx="${x}" cy="${y}" r="9" fill="#c9d3de"/>`)).join('');
+  // trilhas decorativas
+  c += [0, 1, 2, 3, 4, 5].map(k => `<path d="M${120 + k * 22},300 V360 H${600 + k * 22} V420" fill="none" stroke="#2b8a4f" stroke-width="3"/>`).join('');
+  c += area('usb', `<rect x="10" y="200" width="70" height="56" rx="10" fill="#a9b6c3" stroke="#52749b" stroke-width="4"/><rect x="26" y="218" width="40" height="20" rx="8" fill="#263445"/>`, 10, 200, 70, 56);
+  c += area('hdmi', `<rect x="140" y="20" width="130" height="56" rx="8" fill="#a9b6c3" stroke="#52749b" stroke-width="4"/><path d="M158,34 H252 L240,62 H170Z" fill="#263445"/>`, 140, 20, 130, 56);
+  c += `<rect x="300" y="100" width="320" height="230" rx="12" fill="#14502b" stroke="#0e3d20" stroke-width="4"/><text x="460" y="126" text-anchor="middle" style="font:800 14px var(--ui);fill:#9fd9b4">placa do núcleo (core)</text>`;
+  c += area('fpga', `<rect x="400" y="160" width="130" height="130" rx="10" fill="#263445"/><text x="465" y="222" text-anchor="middle" style="font:900 22px var(--ui);fill:#cfe2f3">GOWIN</text><text x="465" y="248" text-anchor="middle" style="font:800 14px var(--ui);fill:#9fb6cc">GW2A</text>`, 400, 160, 130, 130);
+  c += area('cristal', `<rect x="322" y="150" width="54" height="30" rx="15" fill="#dfe6ee" stroke="#8a9bb0" stroke-width="3"/><text x="349" y="170" text-anchor="middle" style="font:800 11px var(--ui);fill:#52749b">27M</text>`, 322, 150, 54, 30);
+  c += area('botoes', `${[0, 1, 2, 3, 4].map(k => `<rect x="${110 + k * 56}" y="392" width="40" height="40" rx="8" fill="#c9d3de"/><circle cx="${130 + k * 56}" cy="412" r="12" fill="#263445"/>`).join('')}`, 110, 392, 264, 40);
+  c += area('leds', `${[0, 1, 2, 3, 4, 5].map(k => `<rect x="${640 + k * 34}" y="400" width="18" height="26" rx="5" fill="${op.ledOn ? '#ffd83d' : '#e9eef3'}" stroke="#8a9bb0" stroke-width="2"/>`).join('')}`, 640, 400, 188, 26);
+  return `<svg viewBox="0 0 900 490" class="mcirc mplaca" role="img" aria-label="Placa Tang Primer 20K">${c}</svg>`;
+}
+const LINHAS_BGA = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'R', 'T'];
+function desenharPinos(op = {}) {
+  const x0 = 170, y0 = 64, dx = 38, dy = 26;
+  let c = `<rect x="110" y="10" width="680" height="480" rx="22" fill="#263445"/>`;
+  for (let col = 1; col <= 16; col++) c += `<text x="${x0 + (col - 1) * dx}" y="40" text-anchor="middle" style="font:900 15px var(--ui);fill:#ffd83d">${col}</text>`;
+  LINHAS_BGA.forEach((L, r) => {
+    c += `<text x="${x0 - 30}" y="${y0 + r * dy + 6}" text-anchor="middle" style="font:900 16px var(--ui);fill:#ffd83d">${L}</text>`;
+    for (let col = 1; col <= 16; col++) {
+      const id = L + col, sel = op.sel === id, ok = op.mostra && op.certo === id, guia = op.guia && (L === op.guia[0] || String(col) === op.guia.slice(1));
+      c += `<g class="area${op.clicavel ? ' clicavel' : ''}" data-r="${id}"><circle cx="${x0 + (col - 1) * dx}" cy="${y0 + r * dy}" r="${sel || ok ? 11 : 8}" fill="${sel || ok ? '#ff8a00' : guia ? '#7fb3ff' : '#a9b6c3'}"/></g>`;
+    }
+  });
+  if (op.sel && /^[A-Z]\d+$/.test(op.sel)) c += `<text x="450" y="482" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">você escolheu: ${op.sel}</text>`;
+  return `<svg viewBox="0 0 900 500" class="mcirc mpinos" role="img" aria-label="Pinos do chip">${c}</svg>`;
+}
+window.__achar = () => estado.t.certo;
 // ---------- display de 7 segmentos ----------
 const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', A: 'abcefg', B: 'cdefg', C: 'adef', D: 'bcdeg', E: 'adefg', F: 'aefg' };
 const SEGP = { a: [-44, -96, 88, 20], b: [44, -86, 20, 82], c: [44, 6, 20, 82], d: [-44, 88, 88, 20], e: [-64, 6, 20, 82], f: [-64, -86, 20, 82], g: [-44, -10, 88, 20] };
@@ -756,6 +791,10 @@ function figPorta(tipo, a, b, oculta) {
     ${fio('M335,100 H450', sai)}${sai !== null ? em(495, 96, 1.1, ledArte(sai)) : `<text x="495" y="112" text-anchor="middle" class="mpergunta" style="font-size:48px">?</text>`}</svg>`;
 }
 function figura(nome) {
+  if (nome === 'placa') return desenharPlaca({ rotulos: true });
+  if (nome === 'placa-led') return desenharPlaca({ rotulos: false, ledOn: true });
+  if (nome === 'pinos') return desenharPinos({});
+  const pn = /^pino-([A-Z]\d+)$/.exec(nome); if (pn) return desenharPinos({ sel: pn[1], mostra: true, certo: pn[1] });
   const mq = /^maq-(\w+?)(?:-(\w+))?$/.exec(nome);
   if (mq && MAQ[mq[1]]) return desenharMaq({ maq: MAQ[mq[1]] }, { estado: mq[2] || MAQ[mq[1]].inicio });
   const rc = /^c4-([01]{4})$/.exec(nome);
@@ -973,6 +1012,19 @@ Object.assign(CENAS, {
   letreiro: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.letreiro()}</svg>`,
   salvar: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.salvar()}</svg>`,
 });
+// ---------- cenas do módulo 13 (a placa) ----------
+Object.assign(CAMADA, {
+  // do circuito na tela até a placa
+  caminho: () => `<rect width="900" height="380" rx="24" fill="#f4fbff"/>` + [['1. montar', 'o circuito na tela', '#2f80ed'], ['2. traduzir', 'vira bitstream (0 e 1)', '#8b4fd8'], ['3. mandar', 'pelo cabo USB', '#0097a7'], ['4. a FPGA', 'liga as chavinhas', '#148a32']].map(([t1, t2, cor], k) => aparece(0.3 + k * 0.6, `<g transform="translate(${125 + k * 215},170)"><rect x="-95" y="-70" width="190" height="140" rx="20" fill="#fff" stroke="${cor}" stroke-width="5"/><text y="-18" text-anchor="middle" style="font:900 24px var(--ui);fill:${cor}">${t1}</text><text y="22" text-anchor="middle" style="font:800 16px var(--ui);fill:#52749b">${t2}</text></g>${k < 3 ? `<path d="M${222 + k * 215},170 h20" stroke="#9fb6cc" stroke-width="6"/><path d="M${246 + k * 215},170 l-12,-9 v18z" fill="#9fb6cc"/>` : ''}`)).join('') + `<text x="450" y="330" text-anchor="middle" class="mrot" style="font-size:22px">do seu circuito até a placa</text>`,
+  // SRAM = lousa (apaga ao desligar), Flash = caderno (fica guardado)
+  sramflash: () => `<rect width="900" height="380" rx="24" fill="#f4fbff"/><g transform="translate(230,170)"><rect x="-170" y="-110" width="340" height="200" rx="14" fill="#fff" stroke="#52749b" stroke-width="8"/><g class="apaga"><text y="-30" text-anchor="middle" style="font:900 40px var(--ui);fill:#2f80ed">1 0 1 1</text><text y="20" text-anchor="middle" style="font:900 40px var(--ui);fill:#2f80ed">0 1 0 0</text></g><text y="135" text-anchor="middle" style="font:900 24px var(--ui);fill:#103765">SRAM = lousa</text><text y="162" text-anchor="middle" style="font:800 17px var(--ui);fill:#e0475a">desligou: apaga tudo</text></g>
+<g transform="translate(670,170)"><rect x="-130" y="-110" width="260" height="200" rx="10" fill="#fff6dd" stroke="#d97a00" stroke-width="6"/>${[0, 1, 2, 3, 4].map(k => `<path d="M-110,${-70 + k * 32} H110" stroke="#f3c48a" stroke-width="2"/>`).join('')}<text y="-30" text-anchor="middle" style="font:900 36px var(--ui);fill:#d97a00">1 0 1 1</text><text y="20" text-anchor="middle" style="font:900 36px var(--ui);fill:#d97a00">0 1 0 0</text><text y="135" text-anchor="middle" style="font:900 24px var(--ui);fill:#103765">Flash = caderno</text><text y="162" text-anchor="middle" style="font:800 17px var(--ui);fill:#148a32">desligou: continua lá</text></g>
+<style>.apaga{animation:apaga 4s infinite}@keyframes apaga{0%,50%{opacity:1}60%,90%{opacity:0}100%{opacity:1}}@media (prefers-reduced-motion:reduce){.apaga{animation:none}}</style>`,
+});
+Object.assign(CENAS, {
+  caminho: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.caminho()}</svg>`,
+  sramflash: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.sramflash()}</svg>`,
+});
 // ---------- cenas do módulo 11 (contadores) ----------
 Object.assign(CAMADA, {
   // contador de pessoas na mão (clicker): cada clique soma 1
@@ -1052,12 +1104,16 @@ function render() {
     const mao = (t.mao && estado.mexeu === 0) || estado.dica ? maoEm(ch.x + 10, ch.y + 20) : '';
     corpo = instr(t.instr) + `<div class="ppalco">${desenharCirc(estado.circ, { clicavel: true, zona: t.zona, mao })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${chs.every(n => n.botao) ? (toqueTela ? 'Toque nos botões' : 'Clique nos botões') : toqueTela ? 'Toque na chave' : chs.length > 1 ? 'Clique nas chaves' : `Clique na chave ou aperte ${kbd('Espaço')}`}</span>`);
+  } else if (t.tipo === 'achar') {
+    const op = { clicavel: !estado.resp, sel: estado.sel, certo: t.certo, mostra: estado.resp === 'ok', rotulos: t.rotulos, guia: t.guia, ledOn: t.ledOn };
+    corpo = instr(t.instr) + `<div class="ppalco">${t.modo === 'pinos' ? desenharPinos(op) : desenharPlaca(op)}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} ${t.modo === 'pinos' ? 'no pino' : 'na peça da placa'}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
   } else if (t.tipo === 'escolha') {
     corpo = instr(t.instr) + `<div class="ppalco plado">${estado.circ ? `<div class="pmini">${desenharCirc(estado.circ, { esconde: t.esconde })}</div>` : t.figura ? `<div class="pmini">${figura(t.figura)}</div>` : ''}<div class="pops">${t.ops.map(([rot, fig], k) =>
       `<button class="pop${estado.sel === k ? ' sel' : ''}" data-k="${k}">${fig !== 'txt' ? `<span class="popfig">${figura(fig)}</span>` : ''}<b>${rot}</b></button>`).join('')}</div></div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque numa resposta' : 'Clique numa resposta'}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
   } else if (t.tipo === 'simnao') {
-    corpo = instr(t.instr) + `<div class="ppalco plado"><div class="pmini">${desenharCirc(estado.circ, { zona: t.zona, esconde: t.esconde })}</div><div class="pops col">${[['SIM', '↑', true], ['NÃO', '↓', false]].map(([rot, k, v]) =>
+    corpo = instr(t.instr) + `<div class="ppalco plado"><div class="pmini">${estado.circ ? desenharCirc(estado.circ, { zona: t.zona, esconde: t.esconde }) : figura(t.figura)}</div><div class="pops col">${[['SIM', '↑', true], ['NÃO', '↓', false]].map(([rot, k, v]) =>
       `<button class="pop sn${estado.sel === v ? ' sel' : ''}" data-v="${v}"><b>${rot}</b></button>`).join('')}</div></div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque em SIM ou NÃO' : `Aperte ${kbd('↑')} para SIM ou ${kbd('↓')} para NÃO`}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
   } else if (t.tipo === 'lampadas') {
@@ -1142,6 +1198,7 @@ function verificar() {
   const t = estado.t;
   if (t.tipo === 'escolha' && estado.sel !== null) responder(estado.sel === t.certa);
   else if (t.tipo === 'simnao' && estado.sel !== null) responder(estado.sel === t.certa);
+  else if (t.tipo === 'achar' && estado.sel !== null) responder(estado.sel === t.certo);
   else if (t.tipo === 'lampadas' || t.tipo === 'conta') responder(estado.lamp.reduce((s, v, i) => s + v * 2 ** (estado.lamp.length - 1 - i), 0) === t.alvo);
   else if (t.tipo === 'freq') responder(estado.hz === t.alvo);
   else if (t.tipo === 'seg') { const certo = SEG[t.d]; responder(estado.seg.size === certo.length && [...certo].every(k => estado.seg.has(k))); }
@@ -1296,6 +1353,7 @@ function ligarTela() {
   app.querySelectorAll('.memo-pulso.clicavel').forEach(g => g.addEventListener('click', () => acaoMemo(estado.t.clock ? 'clock' : 'pulso')));
   app.querySelectorAll('.rpulso.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('p')));
   app.querySelectorAll('.rd.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('d' + g.dataset.i)));
+  app.querySelectorAll('.area.clicavel').forEach(g => g.addEventListener('click', () => { if (estado.resp) return; tocar('clique'); estado.sel = g.dataset.r; render(); }));
   app.querySelectorAll('.mentr.clicavel').forEach(g => g.addEventListener('click', () => acaoMaq(g.dataset.e)));
   app.querySelectorAll('.rreset.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('r')));
   app.querySelectorAll('.rent.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('e')));
