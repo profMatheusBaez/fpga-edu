@@ -166,3 +166,48 @@ body.micro{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-
 @keyframes gira{to{transform:rotate(360deg)}}.mentr.clicavel{cursor:pointer}.mentr.clicavel:hover rect{filter:brightness(1.1)}.estado-on circle{animation:estpulsa 1.2s ease-in-out infinite}@keyframes estpulsa{50%{stroke-width:11px}}@media (prefers-reduced-motion:reduce){.estado-on circle{animation:none}}
 .area.clicavel{cursor:pointer}.area.clicavel:hover rect:first-child,.area.clicavel:hover circle{stroke:#ffcc13;stroke-width:4px}
 .mcirc.mplaca,.mcirc.mpinos{width:min(92vw,1100px);max-height:64vh}.pfig .mcirc.mplaca,.pfig .mcirc.mpinos{max-height:46vh}
+/* tela "codigo" (módulo 14): o Verilog ao lado do teste */
+.pcodwrap{display:flex;gap:32px;align-items:center;justify-content:center;flex-wrap:wrap}
+.pcodcol{display:flex;flex-direction:column;gap:18px;align-items:stretch}
+.pcod{background:#1e2a3a;border-radius:20px;padding:16px 22px 18px;color:#e8f0f8;box-shadow:0 8px 24px #10376522;min-width:min(560px,92vw)}
+.pcodtit{font:800 15px var(--ui);color:#9fb6cc;margin:0 0 8px 4px}
+.pcodl{list-style:none;margin:0;padding:0;font:600 25px/1.45 ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace}
+.pcodl .cl{display:grid;grid-template-columns:104px auto 1fr;align-items:center;gap:10px;padding:3px 10px 3px 0;border-radius:10px;border-left:7px solid var(--zc,transparent)}
+.pcodl .cl code{font:inherit;white-space:pre;color:#e8f0f8}
+.pcodl .cl.clicavel{cursor:pointer}.pcodl .cl.clicavel:hover{background:#ffffff14}
+.pcodl .cl.sel{background:#ff8a0033;outline:3px solid #ff8a00}
+.pcodl .cl.ok{background:#1fa46333;outline:3px solid #33d17a}
+.cztag{font:900 12px var(--ui);letter-spacing:.04em;color:#fff;justify-self:start;margin-left:8px;padding:3px 9px;border-radius:9px;background:var(--zc,transparent)}
+.cztag:empty{padding:0}
+.ckw{color:#d6a8ff;font-weight:800}.cnum{color:#ffcb6b;font-style:normal}.ccom{color:#7f8ea3}
+.cnota{font:700 15px var(--ui);color:#9fb6cc;white-space:nowrap}
+.clac{display:inline-block;min-width:1.6em;text-align:center;background:#ffd83d;color:#103765;border-radius:8px;padding:0 8px;font-weight:900}
+.clac.vazia{background:transparent;color:#ffd83d;outline:3px dashed #ffd83d;outline-offset:-3px}
+.pcodops{display:flex;gap:14px;justify-content:center}
+.pcop{min-width:96px;padding:14px 22px;border-radius:16px;border:3px solid #d6e2ee;background:#fff;color:#103765;font:900 30px ui-monospace,Consolas,Menlo,monospace;box-shadow:0 5px 0 #d6e2ee;cursor:pointer}
+.pcop.sel{border-color:#2f80ed;background:#e8f1ff;box-shadow:0 5px 0 #2f80ed}
+.pcodsim{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pcodleg{font:800 15px var(--ui);color:#52749b}
+.mcodsim{width:min(40vw,540px);height:auto}
+.mcodsim .clicavel{cursor:pointer}.mcodsim .csw.clicavel:hover rect,.mcodsim .cpulso.clicavel:hover rect{filter:brightness(1.06)}
+.cled-on{filter:drop-shadow(0 0 14px #ffd83d)}
+.pcodfig{gap:20px}.pcodfig .pcod{min-width:0}.pcodfig .pcodl{font-size:19px}.pcodfig .mcodsim{width:min(30vw,420px)}
+.pcodsimb{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pcodsimb div{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid #e3d6fb;border-radius:14px;padding:10px 16px}
+.pcodsimb code{font:900 48px ui-monospace,Consolas,monospace;color:#5b2fa8;min-width:34px;text-align:center}
+.pcodsimb span{font:800 21px var(--ui);color:#103765}
+@media (max-width:760px){
+  .pcodwrap{gap:14px}.pcod{min-width:0;padding:12px 12px 14px}.pcodl{font-size:15px}
+  .pcodl .cl{grid-template-columns:62px 1fr;gap:6px}.pcodl .cl .cnota{grid-column:2;white-space:normal;font-size:12px}
+  .cztag{font-size:9px;padding:2px 5px;margin-left:3px}
+  .mcodsim{width:88vw}.pcop{min-width:70px;font-size:24px;padding:10px 14px}
+  .pcodfig .pcodl{font-size:13px}.pcodfig .mcodsim{width:80vw}
+}
+.pcod.semz .cl{grid-template-columns:auto 1fr;gap:0 10px;padding-left:10px}.pcod.semz .cztag{display:none}
+@media (max-width:760px){.pcod.semz .cl{grid-template-columns:auto;padding-left:6px}.pcod.semz .cl .cnota{grid-column:1}}
+
+.petq code{text-transform:none;font:800 1em ui-monospace,Consolas,Menlo,monospace;letter-spacing:0}
+.pcartao .pcodfig .pcodl{font-size:15px}.pcartao .pcodfig .pcodtit{display:none}.pcartao .pcodfig .mcodsim{width:min(22vw,320px)}.pcartao .pcodfig .pcod{padding:12px 16px}
+.pcodsim.so-ver{opacity:.75}
+@media (max-width:760px){.pcodsim.so-ver{display:none}.pcodwrap .pcodsim{order:-1}.mcodsim{width:76vw}.pcartao .pcodfig .mcodsim{width:60vw}.pcartao .pcodfig .pcodl{font-size:12px}}
+@media (max-width:760px){.m-lacuna .cnota,.m-testar .cnota{display:none}.m-lacuna .pcodl,.m-testar .pcodl{line-height:1.3}}

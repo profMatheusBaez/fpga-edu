@@ -9,6 +9,7 @@ import { MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C } from './licoes-tabel
 import { MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA } from './licoes-somador.js';
 import { MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA } from './licoes-registro.js';
 import { MAQ } from './maquinas.js';
+import { COD, MODULO_VMOD, MODULO_VASSIGN, MODULO_VALWAYS, MODULO_VPISCA } from './licoes-verilog.js';
 import { MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA } from './licoes-placa.js';
 import { MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA } from './licoes-estados.js';
 import { MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA } from './licoes-contador.js';
@@ -20,7 +21,7 @@ import { MODULO_BIT } from './licoes-bit.js';
 import { MODULO_AND, MODULO_OR, MODULO_XOR } from './licoes-portas.js';
 import { MODULO_BIN, MODULO_MEM } from './licoes-tempo.js';
 const UNIDADES = [MODULO_BIT, MODULO_NOT, MODULO_AND, MODULO_OR, MODULO_XOR];
-const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST, MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA, MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA, MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA, MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA];
+const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST, MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA, MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA, MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA, MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA, MODULO_VMOD, MODULO_VASSIGN, MODULO_VALWAYS, MODULO_VPISCA];
 import { tocar, sons, alternarMudo } from './sons.js';
 
 const $ = s => document.querySelector(s);
@@ -62,7 +63,7 @@ const MODULOS = [
   { id: 'contador', titulo: 'Contadores e divisor de clock', txt: 'Como 27 milhões de pulsos viram uma piscada por segundo.', unidades: [MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA] },
   { id: 'estados', titulo: 'Máquina de estados', txt: 'O semáforo: um passo depois do outro.', unidades: [MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA] },
   { id: 'placa', titulo: 'Conhecendo a Tang Primer 20K', txt: 'A placa, os pinos e a diferença entre SRAM e Flash.', unidades: [MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA] },
-  { id: 'verilog', titulo: 'Do circuito ao código', txt: 'Ler o Verilog de cada bloco que você já montou.', breve: true },
+  { id: 'verilog', titulo: 'Do circuito ao código', txt: 'Ler o Verilog: o circuito escrito com palavras.', unidades: [MODULO_VMOD, MODULO_VASSIGN, MODULO_VALWAYS, MODULO_VPISCA] },
   { id: 'cpu', titulo: 'Projeto final: a CPU', txt: 'Juntar tudo e montar um processador de verdade.', breve: true },
 ].map((m, i) => ({ cor: BREVE[m.id] ? BREVE[m.id][1] : '#8b4fd8', fundo: BREVE[m.id] ? BREVE[m.id][2] : '#f1ecfb', ...m, tag: `MÓDULO ${i + 1}` }));
 const capaDe = m => CAPAS[m.id] ? CAPAS[m.id]() : capaBreve(...BREVE[m.id]);
@@ -434,6 +435,71 @@ function desenharPinos(op = {}) {
   return `<svg viewBox="0 0 900 500" class="mcirc mpinos" role="img" aria-label="Pinos do chip">${c}</svg>`;
 }
 window.__achar = () => estado.t.certo;
+// ---------- tela "codigo": o Verilog ao lado do circuito (módulo 14) ----------
+const ZCOD = { e: ZONA.entrada, r: ZONA.regra, s: ZONA.saida };
+const NOME_OP = { '&': 'E (AND)', '|': 'OU (OR)', '^': 'OU exclusivo (XOR)', '~': 'NÃO (NOT)' };
+const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const PALAVRAS = /\b(module|endmodule|input|output|wire|reg|assign|always|posedge|IO_LOC)\b/g;
+function corCodigo(txt, lac) {
+  const partes = txt.split('▢').map(p => { const [cod, com] = p.split('//'); return escHtml(cod).replace(PALAVRAS, '<b class="ckw">$1</b>').replace(/(\[\d+(?::\d+)?\]|\b\d+\b)/g, '<i class="cnum">$1</i>') + (com !== undefined ? `<span class="ccom">//${escHtml(com)}</span>` : ''); });
+  return partes.join(`<span class="clac${lac ? '' : ' vazia'}">${lac ? escHtml(lac) : '?'}</span>`);
+}
+function cartaoCodigo(cod, op = {}) {
+  const certos = [].concat(op.certo ?? []);
+  const algumaZ = cod.linhas.some(([, z], i) => z && (op.zonas || (op.mostra && certos.includes(i))));
+  return `<div class="pcod${op.clicavel ? ' clicavel' : ''}${algumaZ ? '' : ' semz'}"><div class="pcodtit">${cod.titulo || 'código Verilog (o circuito escrito com palavras)'}</div><ol class="pcodl">${cod.linhas.map(([txt, z, nota], i) => {
+    const sel = op.sel === i, ok = op.mostra && certos.includes(i), mostraZ = z && (op.zonas || ok), Z = ZCOD[z];
+    return `<li class="cl${op.clicavel ? ' clicavel' : ''}${sel ? ' sel' : ''}${ok ? ' ok' : ''}" data-l="${i}" ${mostraZ ? `style="--zc:${Z.cor}"` : ''} ${op.clicavel ? 'role="button" tabindex="0"' : ''}><span class="cztag">${mostraZ ? Z.nome.replace(' (lógica)', '') : ''}</span><code>${corCodigo(txt, op.lac)}</code>${nota && op.notas ? `<span class="cnota">← ${nota}</span>` : ''}</li>`;
+  }).join('')}</ol></div>`;
+}
+const valorExpr = (expr, v) => { try { return Function(...Object.keys(v), `return (${expr}) & 1`)(...Object.values(v)) & 1; } catch { return 0; } };
+function simCodigo(sim, st, lac, op = {}) {
+  const fio = (x1, y1, x2, y2, on) => `<path d="M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}" fill="none" stroke="${on ? '#f5b700' : '#c9d3de'}" stroke-width="7" stroke-linecap="round"/>`;
+  const led = (x, y, on, rot) => `<circle cx="${x}" cy="${y}" r="38" fill="${on ? '#ffd83d' : '#e9eef3'}" stroke="${on ? '#e6a800' : '#a9b6c3'}" stroke-width="5" ${on ? 'class="cled-on"' : ''}/><text x="${x}" y="${y + 70}" text-anchor="middle" style="font:900 19px var(--ui);fill:#103765">${rot} = ${on ? 1 : 0}</text>`;
+  let c = faixaZona(10, 160, 10, 330, 'entrada') + faixaZona(170, 380, 10, 330, 'regra', 'REGRA') + faixaZona(390, 530, 10, 330, 'saida');
+  const ativo = op.clicavel ? ' clicavel' : '';
+  if (sim.tipo === 'cont') {
+    const n = sim.n || 4, bit = String(sim.bit).includes('▢') ? (lac === null ? null : Number(lac)) : Number(sim.bit), v = st.cont, out = bit === null ? 0 : (v >> bit) & 1;
+    c += `<g class="cpulso${ativo}" role="button" tabindex="0"><rect x="30" y="130" width="110" height="74" rx="16" fill="#ff8a00" stroke="#c96a00" stroke-width="4"/><text x="85" y="176" text-anchor="middle" style="font:900 22px var(--ui);fill:#fff">PULSO</text></g><text x="85" y="236" text-anchor="middle" style="font:800 15px var(--ui);fill:#52749b">clk (o clock)</text><text x="85" y="258" text-anchor="middle" style="font:800 15px var(--ui);fill:#52749b">pulsos: ${st.pulsos}</text>`;
+    c += fio(140, 167, 190, 167, false);
+    const w = 160 / n;
+    for (let k = n - 1; k >= 0; k--) { const x = 195 + (n - 1 - k) * w, b = (v >> k) & 1, liga = k === bit;
+      c += `<rect x="${x}" y="130" width="${w - 6}" height="60" rx="8" fill="${b ? '#ffd83d' : '#fff'}" stroke="${liga ? '#ff8a00' : '#8b4fd8'}" stroke-width="${liga ? 6 : 3}"/><text x="${x + (w - 6) / 2}" y="171" text-anchor="middle" style="font:900 26px var(--mono,monospace);fill:#103765">${b}</text><text x="${x + (w - 6) / 2}" y="212" text-anchor="middle" style="font:800 13px var(--ui);fill:${liga ? '#d96a00' : '#6b5a8f'}">[${k}]</text>`; }
+    c += `<text x="275" y="110" text-anchor="middle" style="font:900 20px var(--ui);fill:#5b2fa8">cont = ${v}</text><text x="275" y="262" text-anchor="middle" style="font:800 14px var(--ui);fill:#6b5a8f">cada pulso: mais 1</text>`;
+    c += fio(355, bit === null ? 160 : 160, 422, 160, out) + led(462, 160, out, 'led');
+    if (bit === null) c += `<text x="462" y="290" text-anchor="middle" style="font:800 14px var(--ui);fill:#d96a00">escolha o bit</text>`;
+    return `<svg viewBox="0 0 540 340" class="mcodsim" role="img" aria-label="Teste do código">${c}</svg>`;
+  }
+  const ents = sim.ent, expr = sim.expr.includes('▢') ? (lac === null ? null : sim.expr.replace('▢', lac)) : sim.expr, out = expr === null ? 0 : valorExpr(expr, st.v);
+  const ys = ents.map((_, k) => 170 + (k - (ents.length - 1) / 2) * (ents.length > 2 ? 86 : 100));
+  ents.forEach((nm, k) => { const b = st.v[nm];
+    c += `<g class="csw${ativo}" data-v="${nm}" role="button" tabindex="0"><rect x="28" y="${ys[k] - 32}" width="114" height="64" rx="16" fill="${b ? '#ffd83d' : '#fff'}" stroke="${b ? '#e6a800' : '#a9b6c3'}" stroke-width="4"/><text x="85" y="${ys[k] + 9}" text-anchor="middle" style="font:900 24px var(--ui);fill:#103765">${nm} = ${b}</text></g>` + fio(142, ys[k], 190, 170 + (k - (ents.length - 1) / 2) * 30, b); });
+  const mostra = expr === null ? sim.expr.replace('▢', '?') : expr, nome = Object.keys(NOME_OP).filter(s => mostra.includes(s));
+  c += `<rect x="190" y="110" width="170" height="120" rx="16" fill="#fff" stroke="#8b4fd8" stroke-width="4"/><text x="275" y="${nome.length === 1 ? 166 : 178}" text-anchor="middle" style="font:900 ${mostra.length > 9 ? 17 : 28}px var(--mono,monospace);fill:#5b2fa8">${escHtml(mostra)}</text>${nome.length === 1 ? `<text x="275" y="200" text-anchor="middle" style="font:800 15px var(--ui);fill:#6b5a8f">${NOME_OP[nome[0]]}</text>` : ''}`;
+  c += fio(360, 170, 422, 160, out) + led(462, 160, out, 'led');
+  return `<svg viewBox="0 0 540 340" class="mcodsim" role="img" aria-label="Teste do código">${c}</svg>`;
+}
+function telaCodigo(t) {
+  const lac = t.modo === 'lacuna' ? estado.sel : null;
+  const op = { clicavel: t.modo === 'linha' && !estado.resp, sel: t.modo === 'linha' ? estado.sel : null, certo: t.certo, mostra: estado.resp === 'ok' || (t.modo === 'linha' && estado.dica), zonas: t.zonas, notas: t.notas !== false, lac };
+  const ops = t.modo === 'lacuna' ? `<div class="pcodops">${t.ops.map(o => `<button class="pcop${estado.sel === o ? ' sel' : ''}" data-o="${escHtml(o)}" ${estado.resp ? 'disabled' : ''}>${escHtml(o)}</button>`).join('')}</div>` : '';
+  return `<div class="ppalco pcodwrap m-${t.modo}"><div class="pcodcol">${cartaoCodigo(t.cod, op)}${ops}</div>${t.cod.sim ? `<div class="pcodsim${t.modo === 'linha' ? ' so-ver' : ''}">${simCodigo(t.cod.sim, estado.cod, lac, { clicavel: t.modo !== 'linha' && (!estado.resp || estado.resp === 'ok') })}${t.modo === 'linha' ? '' : `<span class="pcodleg">teste aqui: ${t.cod.sim.tipo === 'cont' ? 'dê pulsos' : 'clique nos botões'}</span>`}</div>` : ''}</div>`;
+}
+function mexerSimCod(nome) {
+  const t = estado.t, st = estado.cod; if (estado.resp === 'erro' || estado.bloqueio) return;
+  if (nome === 'pulso') { st.cont = (st.cont + 1) % 2 ** (t.cod.sim.n || 4); st.pulsos++; tocar('tique'); } else { st.v[nome] ^= 1; tocar(st.v[nome] ? 'liga' : 'desliga'); }
+  if (t.modo === 'testar' && !estado.resp && t.alvo(st, ledCod())) { render(); estado.bloqueio = true; setTimeout(() => { estado.bloqueio = false; if (estado.t === t) responder(true); }, 450); return; }
+  render();
+}
+function ledCod() {
+  const t = estado.t, sim = t.cod.sim, st = estado.cod, lac = t.modo === 'lacuna' ? estado.sel : null; if (!sim) return 0;
+  if (sim.tipo === 'cont') { const b = String(sim.bit).includes('▢') ? lac : sim.bit; return b === null ? 0 : (st.cont >> Number(b)) & 1; }
+  const e = sim.expr.includes('▢') ? (lac === null ? null : sim.expr.replace('▢', lac)) : sim.expr; return e === null ? 0 : valorExpr(e, st.v);
+}
+window.__codigo = () => { const t = estado.t, sim = t.cod.sim, r = { modo: t.modo, certo: [].concat(t.certo)[0] };
+  if (t.modo === 'testar' && sim.tipo === 'cont') { const n = 2 ** (sim.n || 4); for (let k = 1; k <= n; k++) { const c = (estado.cod.cont + k) % n; if (t.alvo({ ...estado.cod, cont: c }, (c >> Number(sim.bit)) & 1)) { r.pulsos = k; break; } } }
+  else if (t.modo === 'testar') for (let m = 0; m < 2 ** sim.ent.length; m++) { const v = Object.fromEntries(sim.ent.map((n, k) => [n, (m >> k) & 1])); if (t.alvo({ ...estado.cod, v }, valorExpr(sim.expr, v))) { r.mudar = sim.ent.filter(n => v[n] !== estado.cod.v[n]); break; } }
+  return r; };
 // ---------- display de 7 segmentos ----------
 const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', A: 'abcefg', B: 'cdefg', C: 'adef', D: 'bcdeg', E: 'adefg', F: 'aefg' };
 const SEGP = { a: [-44, -96, 88, 20], b: [44, -86, 20, 82], c: [44, 6, 20, 82], d: [-44, 88, 88, 20], e: [-64, 6, 20, 82], f: [-64, -86, 20, 82], g: [-44, -10, 88, 20] };
@@ -794,6 +860,8 @@ function figura(nome) {
   if (nome === 'placa') return desenharPlaca({ rotulos: true });
   if (nome === 'placa-led') return desenharPlaca({ rotulos: false, ledOn: true });
   if (nome === 'pinos') return desenharPinos({});
+  const cf = /^cod(circ)?-([a-z0-9]+)$/.exec(nome); if (cf && COD[cf[2]]) { const cd = COD[cf[2]]; return `<div class="pcodwrap pcodfig">${cartaoCodigo(cd, { zonas: true, notas: !cf[1] })}${cf[1] && cd.sim ? `<div class="pcodsim">${simCodigo(cd.sim, { v: Object.fromEntries((cd.sim.ent || []).map(n => [n, 1])), cont: 5, pulsos: 5 }, cd.sim.lacFig ?? null)}</div>` : ''}</div>`; }
+  if (nome === 'simbolos') return `<div class="pcodsimb">${Object.entries(NOME_OP).map(([s, n]) => `<div><code>${escHtml(s)}</code><span>${n}</span></div>`).join('')}</div>`;
   const pn = /^pino-([A-Z]\d+)$/.exec(nome); if (pn) return desenharPinos({ sel: pn[1], mostra: true, certo: pn[1] });
   const mq = /^maq-(\w+?)(?:-(\w+))?$/.exec(nome);
   if (mq && MAQ[mq[1]]) return desenharMaq({ maq: MAQ[mq[1]] }, { estado: mq[2] || MAQ[mq[1]].inicio });
@@ -1076,7 +1144,7 @@ function tela() {
   clearInterval(relogio); relogio = null;
   estado.lamp = t.bits ? Array(t.bits).fill(0) : null; estado.mem = { dado: 0, q: 0, n: 0, pulsos: 0, auto: false, ...(t.inicio && typeof t.inicio === 'object' ? t.inicio : {}) };
   if (t.tipo === 'chat') [[600, 'tecla'], [1300, 'tecla'], [1900, 'brilho']].forEach(([ms, som]) => setTimeout(() => { if (estado && estado.t === t && !estado.enviado) tocar(som); }, ms));
-  estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'reg') { const i = t.inicio || {}; estado.reg = { d: [...(i.d || '0'.repeat(t.n))].map(Number), q: [...(i.q || '0'.repeat(t.n))].map(Number), load: i.load || 0, ent: i.ent || 0, hist: [], pulsos: 0, bate: false }; estado.solK = 0; } if (t.tipo === 'maq') { estado.maq = { estado: (t.inicio || t.maq.inicio), hist: [], passos: 0, nada: null, ultSeta: null }; estado.solK = 0; } if (t.tipo === 'conta' && t.passo) estado.cp = { j: t.n, vai: [], res: Array(t.bits).fill(null), erroCol: false }; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
+  estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'reg') { const i = t.inicio || {}; estado.reg = { d: [...(i.d || '0'.repeat(t.n))].map(Number), q: [...(i.q || '0'.repeat(t.n))].map(Number), load: i.load || 0, ent: i.ent || 0, hist: [], pulsos: 0, bate: false }; estado.solK = 0; } if (t.tipo === 'maq') { estado.maq = { estado: (t.inicio || t.maq.inicio), hist: [], passos: 0, nada: null, ultSeta: null }; estado.solK = 0; } if (t.tipo === 'conta' && t.passo) estado.cp = { j: t.n, vai: [], res: Array(t.bits).fill(null), erroCol: false }; if (t.tipo === 'codigo') estado.cod = { v: Object.fromEntries(((t.cod.sim && t.cod.sim.ent) || []).map(n => [n, (t.inicio && t.inicio[n]) || 0])), cont: (t.inicio && t.inicio.cont) || 0, pulsos: 0 }; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
   render();
 }
 // tabela verdade: 2 ou 3 entradas, linhas na ordem da contagem binária
@@ -1108,6 +1176,9 @@ function render() {
     const op = { clicavel: !estado.resp, sel: estado.sel, certo: t.certo, mostra: estado.resp === 'ok', rotulos: t.rotulos, guia: t.guia, ledOn: t.ledOn };
     corpo = instr(t.instr) + `<div class="ppalco">${t.modo === 'pinos' ? desenharPinos(op) : desenharPlaca(op)}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} ${t.modo === 'pinos' ? 'no pino' : 'na peça da placa'}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
+  } else if (t.tipo === 'codigo') {
+    corpo = instr(t.instr) + telaCodigo(t);
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${t.modo === 'linha' ? `${toqueTela ? 'Toque' : 'Clique'} na linha certa do código` : t.modo === 'lacuna' ? `Escolha o que vai no espaço amarelo${t.cod.sim ? ' e teste ao lado' : ''}` : t.dicaRod || (t.cod.sim.tipo === 'cont' ? `Clique no PULSO ou aperte ${kbd('Espaço')}` : 'Clique nos botões da ENTRADA')}</span>` + (t.modo === 'testar' ? '' : botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null)));
   } else if (t.tipo === 'escolha') {
     corpo = instr(t.instr) + `<div class="ppalco plado">${estado.circ ? `<div class="pmini">${desenharCirc(estado.circ, { esconde: t.esconde })}</div>` : t.figura ? `<div class="pmini">${figura(t.figura)}</div>` : ''}<div class="pops">${t.ops.map(([rot, fig], k) =>
       `<button class="pop${estado.sel === k ? ' sel' : ''}" data-k="${k}">${fig !== 'txt' ? `<span class="popfig">${figura(fig)}</span>` : ''}<b>${rot}</b></button>`).join('')}</div></div>`;
@@ -1199,6 +1270,7 @@ function verificar() {
   if (t.tipo === 'escolha' && estado.sel !== null) responder(estado.sel === t.certa);
   else if (t.tipo === 'simnao' && estado.sel !== null) responder(estado.sel === t.certa);
   else if (t.tipo === 'achar' && estado.sel !== null) responder(estado.sel === t.certo);
+  else if (t.tipo === 'codigo' && estado.sel !== null) responder([].concat(t.certo).includes(estado.sel));
   else if (t.tipo === 'lampadas' || t.tipo === 'conta') responder(estado.lamp.reduce((s, v, i) => s + v * 2 ** (estado.lamp.length - 1 - i), 0) === t.alvo);
   else if (t.tipo === 'freq') responder(estado.hz === t.alvo);
   else if (t.tipo === 'seg') { const certo = SEG[t.d]; responder(estado.seg.size === certo.length && [...certo].every(k => estado.seg.has(k))); }
@@ -1354,6 +1426,10 @@ function ligarTela() {
   app.querySelectorAll('.rpulso.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('p')));
   app.querySelectorAll('.rd.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('d' + g.dataset.i)));
   app.querySelectorAll('.area.clicavel').forEach(g => g.addEventListener('click', () => { if (estado.resp) return; tocar('clique'); estado.sel = g.dataset.r; render(); }));
+  app.querySelectorAll('.cl.clicavel').forEach(g => g.addEventListener('click', () => { if (estado.resp) return; tocar('clique'); estado.sel = Number(g.dataset.l); render(); }));
+  app.querySelectorAll('.pcop').forEach(b => b.addEventListener('click', () => { if (estado.resp) return; tocar('clique'); estado.sel = b.dataset.o; render(); }));
+  app.querySelectorAll('.csw.clicavel').forEach(g => g.addEventListener('click', () => mexerSimCod(g.dataset.v)));
+  app.querySelectorAll('.cpulso.clicavel').forEach(g => g.addEventListener('click', () => mexerSimCod('pulso')));
   app.querySelectorAll('.mentr.clicavel').forEach(g => g.addEventListener('click', () => acaoMaq(g.dataset.e)));
   app.querySelectorAll('.rreset.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('r')));
   app.querySelectorAll('.rent.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('e')));
@@ -1394,6 +1470,7 @@ document.addEventListener('keydown', e => {
   }
   if (t.tipo === 'tabela' && /^[1-8]$/.test(e.key) && Number(e.key) <= estado.tab.length) mexerCelula(Number(e.key) - 1);
   if (t.tipo === 'reg') { if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); acaoReg('p'); } else if (t.modo === 'desloca' && e.key === '1') acaoReg('e'); else if (/^[1-8]$/.test(e.key)) acaoReg('d' + (Number(e.key) - 1)); else if (t.modo === 'carga' && (e.key === 'l' || e.key === 'L')) acaoReg('l'); }
+  if (t.tipo === 'codigo' && t.cod.sim && t.cod.sim.tipo === 'cont' && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); mexerSimCod('pulso'); }
   if (t.tipo === 'freq' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); mexerHz(e.key === 'ArrowUp' ? 1 : -1); }
   if (t.tipo === 'seg' && t.letras && /^[a-g]$/.test(e.key)) mexerSeg(e.key);
   if (t.tipo === 'calc') { if (/^[1-9]$/.test(e.key)) { const k = Number(e.key) - 1; k < t.n ? mexerCalc('a', k) : mexerCalc('b', k - t.n); } else if (t.modo === 'ula' && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); mexerCalc('op'); } }
