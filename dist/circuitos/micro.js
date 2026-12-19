@@ -106,7 +106,7 @@ function pinos(n) {
   if (n.tipo === 'not') return { entras: [[n.x - 48 * s, n.y]], sai: [n.x + 48 * s, n.y] };
   if (n.tipo === 'bloco') { const B = BLOCOS[n.bloco], h = blocoH(n), w = n.w || 170, col = (k, m) => n.y - h / 2 + (h / m) * (k + 0.5); const sais = B.sais.map((_, k) => [n.x + w / 2, col(k, B.sais.length)]); return { entras: B.ents.map((_, k) => [n.x - w / 2, col(k, B.ents.length)]), sai: sais[0], sais }; }
   if (n.tipo === 'porta') return { entras: [[n.x - 48 * s, n.y - 22 * s], [n.x - 48 * s, n.y + 22 * s]], sai: [n.x + (['nand', 'nor', 'xnor'].includes(n.porta) ? 60 : 48) * s, n.y] };
-  if (n.tipo === 'display') return { entras: [0, 1, 2, 3].map(k => [n.x - 95, n.y - 96 + k * 64]) };
+  if (n.tipo === 'display') return { entras: [0, 1, 2, 3].map(k => [n.caixa ? 395 : n.x - 95, n.y - 96 + k * 64]) };
   return { entras: [[n.x - 46 * (n.s || 1), n.y]] };
 }
 const blocoH = n => n.h || Math.min(250, Math.max(BLOCOS[n.bloco].ents.length, BLOCOS[n.bloco].sais.length) * 62 + 30);
@@ -160,6 +160,7 @@ function desenharCirc(circ, op = {}) {
     if (n.tipo === 'chave') { const cl = op.clicavel && !n.fixa; c += `<g class="no-chave${cl ? ' clicavel' : ''}" data-id="${n.id}" tabindex="${cl ? 0 : -1}" role="button" aria-label="Chave em ${n.v}" ${n.fixa ? 'opacity=".6"' : ''}>${em(n.x, n.y, 1.25 * s, `<rect x="-52" y="-46" width="104" height="92" rx="20" fill="transparent"/>` + chaveArte(n.v))}</g>` + (n.rotulo ? n.soRotulo ? `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo}</text>` : s < 1 ? `<text x="${n.x - 62 * s - 6}" y="${n.y + 7}" text-anchor="end" class="mrot" style="font-size:17px">${n.rotulo}</text>` : `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo} = ${n.v}</text>` : ''); }
     else if (n.tipo === 'porta') c += em(n.x, n.y, s, `<rect x="-48" y="-44" width="96" height="88" rx="16" fill="#fff" stroke="${COR[n.porta]}" stroke-width="3"/>` + em(-2, 0, 1.5, simbolo(n.porta, COR[n.porta])) + `<text y="64" text-anchor="middle" class="mrot" style="fill:${COR[n.porta]}">${NOME[n.porta]}</text>`);
     else if (n.tipo === 'display') { const v = val[n.id], pn = pinos(n);
+      if (n.caixa) { const acesos = SEG[DIG(v)]; c += `<rect x="395" y="${n.y - 125}" width="150" height="250" rx="18" fill="#263445" stroke="#52749b" stroke-width="4"/><text x="470" y="${n.y + 115}" text-anchor="middle" style="font:800 12px var(--ui);fill:#cfe2f3">DECODIFICADOR</text>` + [...'abcdefg'].map((k, i) => { const y = n.y - 105 + i * 34, on = acesos.includes(k); return `<path d="M545,${y} H${n.x - 80}" stroke="${on ? '#ff3b3b' : '#9fb6cc'}" stroke-width="${on ? 4 : 2.5}"/><text x="555" y="${y - 5}" style="font:800 13px var(--ui);fill:${on ? '#ff3b3b' : '#9fb6cc'}">${k}</text>`; }).join(''); }
       c += `<rect x="${n.x - 80}" y="${n.y - 130}" width="160" height="246" rx="18" fill="#1d1414" stroke="#52749b" stroke-width="4"/>` + em(n.x, n.y - 8, 0.95, desenharSeg(new Set(SEG[DIG(v)]), {})) + `<text x="${n.x}" y="${n.y + 150}" text-anchor="middle" class="mrot">= ${v}</text>` +
         pn.entras.map((q, k) => `<text x="${q[0] + 20}" y="${q[1] + 6}" style="font:800 14px var(--ui);fill:#d97a00">${[8, 4, 2, 1][k]}</text>`).join(''); }
     else if (n.tipo === 'bloco') { const B = BLOCOS[n.bloco], h = blocoH(n), w = n.w || 170, pn = pinos(n);
@@ -248,10 +249,10 @@ function desenharCalc(n, A, B, op = {}) {
     c += `<text x="${(xs[0] - 46 + xc + 6) / 2 - 10}" y="210" text-anchor="middle" style="font:800 14px var(--ui);fill:#d97a00">vai um</text>`;
   } else {
     c += `<rect x="${xs[0] - 60}" y="206" width="${xs[n - 1] - xs[0] + 120}" height="74" rx="18" fill="#263445"/><text x="${(xs[0] + xs[n - 1]) / 2}" y="252" text-anchor="middle" style="font:900 26px var(--ui);fill:#cfe2f3;letter-spacing:.12em">ULA · ${comparar ? 'COMPARAR' : 'SOMAR'}</text>`;
-    c += `<g class="cop${op.clicavel ? ' clicavel' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}" transform="translate(${xs[0] - 140},243)"><rect x="-62" y="-40" width="124" height="80" rx="18" fill="#fff" stroke="#8b4fd8" stroke-width="4"/><text y="-8" text-anchor="middle" style="font:800 14px var(--ui);fill:#52749b">o que fazer?</text><text y="26" text-anchor="middle" style="font:900 28px var(--ui);fill:#8b4fd8">${comparar ? '= ?' : '+'}</text></g>`;
+    if (!op.semOp) c += `<g class="cop${op.clicavel ? ' clicavel' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}" transform="translate(${xs[0] - 140},243)"><rect x="-62" y="-40" width="124" height="80" rx="18" fill="#fff" stroke="#8b4fd8" stroke-width="4"/><text y="-8" text-anchor="middle" style="font:800 14px var(--ui);fill:#52749b">o que fazer?</text><text y="26" text-anchor="middle" style="font:900 28px var(--ui);fill:#8b4fd8">${comparar ? '= ?' : '+'}</text></g>`;
   }
   if (comparar) {
-    [['A = B', a === b, xs[0] + 40], ['A > B', a > b, xs[n - 1] - 40]].forEach(([rot, v, x]) => { c += em(x, 330, 0.95, ledArte(v ? 1 : 0)) + `<text x="${x + 50}" y="340" class="mrot" style="font-size:22px">${rot}</text>`; });
+    [['A > B', a > b, xs[0] - 20], ['A = B', a === b, (xs[0] + xs[n - 1]) / 2 - 20], ['A < B', a < b, xs[n - 1] - 20]].forEach(([rot, v, x]) => { c += em(x, 330, 0.95, ledArte(v ? 1 : 0)) + `<text x="${x + 50}" y="340" class="mrot" style="font-size:22px">${rot}</text>`; });
   } else {
     [xc, ...xs].forEach((x, j) => { c += em(x, 334, 0.62, bitQ(R[j])); });
     c += `<text x="${xc}" y="304" text-anchor="middle" style="font:900 16px var(--ui);fill:#d97a00">16</text>`;
@@ -532,6 +533,8 @@ function figura(nome) {
   if (lseg) return segFig(lseg[1]);
   const lcalc = /^calc-([01]{4})-([01]{4})$/.exec(nome);
   if (lcalc) return desenharCalc(4, [...lcalc[1]].map(Number), [...lcalc[2]].map(Number));
+  if (nome === 'balanca') return `<svg viewBox="0 0 900 380">${CAMADA.balanca()}</svg>`;
+  if (nome === 'resumo8') return `<svg viewBox="0 0 640 300">${[['MUX', 'escolhe'], ['DECODIFICADOR', 'acende uma luz'], ['CODIFICADOR', 'tecla vira número'], ['COMPARADOR', 'quem é maior']].map(([t, d], i) => `<g transform="translate(${170 + (i % 2) * 300},${80 + Math.floor(i / 2) * 140})"><rect x="-140" y="-55" width="280" height="110" rx="18" fill="#263445"/><text y="-6" text-anchor="middle" style="font:900 22px var(--ui);fill:#cfe2f3">${t}</text><text y="28" text-anchor="middle" style="font:800 18px var(--ui);fill:#ffcc13">${d}</text></g>`).join('')}</svg>`;
   if (nome === 'c-mux') return desenharCirc({ nos: [{ id: 'e0', tipo: 'chave', x: 150, y: 70, v: 1, rotulo: 'E0', s: 0.8 }, { id: 'e1', tipo: 'chave', x: 150, y: 190, v: 0, rotulo: 'E1', s: 0.8 }, { id: 'esc', tipo: 'chave', x: 150, y: 310, v: 0, rotulo: 'escolhe', s: 0.8 }, { id: 'm', tipo: 'bloco', bloco: 'mux', x: 470, y: 190 }, { id: 'l', tipo: 'luz', x: 760, y: 190, rotulo: 'saída' }], fios: [['e0', 'm', 0], ['e1', 'm', 1], ['esc', 'm', 2], ['m', 'l']] }).replace('class="mcirc"', 'class="mcirc mini"');
   if (nome === 'ula') return desenharCalc(4, [0, 1, 0, 1], [0, 0, 1, 1], { modo: 'ula' });
   const lk = /^k([23])-([01]{4,8})(?:-g([0-7]+))?$/.exec(nome);
@@ -781,8 +784,8 @@ function render() {
     corpo = instr(t.instr) + `<div class="ppalco plado">${t.figura ? `<div class="pmini">${figura(t.figura)}</div>` : ''}<div class="pseg"><svg viewBox="-130 -150 260 300" class="mseg"><rect x="-120" y="-140" width="240" height="280" rx="24" fill="#1d1414"/>${desenharSeg(estado.resp === 'ok' ? certo : estado.seg, { clicavel: !estado.resp, letras: t.letras })}</svg></div></div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nos risquinhos' : `Clique nos risquinhos${t.letras ? ` ou aperte as letras ${kbd('a')}…${kbd('g')}` : ''}`}</span>` + botaoP('VERIFICAR', estado.seg.size ? '' : 'cinza', !estado.seg.size));
   } else if (t.tipo === 'calc') {
-    corpo = instr(t.instr) + `<div class="ppalco">${desenharCalc(t.n, estado.ca, estado.cb, { modo: t.modo, op: estado.op, clicavel: !estado.resp && !estado.bloqueio, teclas: !toqueTela && !estado.resp })}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nos bits de A e B' : `Clique nos bits de A e B ou aperte ${kbd('1')}…${kbd(String(2 * t.n))}`}${t.modo === 'ula' ? ` · ${toqueTela ? 'toque' : `${kbd('Espaço')} ou clique`} em "o que fazer?"` : ''}</span>`);
+    corpo = instr(t.instr) + `<div class="ppalco">${desenharCalc(t.n, estado.ca, estado.cb, { modo: t.modo, op: estado.op, semOp: t.semOp, clicavel: !estado.resp && !estado.bloqueio, teclas: !toqueTela && !estado.resp })}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nos bits de A e B' : `Clique nos bits de A e B ou aperte ${kbd('1')}…${kbd(String(2 * t.n))}`}${t.modo === 'ula' && !t.semOp ? ` · ${toqueTela ? 'toque' : `${kbd('Espaço')} ou clique`} em "o que fazer?"` : ''}</span>`);
   } else if (t.tipo === 'mapa') {
     const agr = t.modo === 'agrupar', pronto = agr ? estado.ksel.size > 0 : estado.kv.every(v => v !== null);
     corpo = instr(t.instr) + `<div class="ppalco plado">${t.figura ? `<div class="pmini">${figura(t.figura)}</div>` : ''}<div class="pkmapa">${desenharMapa(t.n, estado.kv, { sel: estado.ksel, clicavel: !estado.resp, teclas: !toqueTela && !estado.resp, grupo: estado.resp === 'ok' && agr ? t.grupo : null })}</div></div>`;
@@ -838,7 +841,7 @@ function principal() {
 function mexerChave(id) {
   const n = estado.circ.nos.find(x => x.id === id); if (!n || n.fixa || estado.resp) return;
   const combo = () => estado.circ.nos.filter(x => x.tipo === 'chave').map(x => x.v).join('');
-  estado.vistos.add(combo()); n.v = 1 - n.v; estado.mexeu++; tocar(n.v ? 'liga' : 'desliga'); estado.vistos.add(combo());
+  estado.vistos.add(combo()); n.v = 1 - n.v; if (estado.circ.exclusivas && n.v) estado.circ.nos.forEach(x => { if (x.tipo === 'chave' && x !== n) x.v = 0; }); estado.mexeu++; tocar(n.v ? 'liga' : 'desliga'); estado.vistos.add(combo());
   const val = avaliar(estado.circ);
   if (estado.t.alvo({ mexeu: estado.mexeu, val, vistos: estado.vistos.size })) { render(); setTimeout(() => responder(true), 350); } else render();
 }
