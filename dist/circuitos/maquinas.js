@@ -1,0 +1,25 @@
+// Máquinas de estados usadas no módulo 12 (estados = bolinhas, setas = condições).
+// x, y ficam dentro da zona REGRA (x 220 a 690). saida = o que a SAÍDA mostra nesse estado.
+export const MAQ = {
+  lamp: { visual: 'lampada', inicio: 'D', entradas: ['aperta'],
+    estados: [{ id: 'D', nome: 'APAGADA', x: 330, y: 240, saida: 0 }, { id: 'L', nome: 'ACESA', x: 580, y: 240, saida: 1 }],
+    setas: [{ de: 'D', para: 'L', cond: 'aperta' }, { de: 'L', para: 'D', cond: 'aperta' }] },
+  fan: { visual: 'ventilador', inicio: 'P', entradas: ['aperta'],
+    estados: [{ id: 'P', nome: 'PARADO', x: 320, y: 320, saida: 0 }, { id: 'FR', nome: 'FRACO', x: 455, y: 130, saida: 1 }, { id: 'FO', nome: 'FORTE', x: 600, y: 320, saida: 2 }],
+    setas: [{ de: 'P', para: 'FR', cond: 'aperta' }, { de: 'FR', para: 'FO', cond: 'aperta' }, { de: 'FO', para: 'P', cond: 'aperta' }] },
+  porta: { visual: 'porta', inicio: 'F', inicioDe: 'cima', entradas: ['abrir', 'fechar', 'trancar', 'destrancar'],
+    estados: [{ id: 'A', nome: 'ABERTA', x: 310, y: 190, saida: 0 }, { id: 'F', nome: 'FECHADA', x: 590, y: 190, saida: 1 }, { id: 'T', nome: 'TRANCADA', x: 590, y: 375, saida: 2 }],
+    setas: [{ de: 'A', para: 'F', cond: 'fechar' }, { de: 'F', para: 'A', cond: 'abrir' }, { de: 'F', para: 'T', cond: 'trancar' }, { de: 'T', para: 'F', cond: 'destrancar' }] },
+  sinal: { visual: 'semaforo', inicio: 'V', entradas: ['tempo'],
+    estados: [{ id: 'V', nome: 'VERDE', x: 330, y: 320, saida: 2 }, { id: 'AM', nome: 'AMARELO', x: 590, y: 320, saida: 1 }, { id: 'VM', nome: 'VERMELHO', x: 460, y: 120, saida: 0 }],
+    setas: [{ de: 'V', para: 'AM', cond: 'tempo' }, { de: 'AM', para: 'VM', cond: 'tempo' }, { de: 'VM', para: 'V', cond: 'tempo' }] },
+  ped: { visual: 'semaforo', inicio: 'V', entradas: ['tempo', 'botão'],
+    estados: [{ id: 'V', nome: 'VERDE', x: 330, y: 320, saida: 2 }, { id: 'AM', nome: 'AMARELO', x: 590, y: 320, saida: 1 }, { id: 'VM', nome: 'VERMELHO', x: 460, y: 120, saida: 0 }],
+    setas: [{ de: 'V', para: 'AM', cond: 'tempo ou botão' }, { de: 'AM', para: 'VM', cond: 'tempo' }, { de: 'VM', para: 'V', cond: 'tempo' }] },
+  senha2: { visual: 'cadeado', inicio: 'I', inicioDe: 'cima', senao: 'I', entradas: ['3', '7', '1', 'fechar'],
+    estados: [{ id: 'I', nome: 'INÍCIO', x: 310, y: 280, saida: 0 }, { id: 'T3', nome: 'TEM O 3', x: 455, y: 140, saida: 0 }, { id: 'AB', nome: 'ABERTO', x: 600, y: 280, saida: 1 }],
+    setas: [{ de: 'I', para: 'T3', cond: '3' }, { de: 'T3', para: 'AB', cond: '7' }, { de: 'AB', para: 'I', cond: 'fechar' }] },
+  senha3: { visual: 'cadeado', inicio: 'I', senao: 'I', entradas: ['3', '7', '1', 'fechar'],
+    estados: [{ id: 'I', nome: 'INÍCIO', x: 335, y: 320, saida: 0 }, { id: 'T3', nome: 'TEM 3', x: 360, y: 120, saida: 0 }, { id: 'T37', nome: 'TEM 3 7', x: 580, y: 120, saida: 0 }, { id: 'AB', nome: 'ABERTO', x: 620, y: 300, saida: 1 }],
+    setas: [{ de: 'I', para: 'T3', cond: '3' }, { de: 'T3', para: 'T37', cond: '7' }, { de: 'T37', para: 'AB', cond: '1' }, { de: 'AB', para: 'I', cond: 'fechar' }] },
+};
