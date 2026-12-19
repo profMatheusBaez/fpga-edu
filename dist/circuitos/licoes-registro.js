@@ -16,7 +16,7 @@ export const MODULO_FFD = {
       { tipo: 'zoom', camadas: [
         { titulo: 'Uma foto guarda um instante.', cena: 'foto', legenda: 'A foto guarda o que estava na frente no momento do clique. Depois, pode mudar tudo: a foto não muda.' },
       ] },
-      { tipo: 'conceito', nome: 'FLIP-FLOP D (guarda o dado no pulso)', frase: 'O flip-flop olha o <b>dado</b> só no <b>pulso</b> do clock, como o clique da foto. No resto do tempo, ele segura o que guardou.', figura: 'onda' },
+      { tipo: 'conceito', nome: 'FLIP-FLOP D (guarda o dado no pulso)', titulo: 'Flip-flop D: a câmera dos bits.', frase: 'O flip-flop olha o <b>dado</b> (o bit que chega) só no <b>pulso</b> do clock, como o clique da foto. No resto do tempo, ele segura o que guardou.', figura: 'onda' },
       FF('Coloque 1 no dado e dê um pulso.', r => r.q === '1', ['d0', 'p'], 'Isso! No pulso, o 1 foi guardado.', { mao: 'd0' }),
     ] },
     { nome: 'Faça igual', micro: 'Sem pulso, sem mudança', ganho: 'Você viu o flip-flop segurar', telas: [
@@ -28,13 +28,13 @@ export const MODULO_FFD = {
       E('Qual a diferença para a trava SR?', ['O flip-flop só muda no pulso do clock', 'Não tem diferença'], 0, 'Isso! O clock diz quando.', 'Na trava, o botão muda na hora.'),
     ] },
     { nome: 'Sem ajuda', micro: 'Um, zero, um', ganho: 'Você controlou cada pulso', telas: [
-      FF('Faça a saída guardar 1, depois 0, depois 1 (três pulsos).', r => r.hist.slice(-3).join('') === '101', ['d0', 'p', 'd0', 'p', 'd0', 'p'], 'Isso! A cada pulso, um novo dado.'),
+      FF('Guarde 1, depois 0, depois 1. Um pulso para cada.', r => r.hist.slice(-3).join('') === '101', ['d0', 'p', 'd0', 'p', 'd0', 'p'], 'Isso! A cada pulso, um novo dado.'),
       E('Dado = 1, saída = 0, e ninguém deu pulso. A saída fica...', ['0', '1'], 0, 'Isso! Sem pulso, nada muda.', 'Quem manda mudar é o pulso.'),
     ] },
     { nome: 'Desafio', micro: 'A peça das memórias', ganho: 'Medalha do flip-flop', telas: [
-      { tipo: 'historia', cena: 'foto', texto: 'Cada flip-flop guarda 1 bit, como uma foto em preto ou branco.', destaque: 'A FPGA da Tang Primer 20K tem milhares de flip-flops.' },
-      FF('Missão: guarde 1 e mostre que ele fica mesmo trocando o dado.', r => r.hist.includes('1') && r.q === '1' && r.d === '0', ['d0', 'p', 'd0'], 'Isso! Guardou o 1 e segurou.'),
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'FLIP-FLOP = 1 BIT DE MEMÓRIA', frase: 'Juntando vários flip-flops com o mesmo clock, guardamos números inteiros. Isso é o <b>registrador</b>.', figura: 'onda' },
+      { tipo: 'historia', cena: 'foto', texto: 'Cada flip-flop guarda 1 bit, como uma foto em preto ou branco.', destaque: 'A FPGA da nossa placa (a Tang Primer 20K) tem milhares de flip-flops.' },
+      FF('Guarde 1. Depois troque o dado para 0: o 1 continua guardado?', r => r.hist.includes('1') && r.q === '1' && r.d === '0', ['d0', 'p', 'd0'], 'Isso! Guardou o 1 e segurou.'),
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'FLIP-FLOP = 1 BIT DE MEMÓRIA', frase: 'Juntando vários flip-flops com o mesmo clock, guardamos números inteiros. Isso é o <b>registrador</b>.', figura: 'r4-1010' },
     ] },
   ],
 };
@@ -44,9 +44,9 @@ export const MODULO_REG4 = {
   fases: [
     { nome: 'Conheça', micro: 'Quatro de uma vez', ganho: 'Você guardou 4 bits', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Um armário com 4 gavetas.', cena: 'armario', legenda: 'Cada gaveta guarda um bit. Fechando a porta, guardamos as 4 de uma vez.' },
+        { titulo: 'Um armário com 4 gavetas.', cena: 'armario', legenda: 'Cada gaveta guarda um bit. Com um clique, as 4 gavetas fecham juntas.' },
       ] },
-      { tipo: 'conceito', nome: 'REGISTRADOR (vários flip-flops com o mesmo clock)', frase: 'Um registrador de 4 bits são <b>4 flip-flops</b> lado a lado. Um <b>único pulso</b> guarda os 4 dados juntos.', figura: 'b-1010p' },
+      { tipo: 'conceito', titulo: 'Registrador: 4 flip-flops juntos.', nome: 'REGISTRADOR (vários flip-flops com o mesmo clock)', frase: 'Um registrador de 4 bits são <b>4 flip-flops</b> lado a lado. Um <b>único pulso</b> guarda os 4 dados juntos.', figura: 'r4-1010' },
       R4('Guarde 1010 com um pulso.', r => r.q === '1010', [...escreve('1010'), 'p'], 'Isso! 4 bits de uma vez: 1010 = 10.'),
     ] },
     { nome: 'Faça igual', micro: 'Guardar um número', ganho: 'Você guardou o 5', telas: [
@@ -62,9 +62,9 @@ export const MODULO_REG4 = {
       E('Depois de guardar o 9, onde está o 6?', ['Foi apagado: entrou o 9 no lugar', 'Ficou junto com o 9'], 0, 'Isso! Cada pulso troca o que estava guardado.', 'São só 4 gavetas.'),
     ] },
     { nome: 'Desafio', micro: 'O registrador da CPU', ganho: 'Medalha do registrador', telas: [
-      { tipo: 'historia', cena: 'armario', texto: 'A CPU tem registradores chamados A e B. É neles que ficam os números da conta.', destaque: 'Vamos guardar o 3 no registrador A.' },
+      { tipo: 'historia', cena: 'armario', texto: 'A CPU (o processador, o cérebro do computador) tem registradores chamados A e B. É neles que ficam os números da conta.', destaque: 'Vamos guardar o 3 no registrador A.' },
       R4('Guarde o 3 no registrador A.', r => r.n === 3, [...escreve('0011'), 'p'], 'Isso! A = 0011.'),
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'REGISTRADOR = UM NÚMERO GUARDADO', frase: 'Na CPU do módulo 15, os registradores A e B guardam os números que a ULA vai somar.', figura: 'b-0011p' },
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'REGISTRADOR = UM NÚMERO GUARDADO', frase: 'Na CPU do módulo 15, os registradores A e B guardam os números que a ULA (a calculadora da CPU) vai somar.', figura: 'b-0011p' },
     ] },
   ],
 };
@@ -74,9 +74,9 @@ export const MODULO_DESLOCA = {
   fases: [
     { nome: 'Conheça', micro: 'Um passo por pulso', ganho: 'Você fez o bit andar', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Uma fila anda um passo por vez.', cena: 'filaAnda', legenda: 'A cada apito, cada pessoa vai para o lugar da frente. Quem chega entra no primeiro lugar.' },
+        { titulo: 'Uma fila anda um passo por vez.', cena: 'filaAnda', legenda: 'A cada apito, todos andam um lugar →. Quem chega entra no começo, à esquerda.' },
       ] },
-      { tipo: 'conceito', nome: 'REGISTRADOR QUE DESLOCA (os bits andam uma casa por pulso)', frase: 'Em cada pulso, cada flip-flop passa o seu bit para o vizinho. A <b>entrada</b> ocupa a primeira casa.', figura: 'b-1000' },
+      { tipo: 'conceito', titulo: 'Os bits andam como a fila.', nome: 'REGISTRADOR QUE DESLOCA (os bits andam uma casa por pulso)', frase: 'Em cada pulso, cada flip-flop passa o seu bit para o vizinho. A <b>entrada</b> ocupa a primeira casa.', figura: 'b-1000' },
       D4('Coloque 1 na entrada e dê um pulso.', r => r.q === '1000', ['e', 'p'], 'Isso! O 1 entrou na primeira casa.', { mao: 'e' }),
     ] },
     { nome: 'Faça igual', micro: 'Até o fim', ganho: 'Você levou o bit até o fim', telas: [
@@ -92,9 +92,9 @@ export const MODULO_DESLOCA = {
       E('Para que serve um registrador que desloca?', ['Fazer luzes que andam, como um letreiro', 'Somar números'], 0, 'Isso! E também mandar bits um por um, por um fio.', 'Pense nas luzes andando.'),
     ] },
     { nome: 'Desafio', micro: 'O letreiro', ganho: 'Medalha das luzes que andam', telas: [
-      { tipo: 'historia', cena: 'letreiro', texto: 'O letreiro da loja faz as luzes andarem.', destaque: 'Por dentro, é um registrador que desloca.' },
+      { tipo: 'historia', cena: 'letreiro', texto: 'Como a fila, as luzes do letreiro andam um lugar a cada pulso.', destaque: 'Por dentro, é um registrador que desloca.' },
       D4('Faça uma luz andar de uma ponta à outra: 1000, 0100, 0010, 0001.', r => r.hist.slice(-4).join(',') === '1000,0100,0010,0001', ['e', 'p', 'e', 'p', 'p', 'p'], 'Isso! A luz atravessou o letreiro.'),
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'NA PLACA, O CLOCK FAZ SOZINHO', frase: 'Ligado ao clock, o registrador anda sozinho. Com um divisor (módulo 11), vira um <b>pisca que anda</b> nos LEDs da placa.', figura: 'b-0100' },
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'NA PLACA, O CLOCK FAZ SOZINHO', frase: 'Ligado ao clock, o registrador anda sozinho. Com um divisor de clock (peça que deixa o clock mais lento, módulo 11), vira um <b>pisca que anda</b> nos LEDs da placa.', figura: 'b-0100' },
     ] },
   ],
 };
@@ -106,7 +106,7 @@ export const MODULO_CARGA = {
       { tipo: 'zoom', camadas: [
         { titulo: 'No jogo, você aperta SALVAR.', cena: 'salvar', legenda: 'O jogo só guarda quando você manda. Se não mandar, o que estava salvo continua.' },
       ] },
-      { tipo: 'conceito', nome: 'CARGA (load: só guarda quando mandar)', frase: 'O registrador ganha uma chave <b>carga</b>. Com carga = 1, o pulso guarda. Com carga = 0, o pulso não muda nada.', figura: 'b-0110p' },
+      { tipo: 'conceito', titulo: 'Carga: só guarda quando mandar.', nome: 'CARGA (a chave que deixa guardar)', frase: 'O registrador ganha uma chave <b>carga</b>. Com carga = 1, o pulso guarda. Com carga = 0, o pulso não muda nada.', figura: 'b-0110p' },
       C4('O dado é 0110. Ligue a carga e dê um pulso.', r => r.q === '0110', ['l', 'p'], 'Isso! Carregou 0110.', { inicio: { d: '0110' }, mao: 'l' }),
     ] },
     { nome: 'Faça igual', micro: 'Sem carga', ganho: 'Você viu a carga bloquear', telas: [
@@ -115,16 +115,16 @@ export const MODULO_CARGA = {
     ] },
     { nome: 'Varie', micro: 'Carregar o 9', ganho: 'Você carregou o 9', telas: [
       C4('Carregue o 9.', r => r.n === 9, [...escreve('1001'), 'l', 'p'], 'Isso! 1001 = 9.'),
-      E('A carga é parecida com qual peça do módulo 9?', ['O enable', 'O reset'], 0, 'Isso! É a permissão para guardar.', 'Qual dava permissão para guardar?'),
+      E('A carga é parecida com qual peça do módulo 9?', ['A chave que deixa guardar', 'O botão que zera'], 0, 'Isso! É a permissão para guardar.', 'Qual dava permissão para guardar?'),
     ] },
     { nome: 'Sem ajuda', micro: 'Guardar e proteger', ganho: 'Você protegeu o número', telas: [
-      C4('Carregue o 12 e depois desligue a carga.', r => r.n === 12 && r.load === 0, [...escreve('1100'), 'l', 'p', 'l'], 'Isso! O 12 está protegido.'),
+      C4('Carregue o 12. Depois desligue a carga para proteger.', r => r.n === 12 && r.load === 0, [...escreve('1100'), 'l', 'p', 'l'], 'Isso! O 12 está protegido.'),
       E('Com o 12 protegido (carga = 0), alguém muda os dados e dá pulso. Fica...', ['12', 'o número novo'], 0, 'Isso! Sem carga, nada entra.', 'A carga está desligada.'),
     ] },
-    { nome: 'Desafio', micro: 'LDA na CPU', ganho: 'Medalha da carga', telas: [
-      { tipo: 'historia', cena: 'salvar', texto: 'Na CPU, o programa diz quando carregar cada registrador.', destaque: 'A ordem LDA quer dizer: "carregue o registrador A".' },
-      C4('Faça um LDA 5: carregue 5 no registrador A.', r => r.n === 5, [...escreve('0101'), 'l', 'p'], 'Isso! LDA 5 feito.'),
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'REGISTRADOR COM CARGA', frase: 'Dado + carga + pulso: é assim que os registradores A e B da CPU recebem números. Você vai ver o LDA de novo no módulo 15.', figura: 'b-0101p' },
+    { nome: 'Desafio', micro: 'Carregar na CPU', ganho: 'Medalha da carga', telas: [
+      { tipo: 'historia', cena: 'salvar', texto: 'Na CPU, o programa diz quando carregar cada registrador.', destaque: 'A ordem "carregar A" quer dizer: guarde um número no registrador A.' },
+      C4('Ordem "carregar A com 5": guarde o 5 no registrador.', r => r.n === 5, [...escreve('0101'), 'l', 'p'], 'Isso! O 5 está no registrador A.'),
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'REGISTRADOR COM CARGA', frase: 'Dado + carga + pulso: é assim que os registradores A e B da CPU recebem números. Você vai ver essa ordem de novo no módulo 15.', figura: 'b-0101p' },
     ] },
   ],
 };

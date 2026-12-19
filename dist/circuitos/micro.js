@@ -288,23 +288,29 @@ function desenharFreq(hz, op = {}) {
 
 // ---------- registradores: flip-flops lado a lado com o mesmo clock ----------
 function desenharReg(t, st, op = {}) {
-  const n = t.n, W = n > 1 ? 150 : 180, x0 = n > 1 ? 450 - (n - 1) * W / 2 + 40 : 520, xs = Array.from({ length: n }, (_, i) => x0 + i * W), des = t.modo === 'desloca', carga = t.modo === 'carga';
-  let c = faixaZona(10, 890, 8, 352, 'regra', n > 1 ? (des ? 'REGISTRADOR QUE DESLOCA' : 'REGISTRADOR') : 'FLIP-FLOP D');
-  const bit = (x, y, v, cls, data, rot) => `<g class="${cls}${op.clicavel ? ' clicavel' : ''}" ${data} role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="${x - 34}" y="${y - 28}" width="68" height="56" rx="14" fill="${v ? COR.um : COR.zero}" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y + 12}" text-anchor="middle" class="mbitq" style="font-size:30px">${v}</text>${rot ? `<text x="${x}" y="${y - 36}" text-anchor="middle" style="font:800 15px var(--ui);fill:#52749b">${rot}</text>` : ''}</g>`;
-  // pulso (clock)
-  c += `<g class="rpulso${op.clicavel ? ' clicavel' : ''}${st.bate ? ' bate' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="40" y="250" width="150" height="60" rx="18" fill="${COR.teal}"/><path d="M56,292 h10 v-22 h12 v22 h10" stroke="#fff" stroke-width="4" fill="none"/><text x="140" y="287" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">PULSO</text></g><text x="115" y="335" text-anchor="middle" style="font:700 14px var(--ui);fill:#52749b">(o clock)</text>`;
-  c += `<path d="M190,280 H${xs[n - 1]}" stroke="${COR.teal}" stroke-width="5" fill="none" stroke-dasharray="${st.bate ? '0' : '8 8'}"/>`;
-  if (carga) c += bit(115, 175, st.load, 'rload', 'data-i="0"', 'carga') + `<path d="M150,175 H200 V${280}" stroke="${st.load ? COR.um : '#9fb6cc'}" stroke-width="4"/>`;
-  if (des) c += bit(xs[0] - 150, 175, st.ent, 'rent', 'data-i="0"', 'entra') + `<path d="M${xs[0] - 116},175 H${xs[0] - 50}" stroke="${st.ent ? COR.um : '#9fb6cc'}" stroke-width="5"/>`;
+  const n = t.n, W = n > 1 ? 150 : 180, x0 = n > 1 ? 450 - (n - 1) * W / 2 + 60 : 470, xs = Array.from({ length: n }, (_, i) => x0 + i * W), des = t.modo === 'desloca', carga = t.modo === 'carga';
+  // zonas com o rótulo no canto esquerdo, para não cobrir os nomes dos dados
+  const zona = (y0, y1, tipo, txt) => { const z = ZONA[tipo], w = txt.length * 9 + 26; return `<rect x="8" y="${y0}" width="884" height="${y1 - y0}" rx="14" fill="${z.fundo}" stroke="${z.cor}" stroke-opacity=".4" stroke-dasharray="6 5"/><rect x="78" y="${y0 + 6}" width="${w}" height="24" rx="12" fill="${z.cor}"/><text x="${78 + w / 2}" y="${y0 + 23}" text-anchor="middle" class="fzona">${txt}</text>`; };
+  let c = zona(4, 108, 'entrada', 'ENTRADA') + zona(112, 296, 'regra', 'REGRA') + zona(300, 396, 'saida', 'SAÍDA');
+  const bit = (x, y, v, cls, data, rot) => `<g class="${cls}${op.clicavel ? ' clicavel' : ''}" ${data} role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="${x - 34}" y="${y - 28}" width="68" height="56" rx="14" fill="${v ? COR.um : COR.zero}" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y + 12}" text-anchor="middle" class="mbitq" style="font-size:30px">${v}</text>${rot ? `<text x="${x}" y="${y - 34}" text-anchor="middle" style="font:800 15px var(--ui);fill:#52749b">${rot}</text>` : ''}</g>`;
+  // pulso (o clock): botão na ENTRADA, fio desce pela esquerda e corre por baixo dos flip-flops
+  c += `<g class="rpulso${op.clicavel ? ' clicavel' : ''}${st.bate ? ' bate' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="30" y="42" width="150" height="56" rx="18" fill="${COR.teal}"/><path d="M46,82 h10 v-22 h12 v22 h10" stroke="#fff" stroke-width="4" fill="none"/><text x="130" y="77" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">PULSO</text></g>`;
+  c += `<path d="M60,100 V276 H${xs[n - 1] - 30}" stroke="${COR.teal}" stroke-width="5" fill="none" stroke-dasharray="${st.bate ? '0' : '8 8'}"/>`;
+  if (carga) c += bit(130, 200, st.load, 'rload', 'data-i="0"', 'carga') + `<path d="M164,200 H200 V276" stroke="${st.load ? COR.um : '#9fb6cc'}" stroke-width="4" fill="none"/><circle cx="200" cy="276" r="7" fill="${st.load ? COR.um : '#9fb6cc'}"/>`;
+  if (des) c += bit(xs[0] - 140, 175, st.ent, 'rent', 'data-i="0"', '') + `<text x="${xs[0] - 140}" y="226" text-anchor="middle" style="font:800 15px var(--ui);fill:#52749b">entra</text>` + `<path d="M${xs[0] - 106},175 H${xs[0] - 50}" stroke="${st.ent ? COR.um : '#9fb6cc'}" stroke-width="5"/>`;
   xs.forEach((x, i) => {
-    if (!des) c += bit(x, 66, st.d[i], 'rd', `data-i="${i}"`, n > 1 ? `dado ${i + 1}` : 'dado') + `<path d="M${x},94 V125" stroke="${st.d[i] ? COR.um : '#9fb6cc'}" stroke-width="5"/>`;
+    const rot = n > 1 ? `dado · vale ${2 ** (n - 1 - i)}` : 'dado (o bit que chega)';
+    if (!des) c += bit(x, 66, st.d[i], 'rd', `data-i="${i}"`, rot) + `<path d="M${x},94 V125" stroke="${st.d[i] ? COR.um : '#9fb6cc'}" stroke-width="5"/>`;
     else if (i > 0) c += `<path d="M${xs[i - 1] + 50},175 H${x - 50}" stroke="${st.q[i - 1] ? COR.um : '#9fb6cc'}" stroke-width="5"/><path d="M${x - 50},175 l-12,-8 v16z" fill="${st.q[i - 1] ? COR.um : '#9fb6cc'}"/>`;
-    c += `<rect x="${x - 50}" y="125" width="100" height="100" rx="16" fill="#263445"/><text x="${x}" y="160" text-anchor="middle" style="font:900 15px var(--ui);fill:#cfe2f3">FF</text>${em(x, 196, 0.7, bitQ(st.q[i]))}<path d="M${x - 10},225 l10,-12 l10,12" fill="none" stroke="${COR.teal}" stroke-width="4"/><path d="M${x},225 V280" stroke="${COR.teal}" stroke-width="4" stroke-dasharray="${st.bate ? '0' : '6 6'}"/>`;
-    c += `<path d="M${x + 50},175 H${x + 58}" stroke="#9fb6cc" stroke-width="3"/>` + em(x, 318, 0.62, ledArte(st.q[i]));
+    c += `<rect x="${x - 50}" y="125" width="100" height="100" rx="16" fill="#263445"/><text x="${x}" y="152" text-anchor="middle" style="font:900 14px var(--ui);fill:#cfe2f3">FLIP-FLOP</text>${em(x, 192, 0.66, bitQ(st.q[i]))}`;
+    // clock entra pela esquerda de baixo (triângulo); a saída desce pela direita até a lâmpada
+    c += `<path d="M${x - 40},225 l10,-12 l10,12" fill="none" stroke="${COR.teal}" stroke-width="4"/><path d="M${x - 30},225 V276" stroke="${COR.teal}" stroke-width="4" stroke-dasharray="${st.bate ? '0' : '6 6'}"/>`;
+    c += `<path d="M${x + 25},225 V318" stroke="${st.q[i] ? COR.um : '#9fb6cc'}" stroke-width="5"/>` + em(x + 25, 346, 0.6, ledArte(st.q[i]));
   });
-  if (n > 1) c += `<text x="${xs[n - 1] + 70}" y="325" style="font:900 22px var(--ui);fill:#d97a00">= ${numDe(st.q)}</text>`;
+  if (n > 1) c += `<text x="${xs[n - 1] + 75}" y="356" style="font:900 24px var(--ui);fill:#148a32">= ${numDe(st.q)}</text>`;
+  else c += `<text x="${xs[0] + 60}" y="352" style="font:800 16px var(--ui);fill:#148a32">o que ficou guardado</text>`;
   if (op.mao) c += op.mao;
-  return `<svg viewBox="0 0 900 360" class="mcirc" role="img" aria-label="Registrador">${c}</svg>`;
+  return `<svg viewBox="0 0 900 400" class="mcirc" role="img" aria-label="Registrador">${c}</svg>`;
 }
 
 // ---------- display de 7 segmentos ----------
@@ -664,6 +670,8 @@ function figPorta(tipo, a, b, oculta) {
     ${fio('M335,100 H450', sai)}${sai !== null ? em(495, 96, 1.1, ledArte(sai)) : `<text x="495" y="112" text-anchor="middle" class="mpergunta" style="font-size:48px">?</text>`}</svg>`;
 }
 function figura(nome) {
+  const rr = /^r4-([01]{4})$/.exec(nome);
+  if (rr) { const b = [...rr[1]].map(Number); return desenharReg({ n: 4, modo: 'paralelo' }, { d: b, q: b, load: 0, ent: 0, bate: true }); }
   if (/^cena-/.test(nome) && CAMADA[nome.slice(5)]) return `<svg viewBox="0 0 900 380" class="mcena">${CAMADA[nome.slice(5)]()}</svg>`;
   const m = /^p-(and|or|xor|nand|nor|xnor)(?:-(\d)(\d)(q?))?$/.exec(nome);
   const lb = /^b-([01]+)(p?)(s?)$/.exec(nome);
@@ -966,8 +974,8 @@ function render() {
     const cheia = linhas.every((_, r) => (t.dadas && t.dadas.includes(r)) || estado.tab[r] !== null);
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque no ? para trocar entre 0 e 1' : 'Clique no ? para trocar entre 0 e 1'}</span>` + botaoP('VERIFICAR', cheia ? '' : 'cinza', !cheia));
   } else if (t.tipo === 'reg') {
-    const st = estado.reg, x0 = t.n > 1 ? 450 - (t.n - 1) * 75 + 40 : 520;
-    const mao = t.mao && estado.mexeu === 0 ? (t.mao === 'p' ? maoEm(115, 280) : t.mao === 'e' ? maoEm(x0 - 150, 175) : t.mao === 'l' ? maoEm(115, 175) : maoEm(x0 + Number(t.mao.slice(1)) * 150 * (t.n > 1 ? 1 : 0), 66)) : '';
+    const st = estado.reg, x0 = t.n > 1 ? 450 - (t.n - 1) * 75 + 60 : 470;
+    const mao = t.mao && estado.mexeu === 0 ? (t.mao === 'p' ? maoEm(105, 72) : t.mao === 'e' ? maoEm(x0 - 140, 175) : t.mao === 'l' ? maoEm(130, 200) : maoEm(x0 + Number(t.mao.slice(1)) * 150 * (t.n > 1 ? 1 : 0), 66)) : '';
     corpo = instr(t.instr) + `<div class="ppalco">${desenharReg(t, st, { clicavel: !estado.resp && !estado.bloqueio, mao })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nos bits e no PULSO' : `Clique nos bits e no PULSO, ou aperte ${kbd('Espaço')} para o pulso`}</span>`);
   } else if (t.tipo === 'freq') {
