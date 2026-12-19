@@ -234,7 +234,7 @@ function caixaRegra(t) {
   c += `<g class="engrenagem" style="transform-origin:240px 105px"><circle cx="240" cy="105" r="20" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="9 6"/></g>`;
   c += T(240, 165, 'REGRA', 'fbranco');
   c += fioArte('M310,120 H380', t !== 2 ? 1 : 0) + em(410, 118, 0.9, ledArte(t !== 2));
-  c += T(100, 228, 'bits entram', 'fsub') + T(240, 228, 'a porta decide', 'fsub') + T(410, 228, 'sai 1 bit', 'fsub');
+  c += T(100, 228, 'bits entram', 'fsub') + T(240, 228, 'a porta calcula', 'fsub') + T(410, 228, 'sai 1 bit', 'fsub');
   return fig(470, 240, c, [[8, 160], [162, 318], [350, 462]]);
 }
 

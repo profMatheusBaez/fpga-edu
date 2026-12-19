@@ -38,7 +38,7 @@ export const MODULO_AND = {
       { tipo: 'zoom', camadas: [
         { titulo: 'O micro-ondas é seguro.', cena: 'micro', foco: [420, 200], legenda: 'Ele só liga com a porta fechada E o botão apertado. Como ele decide?' },
         { titulo: 'Zoom: duas entradas', cena: 'microEnt', foco: [450, 190], legenda: 'Ele sente DUAS coisas: a porta e o botão. Duas entradas (coisas que ele sente).' },
-        { titulo: 'Zoom: a peça que decide', cena: 'microAnd', legenda: 'Só liga se as DUAS forem 1. Essa porta lógica se chama AND (porta E).' },
+        { titulo: 'Zoom: a peça da regra', cena: 'microAnd', legenda: 'Só liga se as DUAS forem 1. Essa porta lógica se chama AND (porta E).' },
       ] },
       { tipo: 'conceito', nome: 'PORTA AND (porta E)', frase: 'Só liga se a <b>primeira E a segunda</b> entrada forem 1.', figura: 'p-and-11' },
       { tipo: 'toque', instr: 'Ligue o micro-ondas.', circ: circ('and', 0, 0, 'porta', 'botão', 'micro-ondas'), alvo: e => e.val.l === 1, mao: 'a',
@@ -82,7 +82,7 @@ export const MODULO_OR = {
     { nome: 'Conheça', micro: 'A OR liga com qualquer uma em 1', ganho: 'Você conheceu a porta OR', telas: [
       { tipo: 'zoom', camadas: [
         { titulo: 'A luz de dentro do carro.', cena: 'carro', foco: [440, 150], legenda: 'Ela acende quando QUALQUER porta abre. Não precisa abrir todas.' },
-        { titulo: 'Zoom: a peça que decide', cena: 'carroOr', legenda: 'Basta UMA entrada em 1. Essa porta lógica se chama OR (porta OU).' },
+        { titulo: 'Zoom: a peça da regra', cena: 'carroOr', legenda: 'Basta UMA entrada em 1. Essa porta lógica se chama OR (porta OU).' },
       ] },
       { tipo: 'historia', cena: 'campainha', texto: 'Na sua casa tem duas portas, mas só uma campainha...', destaque: 'Bora usar a OR para as duas tocarem?' },
       { tipo: 'conceito', nome: 'PORTA OR (porta OU)', frase: 'Liga se a <b>primeira OU a segunda</b> entrada for 1.', figura: 'p-or-10' },
@@ -131,7 +131,7 @@ export const MODULO_XOR = {
     { nome: 'Conheça', micro: 'A XOR liga quando são diferentes', ganho: 'Você conheceu a porta XOR', telas: [
       { tipo: 'historia', cena: 'escada', texto: 'Na escada tem um interruptor embaixo e outro em cima...', destaque: 'Bora fazer os dois mandarem na mesma luz?' },
       { tipo: 'zoom', camadas: [
-        { titulo: 'Zoom: a peça que decide', cena: 'escadaXor', legenda: 'Acende quando os interruptores estão DIFERENTES. É a porta XOR (OU exclusivo).' },
+        { titulo: 'Zoom: a peça da regra', cena: 'escadaXor', legenda: 'Acende quando os interruptores estão DIFERENTES. É a porta XOR (OU exclusivo).' },
       ] },
       { tipo: 'conceito', nome: 'PORTA XOR (OU exclusivo)', frase: 'Liga quando as entradas são <b>diferentes</b>.', figura: 'p-xor-10' },
       { tipo: 'toque', instr: 'Acenda a luz da escada.', circ: circ('xor', 0, 0, 'embaixo', 'em cima', 'escada'), alvo: e => e.val.l === 1, mao: 'a',

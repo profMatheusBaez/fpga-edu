@@ -4,7 +4,7 @@
 export const GLOSSARIO = {
   'zona-entrada': { nome: 'Zona de ENTRADA', def: 'Onde ficam as peças que MANDAM bits para o circuito: chaves e bits 0 e 1. Todo circuito começa aqui.' },
   'zona-regra': { nome: 'Zona da REGRA (lógica)', def: 'Onde ficam as portas lógicas e as memórias. Elas recebem os bits da entrada, seguem uma regra e decidem o resultado.' },
-  'zona-saida': { nome: 'Zona de SAÍDA', def: 'Onde fica o resultado: as luzes mostram o bit que a regra decidiu. Entrada, regra e saída: é assim em todo circuito e em todo computador.' },
+  'zona-saida': { nome: 'Zona de SAÍDA', def: 'Onde fica o resultado: as luzes mostram o bit que a regra calculou. Entrada, regra e saída: é assim em todo circuito e em todo computador.' },
   bit: { nome: 'Bit', def: 'A menor informação que existe no computador. Só pode valer 1 (tem energia passando) ou 0 (sem energia).' },
   energia: { nome: 'Corrente elétrica', def: 'Energia andando pelo fio. No simulador, aparece como pontinhos amarelos correndo no fio laranja. Com energia, o bit é 1; sem energia, é 0.' },
   um: { nome: 'Bit 1', def: 'Fica na zona de ENTRADA. Manda o valor 1 (ligado) o tempo todo pelo fio. Pense numa pilha que está sempre ligada.' },

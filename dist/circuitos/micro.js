@@ -159,7 +159,7 @@ function avaliar(circ) {
 function desenharCirc(circ, op = {}) {
   const val = avaliar(circ), por = id => circ.nos.find(n => n.id === id);
   const temLuz = circ.nos.some(n => n.tipo === 'luz' || n.tipo === 'display');
-  let c = faixaZona(10, 290, 10, 350, 'entrada', 'ENTRADA: sentir') + faixaZona(310, 590, 10, 350, 'regra', 'REGRA: decidir') + faixaZona(610, 890, 10, 350, 'saida', 'SAÍDA: agir');
+  let c = faixaZona(10, 290, 10, 350, 'entrada', 'ENTRADA: recebe') + faixaZona(310, 590, 10, 350, 'regra', 'REGRA: transforma') + faixaZona(610, 890, 10, 350, 'saida', 'SAÍDA: mostra');
   if (op.zona) { const x = { entrada: 10, regra: 310, saida: 610 }[op.zona]; c += `<rect x="${x}" y="10" width="280" height="340" rx="14" class="zdestaque"/>`; }
   for (const f of circ.fios) {
     const [a, b] = f, p = saiDe(circ, a), q = pinos(por(b)).entras[kDe(f)], mx = (p[0] + q[0]) / 2;
@@ -624,7 +624,7 @@ function desenharConta(a, b, n, res, op = {}) {
 
 // ---------- memória e clock ----------
 function desenharMemo(modo, st, op = {}) {
-  let c = faixaZona(10, 290, 10, 350, 'entrada', modo === 'dado' ? 'ENTRADA: sentir' : 'TEMPO: clock') + faixaZona(310, 590, 10, 350, 'regra', 'MEMÓRIA: lembrar') + faixaZona(610, 890, 10, 350, 'saida', 'SAÍDA: agir');
+  let c = faixaZona(10, 290, 10, 350, 'entrada', modo === 'dado' ? 'ENTRADA: recebe' : 'TEMPO: clock') + faixaZona(310, 590, 10, 350, 'regra', 'MEMÓRIA: guarda') + faixaZona(610, 890, 10, 350, 'saida', 'SAÍDA: mostra');
   const q = modo === 'conta' ? st.n & 1 : st.q;
   // clock / pulso
   const bt = op.clock ? (st.auto ? 'CLOCK LIGADO' : 'LIGAR CLOCK') : 'PULSO';
