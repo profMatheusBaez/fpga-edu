@@ -9,6 +9,7 @@ import { MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C } from './licoes-tabel
 import { MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA } from './licoes-somador.js';
 import { MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA } from './licoes-registro.js';
 import { MAQ } from './maquinas.js';
+import { CPUFIG, MODULO_PECAS, MODULO_INSTR, MODULO_CICLO, MODULO_PROGR } from './licoes-cpu.js';
 import { COD, MODULO_VMOD, MODULO_VASSIGN, MODULO_VALWAYS, MODULO_VPISCA } from './licoes-verilog.js';
 import { MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA } from './licoes-placa.js';
 import { MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA } from './licoes-estados.js';
@@ -21,7 +22,7 @@ import { MODULO_BIT } from './licoes-bit.js';
 import { MODULO_AND, MODULO_OR, MODULO_XOR } from './licoes-portas.js';
 import { MODULO_BIN, MODULO_MEM } from './licoes-tempo.js';
 const UNIDADES = [MODULO_BIT, MODULO_NOT, MODULO_AND, MODULO_OR, MODULO_XOR];
-const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST, MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA, MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA, MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA, MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA, MODULO_VMOD, MODULO_VASSIGN, MODULO_VALWAYS, MODULO_VPISCA];
+const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST, MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA, MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA, MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA, MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA, MODULO_VMOD, MODULO_VASSIGN, MODULO_VALWAYS, MODULO_VPISCA, MODULO_PECAS, MODULO_INSTR, MODULO_CICLO, MODULO_PROGR];
 import { tocar, sons, alternarMudo } from './sons.js';
 
 const $ = s => document.querySelector(s);
@@ -64,7 +65,7 @@ const MODULOS = [
   { id: 'estados', titulo: 'Máquina de estados', txt: 'O semáforo: um passo depois do outro.', unidades: [MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA] },
   { id: 'placa', titulo: 'Conhecendo a Tang Primer 20K', txt: 'A placa, os pinos e a diferença entre SRAM e Flash.', unidades: [MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA] },
   { id: 'verilog', titulo: 'Do circuito ao código', txt: 'Ler o Verilog: o circuito escrito com palavras.', unidades: [MODULO_VMOD, MODULO_VASSIGN, MODULO_VALWAYS, MODULO_VPISCA] },
-  { id: 'cpu', titulo: 'Projeto final: a CPU', txt: 'Juntar tudo e montar um processador de verdade.', breve: true },
+  { id: 'cpu', titulo: 'Projeto final: a CPU', txt: 'Juntar tudo e ver um processador funcionando.', unidades: [MODULO_PECAS, MODULO_INSTR, MODULO_CICLO, MODULO_PROGR] },
 ].map((m, i) => ({ cor: BREVE[m.id] ? BREVE[m.id][1] : '#8b4fd8', fundo: BREVE[m.id] ? BREVE[m.id][2] : '#f1ecfb', ...m, tag: `MÓDULO ${i + 1}` }));
 const capaDe = m => CAPAS[m.id] ? CAPAS[m.id]() : capaBreve(...BREVE[m.id]);
 const modDe = u => (MODULOS.find(m => m.unidades && m.unidades.includes(u)) || MODULOS[0]).id;
@@ -435,6 +436,89 @@ function desenharPinos(op = {}) {
   return `<svg viewBox="0 0 900 500" class="mcirc mpinos" role="img" aria-label="Pinos do chip">${c}</svg>`;
 }
 window.__achar = () => estado.t.certo;
+// ---------- tela "cpu": o processador inteiro (módulo 15) ----------
+// Instruções (valor imediato, 4 bits): LDA n, LDB n, ADD, OUT, JMP n. Cada uma leva 3 pulsos: BUSCA, DECODIFICA, EXECUTA.
+const SIGNIF = { LDA: n => `coloca ${n} no A`, LDB: n => `coloca ${n} no B`, ADD: () => 'A recebe A + B', OUT: () => 'mostra o A no display', JMP: n => `pula para a linha ${n}` };
+const partesIns = s => { const [op, n] = String(s).split(' '); return { op, n: n === undefined ? null : Number(n) }; };
+const novoCpu = (ini = {}) => ({ pc: 0, ir: null, a: 0, b: 0, out: null, fase: 0, etapa: null, passos: 0, saltos: 0, outs: [], parou: false, ...ini });
+function passoCpu(st, prog) {
+  st.anim = null;
+  if (st.fase === 0) { const ins = prog[st.pc]; if (!ins) { st.parou = true; st.etapa = null; return; } st.ir = ins; st.etapa = 'BUSCA'; st.fase = 1; st.anim = 'busca'; }
+  else if (st.fase === 1) { st.etapa = 'DECODIFICA'; st.fase = 2; st.anim = 'decod'; }
+  else { const { op, n } = partesIns(st.ir); st.etapa = 'EXECUTA'; st.fase = 0; st.anim = op;
+    if (op === 'LDA') st.a = n; else if (op === 'LDB') st.b = n; else if (op === 'ADD') { st.ula = [st.a, st.b, (st.a + st.b) % 16]; st.a = st.ula[2]; } else if (op === 'OUT') { st.out = st.a; st.outs.push(st.a); }
+    if (op === 'JMP') { st.pc = n; st.saltos++; } else st.pc++; }
+  st.passos++;
+}
+const CPU_P = { clock: [30, 40, 200, 92], ram: [30, 190, 200, 350], pc: [290, 40, 190, 100], ctrl: [290, 190, 250, 200], a: [610, 40, 190, 100], b: [610, 190, 190, 100], ula: [610, 340, 190, 130], out: [842, 170, 142, 170] };
+const CPU_NOME = { clock: 'CLOCK (os pulsos)', ram: 'RAM (o programa)', pc: 'PC (contador de linha)', ctrl: 'CONTROLE (lê a instrução)', a: 'A (guarda um número)', b: 'B (guarda um número)', ula: 'ULA (o somador)', out: 'OUT (o display)' };
+function desenharCpu(prog, st, op = {}) {
+  const T = (x, y, s, tam = 20, cor = '#103765', peso = 800, anc = 'middle', fam = 'var(--ui)') => `<text x="${x}" y="${y}" text-anchor="${anc}" style="font:${peso} ${tam}px ${fam};fill:${cor}">${s}</text>`;
+  const MONO = 'ui-monospace,Consolas,Menlo,monospace';
+  const foco = new Set([].concat(op.foco || []));
+  const ativos = new Set(st.anim === 'busca' ? ['pc', 'ram', 'ctrl'] : st.anim === 'decod' ? ['ctrl'] : st.anim === 'LDA' ? ['ctrl', 'a'] : st.anim === 'LDB' ? ['ctrl', 'b'] : st.anim === 'ADD' ? ['a', 'b', 'ula'] : st.anim === 'OUT' ? ['a', 'out'] : st.anim === 'JMP' ? ['ctrl', 'pc'] : []);
+  const caixa = (id, corpo, fundo = '#fff', borda = '#8b4fd8') => { const [x, y, w, h] = CPU_P[id], sel = op.sel === id, ok = op.mostra && op.certo === id, brilha = foco.has(id) || ativos.has(id) || sel || ok;
+    return `<g class="cpeca${op.clicavel ? ' clicavel' : ''}" data-p="${id}" ${op.clicavel ? 'role="button" tabindex="0"' : ''}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${sel || ok ? '#fff4c2' : fundo}" stroke="${brilha ? '#ff8a00' : borda}" stroke-width="${brilha ? 7 : 4}" ${brilha && !op.estatico ? 'class="cbrilha"' : ''}/>${T(x + w / 2, y + 27, op.semNomes ? '?' : CPU_NOME[id], id === 'ctrl' || id === 'ram' ? 17 : id === 'out' ? 14.5 : 16, '#52749b', 900)}${corpo}</g>`; };
+  let c = faixaZona(10, 250, 6, 552, 'entrada') + faixaZona(262, 820, 6, 552, 'regra', 'REGRA') + faixaZona(832, 992, 6, 552, 'saida');
+  // fios
+  const fio = (d, on) => `<path d="${d}" fill="none" stroke="${on ? '#ffb84d' : '#c9d3de'}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  c += fio('M230,330 H290', st.anim === 'busca') + fio('M385,140 V165 H244 V246 H230', st.anim === 'busca' || st.anim === 'JMP') + fio('M540,230 H575 V90 H610', st.anim === 'LDA') + fio('M540,250 H610', st.anim === 'LDB') + fio('M705,140 V165 H590 V380 H610', st.anim === 'ADD') + fio('M705,290 V340', st.anim === 'ADD') + fio('M800,405 H818 V20 H705 V40', st.anim === 'ADD') + fio('M800,90 H825 V255 H850', st.anim === 'OUT');
+  // clock e botão
+  c += caixa('clock', `<path d="M50,${120} h18 v-26 h18 v26 h18 v-26 h18 v26 h18 v-26 h18 v26 h18" fill="none" stroke="#0097a7" stroke-width="4"/>${op.estatico ? '' : T(198, 126, st.passos, 15, '#0097a7', 900, 'end')}`, '#fff', '#0097a7');
+  // RAM
+  c += caixa('ram', prog.slice(0, 8).concat(Array(Math.max(0, 8 - prog.length)).fill(null)).map((ins, k) => { const y = 228 + k * 38, aqui = st.pc === k;
+    return `<g class="cram${op.editavel ? ' clicavel' : ''}" data-l="${k}"><rect x="40" y="${y}" width="180" height="32" rx="8" fill="${aqui ? '#ffe2bd' : ins ? '#f3f7fb' : '#fafcfe'}" stroke="${aqui ? '#ff8a00' : '#d6e2ee'}" stroke-width="${aqui ? 3 : 1.5}" ${op.editavel && !ins && prog.filter(Boolean).length === k ? 'stroke-dasharray="6 4"' : ''}/>${T(58, y + 23, k, 16, '#8a9bb0', 800)}${T(78, y + 23, ins || (op.editavel ? '…' : ''), 20, '#103765', 800, 'start', MONO)}${aqui ? T(212, y + 23, '◀', 16, '#ff8a00', 900, 'end') : ''}</g>`; }).join(''), '#fff', '#2f80ed');
+  // PC
+  c += caixa('pc', T(385, 115, `linha ${st.pc}`, 30, '#103765', 900));
+  // controle
+  const { op: iop, n } = st.ir ? partesIns(st.ir) : {};
+  c += caixa('ctrl', `<rect x="310" y="225" width="210" height="50" rx="10" fill="#263445"/>${T(415, 259, st.ir || '—', 26, '#7fdbff', 900, 'middle', MONO)}` +
+    ['BUSCA', 'DECODIFICA', 'EXECUTA'].map((e, k) => `<rect x="${300 + k * 78}" y="290" width="74" height="28" rx="14" fill="${st.etapa === e ? '#ff8a00' : '#eef2f7'}"/>${T(337 + k * 78, 309, e === 'DECODIFICA' ? 'DECODIF.' : e, 11.5, st.etapa === e ? '#fff' : '#8a9bb0', 900)}`).join('') +
+    (st.ir && st.fase !== 1 && st.etapa ? T(415, 352, SIGNIF[iop] ? SIGNIF[iop](n) : '', 16, '#5b2fa8', 900) : ''));
+  c += caixa('a', T(705, 117, `A = ${st.a}`, 32, '#103765', 900, 'middle', MONO));
+  c += caixa('b', T(705, 267, `B = ${st.b}`, 32, '#103765', 900, 'middle', MONO));
+  c += caixa('ula', T(705, 410, st.ula ? `${st.ula[0]} + ${st.ula[1]}` : 'A + B', 24, '#5b2fa8', 900, 'middle', MONO) + T(705, 448, `= ${st.ula ? st.ula[2] : '?'}`, 22, '#5b2fa8', 900, 'middle', MONO));
+  c += caixa('out', `<rect x="864" y="210" width="98" height="110" rx="12" fill="#1d1414"/>${T(915, 292, st.out === null ? '–' : st.out, 70, st.out === null ? '#5a3a3a' : '#ff3b3b', 900, 'middle', MONO)}`, '#fff', '#148a32');
+  // botões do clock
+  if (!op.estatico) {
+    c += `<g class="cpulso${op.parado ? '' : ' clicavel'}" role="button" tabindex="0"><rect x="40" y="138" width="${op.zerar ? 112 : 180}" height="44" rx="14" fill="${op.parado ? '#c9d3de' : '#ff8a00'}" stroke="${op.parado ? '#a9b6c3' : '#c96a00'}" stroke-width="3"/>${T(op.zerar ? 96 : 130, 168, 'PULSO', 21, '#fff', 900)}</g>`;
+    if (op.zerar) c += `<g class="czerar clicavel" role="button" tabindex="0"><rect x="158" y="138" width="62" height="44" rx="14" fill="#fff" stroke="#e2467f" stroke-width="3"/>${T(189, 165, 'ZERAR', 13, '#e2467f', 900)}</g>`;
+  }
+  // animação do dado andando (só na tela, não nas figuras paradas)
+  const voa = (txt, x1, y1, x2, y2, atraso = 0) => `<g opacity="0"><set attributeName="opacity" to="1" begin="${atraso}s" fill="freeze"/><animateMotion path="M${x1},${y1} L${x2},${y2}" begin="${atraso}s" dur=".7s" fill="freeze"/><set attributeName="opacity" to="0" begin="${atraso + 0.85}s" fill="freeze"/><rect x="-36" y="-18" width="72" height="36" rx="18" fill="#ff8a00"/>${T(0, 7, txt, 18, '#fff', 900, 'middle', MONO)}</g>`;
+  if (!op.estatico && st.anim) {
+    if (st.anim === 'busca') c += voa(st.ir.split(' ')[0], 130, 246 + (st.pc) * 38, 415, 250);
+    if (st.anim === 'LDA') c += voa(st.a, 520, 250, 705, 90);
+    if (st.anim === 'LDB') c += voa(st.b, 520, 250, 705, 240);
+    if (st.anim === 'ADD') c += voa('+', 705, 140, 705, 380) + voa(st.a, 705, 440, 705, 90, 0.8);
+    if (st.anim === 'OUT') c += voa(st.out, 705, 90, 915, 265);
+    if (st.anim === 'JMP') c += voa(st.pc, 415, 250, 385, 100);
+  }
+  return `<svg viewBox="0 0 1000 560" class="mcpu" role="img" aria-label="A CPU">${c}</svg>`;
+}
+function telaCpu(t) {
+  const st = estado.cpu, prog = estado.prog, editavel = t.modo === 'programa' && st.passos === 0 && !estado.resp;
+  const svg = desenharCpu(prog, st, { clicavel: t.modo === 'achar' && !estado.resp, sel: estado.sel, certo: t.certo, mostra: estado.resp === 'ok', semNomes: t.semNomes, foco: t.foco, editavel, estatico: t.modo === 'achar', zerar: t.modo === 'programa', parado: !!estado.resp || estado.bloqueio || (t.modo === 'programa' && !prog.some(Boolean)) });
+  const pal = t.modo === 'programa' ? `<div class="pcpupal">${t.paleta.map((p, i) => `<button class="cpal${t.guiar && editavel && t.sol[prog.length] === i ? ' proxima' : ''}" data-i="${i}" ${editavel && prog.filter(Boolean).length < 8 ? '' : 'disabled'}>${p}</button>`).join('')}<button class="cpal limpa" data-i="-1" ${editavel && prog.some(Boolean) ? '' : 'disabled'}>apagar tudo</button></div>` : '';
+  return `<div class="ppalco pcpu">${svg}${pal}</div>`;
+}
+function reiniciarCpu() { const t = estado.t; estado.cpu = novoCpu(t.ini); estado.prog = t.modo === 'programa' ? (estado.prog || []) : [...(t.prog || [])]; }
+function pulsoCpu() {
+  const t = estado.t; if (estado.resp || estado.bloqueio || t.modo === 'achar') return;
+  if (t.modo === 'programa' && !estado.prog.some(Boolean)) return;
+  passoCpu(estado.cpu, estado.prog); tocar(estado.cpu.parou ? 'desliga' : 'tique');
+  const st = estado.cpu;
+  if (t.alvo(st)) { render(); estado.bloqueio = true; setTimeout(() => { estado.bloqueio = false; if (estado.t === t) responder(true); }, 1300); return; }
+  if (st.parou || st.passos > 45 || (t.falha && t.falha(st))) { render(); estado.bloqueio = true; setTimeout(() => { estado.bloqueio = false; if (estado.t === t) responder(false); }, 700); return; }
+  render();
+}
+function paletaCpu(i) {
+  const t = estado.t; if (estado.resp || estado.cpu.passos) return; tocar('clique');
+  if (i < 0) estado.prog = []; else if (estado.prog.length < 8) estado.prog.push(t.paleta[i]);
+  render();
+}
+function apagarLinhaCpu(k) { if (estado.resp || estado.cpu.passos || !estado.prog[k]) return; tocar('clique'); estado.prog.splice(k, 1); render(); }
+window.__cpu = () => { const t = estado.t; return { modo: t.modo, certo: t.certo, sol: t.sol }; };
 // ---------- tela "codigo": o Verilog ao lado do circuito (módulo 14) ----------
 const ZCOD = { e: ZONA.entrada, r: ZONA.regra, s: ZONA.saida };
 const NOME_OP = { '&': 'E (AND)', '|': 'OU (OR)', '^': 'OU exclusivo (XOR)', '~': 'NÃO (NOT)' };
@@ -860,6 +944,7 @@ function figura(nome) {
   if (nome === 'placa') return desenharPlaca({ rotulos: true });
   if (nome === 'placa-led') return desenharPlaca({ rotulos: false, ledOn: true });
   if (nome === 'pinos') return desenharPinos({});
+  if (/^cpu-/.test(nome) && CPUFIG[nome.slice(4)]) { const f = CPUFIG[nome.slice(4)], st = novoCpu(f.st); return desenharCpu(f.prog || [], st, { estatico: true, foco: f.foco }); }
   const cf = /^cod(circ)?-([a-z0-9]+)$/.exec(nome); if (cf && COD[cf[2]]) { const cd = COD[cf[2]]; return `<div class="pcodwrap pcodfig">${cartaoCodigo(cd, { zonas: true, notas: !cf[1] })}${cf[1] && cd.sim ? `<div class="pcodsim">${simCodigo(cd.sim, { v: Object.fromEntries((cd.sim.ent || []).map(n => [n, 1])), cont: 5, pulsos: 5 }, cd.sim.lacFig ?? null)}</div>` : ''}</div>`; }
   if (nome === 'simbolos') return `<div class="pcodsimb">${Object.entries(NOME_OP).map(([s, n]) => `<div><code>${escHtml(s)}</code><span>${n}</span></div>`).join('')}</div>`;
   const pn = /^pino-([A-Z]\d+)$/.exec(nome); if (pn) return desenharPinos({ sel: pn[1], mostra: true, certo: pn[1] });
@@ -1144,7 +1229,7 @@ function tela() {
   clearInterval(relogio); relogio = null;
   estado.lamp = t.bits ? Array(t.bits).fill(0) : null; estado.mem = { dado: 0, q: 0, n: 0, pulsos: 0, auto: false, ...(t.inicio && typeof t.inicio === 'object' ? t.inicio : {}) };
   if (t.tipo === 'chat') [[600, 'tecla'], [1300, 'tecla'], [1900, 'brilho']].forEach(([ms, som]) => setTimeout(() => { if (estado && estado.t === t && !estado.enviado) tocar(som); }, ms));
-  estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'reg') { const i = t.inicio || {}; estado.reg = { d: [...(i.d || '0'.repeat(t.n))].map(Number), q: [...(i.q || '0'.repeat(t.n))].map(Number), load: i.load || 0, ent: i.ent || 0, hist: [], pulsos: 0, bate: false }; estado.solK = 0; } if (t.tipo === 'maq') { estado.maq = { estado: (t.inicio || t.maq.inicio), hist: [], passos: 0, nada: null, ultSeta: null }; estado.solK = 0; } if (t.tipo === 'conta' && t.passo) estado.cp = { j: t.n, vai: [], res: Array(t.bits).fill(null), erroCol: false }; if (t.tipo === 'codigo') estado.cod = { v: Object.fromEntries(((t.cod.sim && t.cod.sim.ent) || []).map(n => [n, (t.inicio && t.inicio[n]) || 0])), cont: (t.inicio && t.inicio.cont) || 0, pulsos: 0 }; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
+  estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'reg') { const i = t.inicio || {}; estado.reg = { d: [...(i.d || '0'.repeat(t.n))].map(Number), q: [...(i.q || '0'.repeat(t.n))].map(Number), load: i.load || 0, ent: i.ent || 0, hist: [], pulsos: 0, bate: false }; estado.solK = 0; } if (t.tipo === 'maq') { estado.maq = { estado: (t.inicio || t.maq.inicio), hist: [], passos: 0, nada: null, ultSeta: null }; estado.solK = 0; } if (t.tipo === 'conta' && t.passo) estado.cp = { j: t.n, vai: [], res: Array(t.bits).fill(null), erroCol: false }; if (t.tipo === 'cpu') { estado.prog = null; reiniciarCpu(); } if (t.tipo === 'codigo') estado.cod = { v: Object.fromEntries(((t.cod.sim && t.cod.sim.ent) || []).map(n => [n, (t.inicio && t.inicio[n]) || 0])), cont: (t.inicio && t.inicio.cont) || 0, pulsos: 0 }; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
   render();
 }
 // tabela verdade: 2 ou 3 entradas, linhas na ordem da contagem binária
@@ -1176,6 +1261,9 @@ function render() {
     const op = { clicavel: !estado.resp, sel: estado.sel, certo: t.certo, mostra: estado.resp === 'ok', rotulos: t.rotulos, guia: t.guia, ledOn: t.ledOn };
     corpo = instr(t.instr) + `<div class="ppalco">${t.modo === 'pinos' ? desenharPinos(op) : desenharPlaca(op)}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} ${t.modo === 'pinos' ? 'no pino' : 'na peça da placa'}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
+  } else if (t.tipo === 'cpu') {
+    corpo = instr(estado.resp === 'erro' && t.modo !== 'achar' ? 'O programa parou sem chegar lá.' : t.instr) + telaCpu(t);
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${t.modo === 'achar' ? `${toqueTela ? 'Toque' : 'Clique'} na peça da CPU` : t.modo === 'programa' && !estado.cpu.passos ? 'Clique nas instruções para montar. Clique numa linha para apagar. Depois dê PULSOS.' : `Clique no PULSO${toqueTela ? '' : ` ou aperte ${kbd('Espaço')}`}`}</span>${t.modo === 'achar' ? botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null) : `<span class="pdica">pulsos: ${estado.cpu.passos}</span><button class="pbt cpulsobt" ${estado.bloqueio || (t.modo === 'programa' && !estado.prog.some(Boolean)) ? 'disabled' : ''}>PULSO</button>`}`);
   } else if (t.tipo === 'codigo') {
     corpo = instr(t.instr) + telaCodigo(t);
     rod = estado.resp ? '' : rodape(`<span class="pdica">${t.modo === 'linha' ? `${toqueTela ? 'Toque' : 'Clique'} na linha certa do código` : t.modo === 'lacuna' ? `Escolha o que vai no espaço amarelo${t.cod.sim ? ' e teste ao lado' : ''}` : t.dicaRod || (t.cod.sim.tipo === 'cont' ? `Clique no PULSO ou aperte ${kbd('Espaço')}` : 'Clique nos botões da ENTRADA')}</span>` + (t.modo === 'testar' ? '' : botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null)));
@@ -1270,6 +1358,7 @@ function verificar() {
   if (t.tipo === 'escolha' && estado.sel !== null) responder(estado.sel === t.certa);
   else if (t.tipo === 'simnao' && estado.sel !== null) responder(estado.sel === t.certa);
   else if (t.tipo === 'achar' && estado.sel !== null) responder(estado.sel === t.certo);
+  else if (t.tipo === 'cpu' && t.modo === 'achar' && estado.sel !== null) responder(estado.sel === t.certo);
   else if (t.tipo === 'codigo' && estado.sel !== null) responder([].concat(t.certo).includes(estado.sel));
   else if (t.tipo === 'lampadas' || t.tipo === 'conta') responder(estado.lamp.reduce((s, v, i) => s + v * 2 ** (estado.lamp.length - 1 - i), 0) === t.alvo);
   else if (t.tipo === 'freq') responder(estado.hz === t.alvo);
@@ -1289,7 +1378,7 @@ function principal() {
     return;
   }
   if (estado.resp === 'ok' || t.tipo === 'historia' || t.tipo === 'conceito' || t.tipo === 'zoom') { tocar('clique'); estado.i++; return tela(); }
-  if (estado.resp === 'erro') { estado.resp = null; estado.sel = null; if (t.tipo === 'tabela') estado.tab = linhasDe(t).map(() => null); if (t.tipo === 'montar' || t.tipo === 'toque') estado.circ = JSON.parse(JSON.stringify(t.circ)); return render(); }
+  if (estado.resp === 'erro') { estado.resp = null; estado.sel = null; if (t.tipo === 'tabela') estado.tab = linhasDe(t).map(() => null); if (t.tipo === 'montar' || t.tipo === 'toque') estado.circ = JSON.parse(JSON.stringify(t.circ)); if (t.tipo === 'cpu') reiniciarCpu(); return render(); }
   verificar();
 }
 function mexerChave(id) {
@@ -1426,10 +1515,16 @@ function ligarTela() {
   app.querySelectorAll('.rpulso.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('p')));
   app.querySelectorAll('.rd.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('d' + g.dataset.i)));
   app.querySelectorAll('.area.clicavel').forEach(g => g.addEventListener('click', () => { if (estado.resp) return; tocar('clique'); estado.sel = g.dataset.r; render(); }));
+  app.querySelectorAll('.cpeca.clicavel').forEach(g => g.addEventListener('click', () => { if (estado.resp) return; tocar('clique'); estado.sel = g.dataset.p; render(); }));
+  app.querySelectorAll('.cpulso.clicavel').forEach(g => g.addEventListener('click', e => { if (estado.t.tipo === 'cpu') { e.stopPropagation(); pulsoCpu(); } }));
+  app.querySelectorAll('.czerar.clicavel').forEach(g => g.addEventListener('click', () => { if (estado.resp || estado.bloqueio) return; tocar('clique'); reiniciarCpu(); render(); }));
+  app.querySelectorAll('.cpulsobt').forEach(b => b.addEventListener('click', pulsoCpu));
+  app.querySelectorAll('.cpal').forEach(b => b.addEventListener('click', () => paletaCpu(Number(b.dataset.i))));
+  app.querySelectorAll('.cram.clicavel').forEach(g => g.addEventListener('click', () => apagarLinhaCpu(Number(g.dataset.l))));
   app.querySelectorAll('.cl.clicavel').forEach(g => g.addEventListener('click', () => { if (estado.resp) return; tocar('clique'); estado.sel = Number(g.dataset.l); render(); }));
   app.querySelectorAll('.pcop').forEach(b => b.addEventListener('click', () => { if (estado.resp) return; tocar('clique'); estado.sel = b.dataset.o; render(); }));
   app.querySelectorAll('.csw.clicavel').forEach(g => g.addEventListener('click', () => mexerSimCod(g.dataset.v)));
-  app.querySelectorAll('.cpulso.clicavel').forEach(g => g.addEventListener('click', () => mexerSimCod('pulso')));
+  app.querySelectorAll('.cpulso.clicavel').forEach(g => g.addEventListener('click', () => { if (estado.t.tipo === 'codigo') mexerSimCod('pulso'); }));
   app.querySelectorAll('.mentr.clicavel').forEach(g => g.addEventListener('click', () => acaoMaq(g.dataset.e)));
   app.querySelectorAll('.rreset.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('r')));
   app.querySelectorAll('.rent.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('e')));
@@ -1470,6 +1565,7 @@ document.addEventListener('keydown', e => {
   }
   if (t.tipo === 'tabela' && /^[1-8]$/.test(e.key) && Number(e.key) <= estado.tab.length) mexerCelula(Number(e.key) - 1);
   if (t.tipo === 'reg') { if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); acaoReg('p'); } else if (t.modo === 'desloca' && e.key === '1') acaoReg('e'); else if (/^[1-8]$/.test(e.key)) acaoReg('d' + (Number(e.key) - 1)); else if (t.modo === 'carga' && (e.key === 'l' || e.key === 'L')) acaoReg('l'); }
+  if (t.tipo === 'cpu' && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); pulsoCpu(); }
   if (t.tipo === 'codigo' && t.cod.sim && t.cod.sim.tipo === 'cont' && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); mexerSimCod('pulso'); }
   if (t.tipo === 'freq' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); mexerHz(e.key === 'ArrowUp' ? 1 : -1); }
   if (t.tipo === 'seg' && t.letras && /^[a-g]$/.test(e.key)) mexerSeg(e.key);
