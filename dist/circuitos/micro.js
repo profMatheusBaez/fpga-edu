@@ -8,6 +8,7 @@ import { MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR } from './licoes-nand2.js'
 import { MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C } from './licoes-tabela.js';
 import { MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA } from './licoes-somador.js';
 import { MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA } from './licoes-registro.js';
+import { MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA } from './licoes-contador.js';
 import { MODULO_FREQ, MODULO_SR, MODULO_ENRST } from './licoes-tempo2.js';
 import { MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP } from './licoes-mux.js';
 import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from './licoes-simplificar.js';
@@ -16,7 +17,7 @@ import { MODULO_BIT } from './licoes-bit.js';
 import { MODULO_AND, MODULO_OR, MODULO_XOR } from './licoes-portas.js';
 import { MODULO_BIN, MODULO_MEM } from './licoes-tempo.js';
 const UNIDADES = [MODULO_BIT, MODULO_NOT, MODULO_AND, MODULO_OR, MODULO_XOR];
-const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST, MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA];
+const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST, MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA, MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA];
 import { tocar, sons, alternarMudo } from './sons.js';
 
 const $ = s => document.querySelector(s);
@@ -55,7 +56,7 @@ const MODULOS = [
   { id: 'mux', titulo: 'Escolher e decodificar', txt: 'Multiplexador, decodificador e o display de 7 segmentos.', unidades: [MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP] },
   { id: 'tempo', cor: '#148a32', fundo: '#e1f9e9', titulo: 'Tempo e memória', txt: 'O clock bate, a memória guarda, o LED pisca.', unidades: [MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST] },
   { id: 'flipflop', titulo: 'Flip-flops e registradores', txt: 'Guardar vários bits de uma vez.', unidades: [MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA] },
-  { id: 'contador', titulo: 'Contadores e divisor de clock', txt: 'Como 27 milhões de pulsos viram uma piscada por segundo.', breve: true },
+  { id: 'contador', titulo: 'Contadores e divisor de clock', txt: 'Como 27 milhões de pulsos viram uma piscada por segundo.', unidades: [MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA] },
   { id: 'estados', titulo: 'Máquina de estados', txt: 'O semáforo: um passo depois do outro.', breve: true },
   { id: 'placa', titulo: 'Conhecendo a Tang Primer 20K', txt: 'A placa, os pinos e a diferença entre SRAM e Flash.', breve: true },
   { id: 'verilog', titulo: 'Do circuito ao código', txt: 'Ler o Verilog de cada bloco que você já montou.', breve: true },
@@ -287,7 +288,35 @@ function desenharFreq(hz, op = {}) {
 
 
 // ---------- registradores: flip-flops lado a lado com o mesmo clock ----------
+function desenharContador(t, st, op = {}) {
+  const n = t.n, xs = Array.from({ length: n }, (_, i) => 450 - (n - 1) * 75 + 60 + i * 150), H = t.ondas ? 560 : 400;
+  const zona = (y0, y1, tipo, txt) => { const z = ZONA[tipo], w = txt.length * 9 + 26; return `<rect x="8" y="${y0}" width="884" height="${y1 - y0}" rx="14" fill="${z.fundo}" stroke="${z.cor}" stroke-opacity=".4" stroke-dasharray="6 5"/><rect x="78" y="${y0 + 6}" width="${w}" height="24" rx="12" fill="${z.cor}"/><text x="${78 + w / 2}" y="${y0 + 23}" text-anchor="middle" class="fzona">${txt}</text>`; };
+  let c = zona(4, 108, 'entrada', 'ENTRADA') + zona(112, 296, 'regra', 'REGRA') + zona(300, H - 4, 'saida', 'SAÍDA');
+  c += `<g class="rpulso${op.clicavel ? ' clicavel' : ''}${st.bate ? ' bate' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="30" y="42" width="150" height="56" rx="18" fill="${COR.teal}"/><path d="M46,82 h10 v-22 h12 v22 h10" stroke="#fff" stroke-width="4" fill="none"/><text x="130" y="77" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">PULSO</text></g>`;
+  if (t.reset) c += `<g class="rreset${op.clicavel ? ' clicavel' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="200" y="42" width="150" height="56" rx="18" fill="#e0475a"/><text x="275" y="77" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">ZERAR</text></g>`;
+  c += `<text x="${t.reset ? 380 : 210}" y="76" style="font:800 18px var(--ui);fill:#2f80ed">cada pulso soma 1${t.ate !== undefined ? ` · conta de 0 até ${t.ate}` : ''}</text>`;
+  c += `<path d="M60,98 V276 H${xs[n - 1] - 30}" stroke="${COR.teal}" stroke-width="5" fill="none" stroke-dasharray="${st.bate ? '0' : '8 8'}"/>`;
+  c += `<rect x="${xs[0] - 70}" y="122" width="${xs[n - 1] - xs[0] + 140}" height="22" rx="8" fill="none"/><text x="${(xs[0] + xs[n - 1]) / 2}" y="138" text-anchor="middle" style="font:900 15px var(--ui);fill:#8b4fd8;letter-spacing:.1em">CONTADOR (soma 1 a cada pulso)</text>`;
+  xs.forEach((x, i) => {
+    c += `<rect x="${x - 50}" y="150" width="100" height="90" rx="16" fill="#263445"/><text x="${x}" y="172" text-anchor="middle" style="font:900 13px var(--ui);fill:#cfe2f3">FLIP-FLOP</text>${em(x, 206, 0.62, bitQ(st.q[i]))}`;
+    c += `<path d="M${x - 40},240 l10,-12 l10,12" fill="none" stroke="${COR.teal}" stroke-width="4"/><path d="M${x - 30},240 V276" stroke="${COR.teal}" stroke-width="4" stroke-dasharray="${st.bate ? '0' : '6 6'}"/>`;
+    c += `<path d="M${x + 25},240 V318" stroke="${st.q[i] ? COR.um : '#9fb6cc'}" stroke-width="5"/>` + em(x + 25, 346, 0.6, ledArte(st.q[i])) + `<text x="${x - 20}" y="360" text-anchor="middle" style="font:800 15px var(--ui);fill:#d97a00">vale ${2 ** (n - 1 - i)}</text>`;
+  });
+  c += `<text x="${xs[n - 1] + 75}" y="356" style="font:900 26px var(--ui);fill:#148a32">= ${numDe(st.q)}</text>`;
+  if (t.ondas) {
+    // linha do tempo: um degrau por pulso, um bit por linha (o "vale 1" muda mais)
+    const hist = ['0'.repeat(n), ...st.hist].slice(-17), dx = 40;
+    for (let k = 0; k < n; k++) {
+      const y = 396 + k * 38, i = n - 1 - k; let d = '';
+      hist.forEach((h, p) => { const v = Number(h[i]), x = 170 + p * dx, yy = v ? y : y + 24; d += p === 0 ? `M${x},${yy}` : ` V${yy}`; d += ` H${x + dx}`; });
+      c += `<text x="150" y="${y + 20}" text-anchor="end" style="font:900 15px var(--ui);fill:#d97a00">vale ${2 ** k}</text><path d="${d}" fill="none" stroke="${COR.teal}" stroke-width="4"/>`;
+    }
+  }
+  if (op.mao) c += op.mao;
+  return `<svg viewBox="0 0 900 ${H}" class="mcirc" role="img" aria-label="Contador">${c}</svg>`;
+}
 function desenharReg(t, st, op = {}) {
+  if (t.modo === 'contador') return desenharContador(t, st, op);
   const n = t.n, W = n > 1 ? 150 : 180, x0 = n > 1 ? 450 - (n - 1) * W / 2 + 60 : 470, xs = Array.from({ length: n }, (_, i) => x0 + i * W), des = t.modo === 'desloca', carga = t.modo === 'carga';
   // zonas com o rótulo no canto esquerdo, para não cobrir os nomes dos dados
   const zona = (y0, y1, tipo, txt) => { const z = ZONA[tipo], w = txt.length * 9 + 26; return `<rect x="8" y="${y0}" width="884" height="${y1 - y0}" rx="14" fill="${z.fundo}" stroke="${z.cor}" stroke-opacity=".4" stroke-dasharray="6 5"/><rect x="78" y="${y0 + 6}" width="${w}" height="24" rx="12" fill="${z.cor}"/><text x="${78 + w / 2}" y="${y0 + 23}" text-anchor="middle" class="fzona">${txt}</text>`; };
@@ -670,6 +699,8 @@ function figPorta(tipo, a, b, oculta) {
     ${fio('M335,100 H450', sai)}${sai !== null ? em(495, 96, 1.1, ledArte(sai)) : `<text x="495" y="112" text-anchor="middle" class="mpergunta" style="font-size:48px">?</text>`}</svg>`;
 }
 function figura(nome) {
+  const rc = /^c4-([01]{4})$/.exec(nome);
+  if (rc) { const b = [...rc[1]].map(Number); return desenharContador({ n: 4, modo: 'contador' }, { d: b, q: b, hist: [], bate: true }); }
   const rr = /^r4-([01]{4})$/.exec(nome);
   if (rr) { const b = [...rr[1]].map(Number); return desenharReg({ n: 4, modo: 'paralelo' }, { d: b, q: b, load: 0, ent: 0, bate: true }); }
   if (/^cena-/.test(nome) && CAMADA[nome.slice(5)]) return `<svg viewBox="0 0 900 380" class="mcena">${CAMADA[nome.slice(5)]()}</svg>`;
@@ -883,6 +914,34 @@ Object.assign(CENAS, {
   letreiro: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.letreiro()}</svg>`,
   salvar: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.salvar()}</svg>`,
 });
+// ---------- cenas do módulo 11 (contadores) ----------
+Object.assign(CAMADA, {
+  // contador de pessoas na mão (clicker): cada clique soma 1
+  clicker: () => `<style>.ckb{animation:ckb 1.6s infinite;transform-origin:450px 96px}@keyframes ckb{0%,40%,100%{transform:translateY(0)}50%,60%{transform:translateY(10px)}}.ckn{animation:ckn 6.4s steps(1) infinite}${[0, 1, 2, 3].map(k => `.ck${k}{opacity:0;animation:ck${k} 6.4s steps(1) infinite}@keyframes ck${k}{${k * 25}%{opacity:1}${k * 25 + 25}%{opacity:0}}`).join('')}@media (prefers-reduced-motion:reduce){.ckb{animation:none}[class^=ck]{animation:none}.ck3{opacity:1}}</style>
+<rect width="900" height="380" rx="24" fill="#f4fbff"/>
+<g class="ckb"><rect x="410" y="70" width="80" height="40" rx="12" fill="#c9d6e3" stroke="#52749b" stroke-width="4"/></g>
+<rect x="330" y="104" width="240" height="210" rx="70" fill="#a9b6c3" stroke="#52749b" stroke-width="6"/><rect x="360" y="150" width="180" height="80" rx="12" fill="#1d2b4a"/>
+${[4, 5, 6, 7].map((v, k) => `<text class="ck${k}" x="450" y="210" text-anchor="middle" style="font:900 56px ui-monospace,monospace;fill:#ffd83d">000${v}</text>`).join('')}
+<circle cx="450" cy="272" r="20" fill="#52749b"/>
+<path d="M600,90 q40,-10 60,20" fill="none" stroke="#ff8a00" stroke-width="5" class="ckb"/><text x="680" y="90" style="font:900 26px var(--ui);fill:#ff8a00">clique!</text>
+<text x="450" y="355" text-anchor="middle" class="mrot" style="font-size:24px">cada clique: o número soma 1</text>
+<text x="170" y="170" text-anchor="middle" style="font:800 20px var(--ui);fill:#52749b">contador de</text><text x="170" y="198" text-anchor="middle" style="font:800 20px var(--ui);fill:#52749b">pessoas</text>`,
+  // ondas dos 4 bits de um contador: cada uma é metade da de cima
+  ondas4: () => {
+    const linha = (k, y) => { let d = `M120,${y + 30}`; for (let p = 0; p < 16; p++) { const v = ((p + 1) >> k) & 1, x = 120 + p * 42; d += ` V${v ? y : y + 30} H${x + 42}`; } return d; };
+    return `<rect width="900" height="380" rx="24" fill="#f4fbff"/>` + [0, 1, 2, 3].map(k => { const y = 40 + k * 80; return `<text x="105" y="${y + 24}" text-anchor="end" style="font:900 18px var(--ui);fill:#d97a00">vale ${2 ** k}</text><path d="${linha(k, y)}" fill="none" stroke="${COR.teal}" stroke-width="5"/><text x="820" y="${y + 24}" style="font:800 15px var(--ui);fill:#52749b">÷${2 ** (k + 1)}</text>`; }).join('') + `<text x="450" y="370" text-anchor="middle" class="mrot" style="font-size:20px">cada bit muda na metade da velocidade do bit de cima</text>`;
+  },
+  // 27 milhões: a placa conta e só pisca quando o número fica enorme
+  milhoes: () => `<rect width="900" height="380" rx="24" fill="#e8eef6"/><rect x="60" y="80" width="300" height="200" rx="16" fill="#1f6b3a"/><rect x="150" y="140" width="120" height="80" rx="8" fill="#263445"/><text x="210" y="188" text-anchor="middle" style="font:900 16px var(--ui);fill:#cfe2f3">CLOCK</text><text x="210" y="260" text-anchor="middle" style="font:900 22px var(--ui);fill:#ffd83d">27 MHz</text>
+<path d="M370,180 H440" stroke="#0097a7" stroke-width="6"/><path d="M440,180 l-14,-9 v18z" fill="#0097a7"/>
+<rect x="450" y="120" width="220" height="120" rx="18" fill="#263445"/><text x="560" y="160" text-anchor="middle" style="font:900 16px var(--ui);fill:#cfe2f3">CONTADOR</text><text x="560" y="205" text-anchor="middle" style="font:900 26px ui-monospace,monospace;fill:#ffd83d">13.500.000</text>
+<path d="M680,180 H740" stroke="#0097a7" stroke-width="6"/>` + em(790, 180, 0.9, ledArte(true)) + `<text x="450" y="330" text-anchor="middle" class="mrot" style="font-size:22px">conta até 13,5 milhões, troca o LED e começa de novo</text>`,
+});
+Object.assign(CENAS, {
+  clicker: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.clicker()}</svg>`,
+  ondas4: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.ondas4()}</svg>`,
+  milhoes: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.milhoes()}</svg>`,
+});
 
 // ---------- tocador de fase ----------
 let estado = null, relogio = null;
@@ -975,7 +1034,7 @@ function render() {
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque no ? para trocar entre 0 e 1' : 'Clique no ? para trocar entre 0 e 1'}</span>` + botaoP('VERIFICAR', cheia ? '' : 'cinza', !cheia));
   } else if (t.tipo === 'reg') {
     const st = estado.reg, x0 = t.n > 1 ? 450 - (t.n - 1) * 75 + 60 : 470;
-    const mao = t.mao && estado.mexeu === 0 ? (t.mao === 'p' ? maoEm(105, 72) : t.mao === 'e' ? maoEm(x0 - 140, 175) : t.mao === 'l' ? maoEm(130, 200) : maoEm(x0 + Number(t.mao.slice(1)) * 150 * (t.n > 1 ? 1 : 0), 66)) : '';
+    const mao = t.mao && estado.mexeu === 0 ? (t.mao === 'p' ? maoEm(105, 72) : t.mao === 'r' ? maoEm(275, 72) : t.mao === 'e' ? maoEm(x0 - 140, 175) : t.mao === 'l' ? maoEm(130, 200) : maoEm(x0 + Number(t.mao.slice(1)) * 150 * (t.n > 1 ? 1 : 0), 66)) : '';
     corpo = instr(t.instr) + `<div class="ppalco">${desenharReg(t, st, { clicavel: !estado.resp && !estado.bloqueio, mao })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nos bits e no PULSO' : `Clique nos bits e no PULSO, ou aperte ${kbd('Espaço')} para o pulso`}</span>`);
   } else if (t.tipo === 'freq') {
@@ -1094,10 +1153,12 @@ function acaoMemo(acao) {
 function acaoReg(a) {
   const t = estado.t, st = estado.reg; if (estado.resp || estado.bloqueio) return;
   if (a === 'p') {
-    if (t.modo === 'desloca') st.q = [st.ent, ...st.q.slice(0, -1)];
+    if (t.modo === 'contador') { let v = numDe(st.q) + 1; if (t.ate !== undefined && v > t.ate) v = 0; v %= 2 ** t.n; st.q = Array.from({ length: t.n }, (_, i) => (v >> (t.n - 1 - i)) & 1); }
+    else if (t.modo === 'desloca') st.q = [st.ent, ...st.q.slice(0, -1)];
     else if (t.modo !== 'carga' || st.load) st.q = [...st.d];
     st.pulsos++; st.hist.push(st.q.join('')); st.bate = true; tocar('tique'); setTimeout(() => { st.bate = false; if (estado && estado.reg === st) render(); }, 250);
-  } else if (a === 'e') { st.ent = 1 - st.ent; tocar(st.ent ? 'liga' : 'desliga'); }
+  } else if (a === 'r') { st.q = st.q.map(() => 0); st.hist.push(st.q.join('')); tocar('desliga'); }
+  else if (a === 'e') { st.ent = 1 - st.ent; tocar(st.ent ? 'liga' : 'desliga'); }
   else if (a === 'l') { st.load = 1 - st.load; tocar(st.load ? 'liga' : 'desliga'); }
   else { const i = Number(a.slice(1)); if (i >= t.n) return; st.d[i] = 1 - st.d[i]; tocar(st.d[i] ? 'liga' : 'desliga'); }
   estado.mexeu++;
@@ -1172,6 +1233,7 @@ function ligarTela() {
   app.querySelectorAll('.memo-pulso.clicavel').forEach(g => g.addEventListener('click', () => acaoMemo(estado.t.clock ? 'clock' : 'pulso')));
   app.querySelectorAll('.rpulso.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('p')));
   app.querySelectorAll('.rd.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('d' + g.dataset.i)));
+  app.querySelectorAll('.rreset.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('r')));
   app.querySelectorAll('.rent.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('e')));
   app.querySelectorAll('.rload.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('l')));
   app.querySelectorAll('.fbt.clicavel').forEach(g => g.addEventListener('click', () => mexerHz(Number(g.dataset.d))));
