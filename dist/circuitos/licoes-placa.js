@@ -37,7 +37,7 @@ export const MODULO_PINOS = {
   id: 'pinos', titulo: 'Pinos: clock H11 e LED L14', historia: 'A batalha naval do chip', capa: 'placa',
   fases: [
     { nome: 'Conheça', micro: 'Letra + número', ganho: 'Você achou um pino', telas: [
-      C('Cada ponto do chip tem um nome.', 'PINO (ponto de ligação do chip)', 'Embaixo do chip há 256 bolinhas. Cada uma tem <b>letra + número</b>, como na batalha naval.', 'pinos'),
+      C('Cada ponto do chip tem um nome.', 'PINO (ponto de ligação do chip)', 'Embaixo do chip há 256 bolinhas. Cada uma tem <b>letra + número</b>, como na batalha naval.', 'bga'),
       P('Ache o pino A1: linha A, coluna 1.', 'A1', 'Isso! Lá no canto.', 'Linha A é a de cima. Coluna 1 é a primeira.', { guia: 'A1' }),
     ] },
     { nome: 'Faça igual', micro: 'O pino do clock', ganho: 'Você achou o H11', telas: [
@@ -51,10 +51,10 @@ export const MODULO_PINOS = {
     { nome: 'Sem ajuda', micro: 'Sem as linhas azuis', ganho: 'Você lembra os pinos', telas: [
       P('Sem ajuda: ache o pino do clock.', 'H11', 'Isso! H11, o clock.', 'O clock está na linha H, coluna 11.'),
       P('Sem ajuda: ache o pino do LED.', 'L14', 'Isso! L14, o LED.', 'O LED está na linha L, coluna 14.'),
-      E('Na grade não tem as linhas I e O. Por quê?', ['Para não confundir com 1 e 0', 'Esqueceram de colocar'], 0, 'Isso! I parece 1, O parece 0.', 'Olhe bem as letras I e O. Parecem números?', { figura: 'pinos' }),
+      E('Na grade não tem as linhas I e O. Por quê?', ['Para não confundir com 1 e 0', 'Esqueceram de colocar'], 0, 'Isso! I parece 1, O parece 0.', 'Olhe bem as letras I e O. Parecem números?', { figura: 'bga' }),
     ] },
     { nome: 'Desafio', micro: 'Nada de pino inventado', ganho: 'Medalha dos pinos', telas: [
-      E('Posso escolher qualquer pino para o meu LED?', ['Não: só os que conferimos no manual da placa', 'Sim, qualquer um'], 0, 'Isso! Um pino errado não acende nada, ou liga no lugar errado.', 'Pino errado = fio ligado no lugar errado.', { figura: 'pinos' }),
+      E('Posso escolher qualquer pino para o meu LED?', ['Não: só os que conferimos no manual da placa', 'Sim, qualquer um'], 0, 'Isso! Um pino errado não acende nada, ou liga no lugar errado.', 'Pino errado = fio ligado no lugar errado.', { figura: 'bga' }),
       C('Uma coisa para conferir juntos.', 'O LED ACENDE COM 1 OU COM 0?', 'Em algumas placas, o LED acende com <b>0</b>! Na primeira vez com a placa, vamos testar e conferir.', 'placa-led'),
     ] },
   ],
@@ -104,7 +104,7 @@ export const MODULO_SEGURA = {
       S('Posso gravar na Flash sem o professor?', false, 'Isso! Flash só com o professor.', 'Lembre: na aula usamos SRAM.', 'cena-sramflash'),
     ] },
     { nome: 'Sem ajuda', micro: 'Pinos e LED', ganho: 'Você evita os erros comuns', telas: [
-      S('Posso usar um pino que eu inventei, como Z99?', false, 'Isso! Só pinos conferidos no manual, como H11 e L14.', 'Pino inventado = fio no lugar errado.', 'pinos'),
+      S('Posso usar um pino que eu inventei, como Z99?', false, 'Isso! Só pinos conferidos no manual, como H11 e L14.', 'Pino inventado = fio no lugar errado.', 'bga'),
       S('A placa esquentou muito. Eu tiro o cabo e chamo o professor?', true, 'Isso! Calor demais é sinal de problema.', 'Placa quente demais não é normal.', 'placa'),
     ] },
     { nome: 'Desafio', micro: 'As 5 regras', ganho: 'Medalha da segurança', telas: [
