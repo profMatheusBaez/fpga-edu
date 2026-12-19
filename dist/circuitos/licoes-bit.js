@@ -7,7 +7,7 @@ export const MODULO_BIT = {
       { tipo: 'zoom', camadas: [
         { titulo: 'Passo 1: a mensagem vira 0 e 1', cena: 'passoConverte', legenda: 'Cada letra vira 8 zeros e uns.' },
         { titulo: 'Passo 2: os 0 e 1 viajam pelo cabo', cena: 'passoCabo', foco: [420, 330], legenda: 'Eles vão um atrás do outro pelo cabo azul, como vagões de um trem.' },
-        { titulo: 'Passo 3: zoom num vagão', cena: 'passoVagao', legenda: 'Cada vagão leva um sinal: com energia (1) ou sem (0). É o BIT (menor pedaço de informação).' },
+        { titulo: 'Passo 3: zoom num vagão', cena: 'passoVagao', legenda: 'Cada vagão leva um sinal: com energia (1) ou sem energia (0).\nChamamos esses sinais elétricos (0 ou 1, desligado ou ligado)\nde BIT (menor pedaço de informação).' },
         { titulo: 'Passo 4: o computador 2 monta de volta', cena: 'passoChega', legenda: 'O computador 2 transforma os 0 e 1 de volta em "oi". Chegou!' },
       ] },
       { tipo: 'zoom', camadas: [

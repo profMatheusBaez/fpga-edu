@@ -820,7 +820,8 @@ function desenharZoom(nome, legenda, i, n, foco, cls = '') {
   let H = 460;
   if (legenda) {
     let linhas = [legenda];
-    if (legenda.length > 66) { const meio = legenda.length / 2; let corte = -1; for (let k = 0; k < legenda.length; k++) if (legenda[k] === ' ' && (corte < 0 || Math.abs(k - meio) < Math.abs(corte - meio))) corte = k; linhas = [legenda.slice(0, corte), legenda.slice(corte + 1)]; }
+    if (legenda.includes('\n')) linhas = legenda.split('\n');
+    else if (legenda.length > 66) { const meio = legenda.length / 2; let corte = -1; for (let k = 0; k < legenda.length; k++) if (legenda[k] === ' ' && (corte < 0 || Math.abs(k - meio) < Math.abs(corte - meio))) corte = k; linhas = [legenda.slice(0, corte), legenda.slice(corte + 1)]; }
     H = 404 + linhas.length * 32 + 24;
     c += `<g class="legenda-cena"><rect x="20" y="392" width="860" height="${linhas.length * 32 + 24}" rx="14" fill="#103765"/>${linhas.map((l, k) => `<text x="450" y="${425 + k * 32}" text-anchor="middle" style="font:800 23px var(--ui);fill:#fff">${l}</text>`).join('')}</g>`;
   }
