@@ -141,3 +141,4 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .pseg svg.mseg{width:min(26vw,360px);height:auto;max-height:58vh}.seg.clicavel{cursor:pointer}.seg.clicavel:hover rect:last-of-type{stroke:#ff3b3b}.seg-on{filter:drop-shadow(0 0 8px #ff3b3b)}
 .pmini>svg.msegfig,.pfig svg.msegfig{width:min(22vw,300px);max-height:40vh}.popfig svg.msegfig{width:clamp(70px,6vw,120px)}
 @media (max-width:700px){.pseg svg.mseg{width:60vw}}
+.fpisca{animation:fpisca 1s steps(1) infinite}@keyframes fpisca{50%{opacity:.12}}.fbt.clicavel{cursor:pointer}.fbt.clicavel:hover rect{filter:brightness(1.1)}
