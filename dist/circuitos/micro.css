@@ -138,3 +138,6 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .mcalc{width:min(100%,1180px);max-height:62vh}.cbit.clicavel,.cop.clicavel{cursor:pointer}.cbit.clicavel:hover rect{stroke:#103765}.cop.clicavel:hover rect{fill:#f1ecfb}
 .ptab.t3 .tcel .bmini{width:32px;height:32px;font-size:18px}
 @media (min-width:1200px) and (min-height:860px){.ptab.t3{border-spacing:12px 6px}.ptab.t3 .bmini{width:52px;height:52px;font-size:26px;border-radius:12px}.ptab.t3 .tcel{height:60px;width:84px}.ptab.t3 .tcel .bmini{width:42px;height:42px;font-size:22px}}
+.pseg svg.mseg{width:min(26vw,360px);height:auto;max-height:58vh}.seg.clicavel{cursor:pointer}.seg.clicavel:hover rect:last-of-type{stroke:#ff3b3b}.seg-on{filter:drop-shadow(0 0 8px #ff3b3b)}
+.pmini>svg.msegfig,.pfig svg.msegfig{width:min(22vw,300px);max-height:40vh}.popfig svg.msegfig{width:clamp(70px,6vw,120px)}
+@media (max-width:700px){.pseg svg.mseg{width:60vw}}
