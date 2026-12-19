@@ -36,13 +36,13 @@ export const MODULO_AND = {
   fases: [
     { nome: 'Conheça', micro: 'A AND só liga com as duas em 1', ganho: 'Você conheceu a porta AND', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'O micro-ondas é seguro.', cena: 'micro', foco: [420, 200], legenda: 'Ele só liga com a porta fechada E o botão apertado. Como ele decide?' },
+        { titulo: 'O micro-ondas é seguro.', cena: 'micro', foco: [420, 200], legenda: 'Ele só liga com a porta fechada E o botão pressionado. Como ele decide?' },
         { titulo: 'Zoom: duas entradas', cena: 'microEnt', foco: [450, 190], legenda: 'Ele sente DUAS coisas: a porta e o botão. Duas entradas (coisas que ele sente).' },
-        { titulo: 'Zoom: a peça da regra', cena: 'microAnd', legenda: 'Só liga se as DUAS forem 1. Essa porta lógica se chama AND (porta E).' },
+        { titulo: 'Zoom: a peça da regra', cena: 'microAnd', legenda: 'Na simulação, cada entrada vira uma chave e o micro-ondas vira um LED (luzinha). Só acende se as DUAS forem 1: porta AND (porta E).' },
       ] },
       { tipo: 'conceito', nome: 'PORTA AND (porta E)', frase: 'Só liga se a <b>primeira E a segunda</b> entrada forem 1.', figura: 'p-and-11' },
       { tipo: 'toque', instr: 'Ligue o micro-ondas.', circ: circ('and', 0, 0, 'porta', 'botão', 'micro-ondas'), alvo: e => e.val.l === 1, mao: 'a',
-        ok: 'Isso! Porta fechada E botão apertado: liga.' },
+        ok: 'Isso! Porta fechada E botão pressionado: liga.' },
       { tipo: 'escolha', instr: 'Uma entrada em 1 e a outra em 0. Liga?', figura: 'p-and-10q', ops: [['Liga', 'luz1'], ['Não liga', 'luz0']], certa: 1,
         ok: 'Isso! A AND precisa das DUAS em 1.', erro: 'A AND é exigente: as duas precisam ser 1.' },
       { tipo: 'simnao', instr: 'Porta fechada, mas ninguém apertou o botão. Liga?', circ: circ('and', 1, 0, 'porta', 'botão', '', false), zona: 'saida', certa: false,
@@ -57,7 +57,7 @@ export const MODULO_AND = {
         ok: 'Isso! Basta uma ir para 0 e a AND desliga.', mao: null },
     ] },
     bAnd.sem({ tipo: 'historia', cena: 'cozinha', texto: 'Agora a cozinha é sua: monte o micro-ondas seguro.', destaque: 'Agora é com você, sem ajuda!' },
-      { tipo: 'simnao', instr: 'Porta ABERTA e botão apertado. Liga?', circ: circ('and', 0, 1, 'porta', 'botão', 'micro-ondas'), esconde: 'l', zona: 'saida', certa: false,
+      { tipo: 'simnao', instr: 'Porta ABERTA e botão pressionado. Liga?', circ: circ('and', 0, 1, 'porta', 'botão', 'micro-ondas'), esconde: 'l', zona: 'saida', certa: false,
         ok: 'Não liga! Com a porta aberta seria perigoso.', erro: 'A porta está em 0. A AND precisa das duas.' },
       ['Ligue o micro-ondas.', e => e.val.l === 1, 'Micro-ondas seguro funcionando!'], [0, 0]),
     { nome: 'Desafio', micro: 'NOT e AND juntas', ganho: 'Medalha da porta AND', telas: [

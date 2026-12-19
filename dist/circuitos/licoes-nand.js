@@ -12,13 +12,13 @@ export const MODULO_NAND = {
   fases: [
     { nome: 'Conheça', micro: 'NAND: o contrário do AND', ganho: 'Você conheceu a porta NAND', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Lembra do micro-ondas?', cena: 'microAndT', legenda: 'Tampa fechada E botão apertado: ele liga. Isso é uma AND.' },
+        { titulo: 'Lembra do micro-ondas?', cena: 'microAndT', legenda: 'Tampa fechada E botão pressionado: ele liga. Isso é uma AND.' },
         { titulo: 'A luz "pode abrir" fica acesa...', cena: 'microNand0', legenda: 'Com a tampa aberta, o micro-ondas não liga. Então pode abrir: a luz fica acesa.' },
         { titulo: '...e apaga quando ele liga.', cena: 'microNand', legenda: 'Ela só apaga com as DUAS em 1. É o contrário da AND.' },
       ] },
       { tipo: 'conceito', nome: 'PORTA NAND (AND + NOT: o contrário do AND)', frase: 'A NAND <b>apaga</b> só quando as <b>duas</b> entradas são 1. No resto, fica acesa. A bolinha na ponta quer dizer "contrário".', figura: 'p-nand-11' },
       { tipo: 'toque', instr: 'Apague a luz "pode abrir".', circ: circ('nand', 0, 1, 'tampa', 'botão', 'pode abrir'), alvo: e => e.val.l === 0, mao: 'a',
-        ok: 'Isso! Tampa fechada E botão apertado: a luz apaga.' },
+        ok: 'Isso! Tampa fechada E botão pressionado: a luz apaga.' },
       { tipo: 'escolha', instr: 'Uma entrada em 1 e a outra em 0. A NAND acende?', figura: 'p-nand-10q', ops: [['Acende', 'luz1'], ['Apaga', 'luz0']], certa: 0,
         ok: 'Isso! Só apaga com as DUAS em 1.', erro: 'A NAND é o contrário da AND. A AND daria 0, então a NAND dá...' },
       { tipo: 'tabela', porta: 'nand', instr: 'Complete: quando a NAND acende?', dadas: [0, 1], ok: 'Isso! Só a última linha apaga.', erro: 'Pense na AND e inverta a resposta.' },

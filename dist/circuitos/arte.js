@@ -405,7 +405,7 @@ const LEG_ARD = [
   ['Os bits viajam pelo cabo USB', 'como energia: passa (1), não passa (0).'],
   ['O CH340 é um tradutor de "tomada": muda USB para serial.', 'Ele não muda os bits: eles saem iguais.'],
   ['O ATmega guarda o programa na memória,', 'uma instrução em cada prateleira. Agora é a receita.'],
-  ['A setinha lê UMA instrução de cada vez.', 'Instrução 1: ler o sensor. O botão está apertado: chega 1.'],
+  ['A setinha lê UMA instrução de cada vez.', 'Instrução 1: ler o sensor. O botão está pressionado: chega 1.'],
   ['Instrução 2: comparar. "O bit é 1?"', 'Sim! Então o processador decide acender.'],
   ['Instrução 3: fazer. O ATmega manda 1 para o LED.', 'Energia no fio, o LED acende.'],
   ['Instrução 4: voltar ao começo (o loop).', 'Ele repete a receita para sempre, muito rápido.'],
@@ -493,10 +493,10 @@ function fpgaEnvio(t) {
   return fig(W, 312, c);
 }
 
-// Os dois lado a lado: 3 botões apertados ao mesmo tempo
+// Os dois lado a lado: 3 botões pressionados ao mesmo tempo
 const LEG_CMP = [
   ['Mesma tarefa nas duas placas:', 'cada botão acende o seu LED.'],
-  ['Os 3 botões são apertados JUNTOS. O Arduino olha o botão 1.', 'A FPGA acende os 3 de uma vez: cada um tem seu caminho.'],
+  ['Os 3 botões são pressionados JUNTOS. O Arduino olha o botão 1.', 'A FPGA acende os 3 de uma vez: cada um tem seu caminho.'],
   ['O Arduino passa para a próxima instrução: botão 2.', 'A FPGA não espera nada.'],
   ['Só agora o Arduino chega no botão 3.', '(Na vida real ele é tão rápido que parece junto.)'],
   ['O Arduino SEGUE uma receita, uma instrução por vez.', 'A FPGA VIRA o circuito, e tudo funciona ao mesmo tempo.'],

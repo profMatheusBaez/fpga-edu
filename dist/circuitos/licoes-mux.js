@@ -128,7 +128,7 @@ export const MODULO_CODCOMP = {
       { tipo: 'zoom', camadas: [
         { titulo: 'Você aperta uma tecla.', cena: 'teclado', legenda: 'O computador não recebe a tecla: recebe um número em binário.' },
       ] },
-      { tipo: 'conceito', nome: 'CODIFICADOR (o contrário do decodificador)', frase: 'Ele recebe <b>uma tecla</b> apertada e devolve o <b>número</b> dela em binário. A tecla 2 vira 10.', figura: 'b-10p' },
+      { tipo: 'conceito', nome: 'CODIFICADOR (o contrário do decodificador)', frase: 'Ele recebe <b>uma tecla</b> pressionada e devolve o <b>número</b> dela em binário. A tecla 2 vira 10.', figura: 'b-10p' },
       { tipo: 'toque', instr: 'Aperte a tecla 2 (ligue a chave dela).', circ: codC(), mao: 't2', alvo: e => e.val.t2 === 1 && e.val.c2 === 1 && e.val.c1 === 0, ok: 'Isso! Tecla 2 virou 10.' },
     ] },
     { nome: 'Faça igual', micro: 'Outras teclas', ganho: 'Você codificou 3 teclas', telas: [

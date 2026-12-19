@@ -42,7 +42,7 @@ export const CONCEITOS = {
     { titulo: 'A chave', anim: 'chaveLuz',
       blocos: [['O que é', 'Uma peça que você liga e desliga com um clique. Ela produz um bit que <b>muda</b>.'],
         ['Como funciona', 'Bolinha à esquerda = <b>0</b>. Bolinha à direita = <b>1</b>. A luz ligada nela copia o valor.']],
-      exemplo: 'o botão do controle de videogame: solto = 0, apertado = 1.' },
+      exemplo: 'o botão do controle de videogame: solto = 0, pressionado = 1.' },
     { titulo: 'Tabela-verdade', anim: 'chaveLuz',
       blocos: [['O que é', 'Uma lista com <b>todas</b> as posições possíveis das chaves e o que a luz faz em cada uma.'],
         ['Para que serve', 'O botão OK testa todas as linhas. Assim você sabe que o circuito funciona <b>sempre</b>, e não só uma vez.']],
@@ -64,7 +64,7 @@ export const CONCEITOS = {
     { titulo: 'Porta AND (E)', anim: 'porta:and',
       blocos: [['Regra', 'Recebe dois bits. Só devolve <b>1</b> quando os <b>dois</b> valem 1.'],
         ['Símbolo', 'Parece a letra <b>D</b>: reto atrás, redondo na frente.']],
-      exemplo: 'a máquina de lavar só liga com a tampa fechada E o botão apertado.' },
+      exemplo: 'a máquina de lavar só liga com a tampa fechada E o botão pressionado.' },
     { titulo: 'O cofre de duas chaves', anim: 'cofre',
       blocos: [['Como funciona', 'Chave A girada <b>E</b> chave B girada: o cofre abre (1). Se faltar uma, continua fechado (0).'],
         ['Repare', 'Das 4 combinações, só <b>uma</b> abre o cofre.']],
@@ -74,7 +74,7 @@ export const CONCEITOS = {
   'm0-and-2': [
     { titulo: 'AND com chaves', anim: 'porta:and',
       blocos: [['Como funciona', 'Agora os bits vêm de duas <b>chaves</b> na zona de ENTRADA. Você pode mudar e ver a tabela-verdade acontecer.']],
-      exemplo: 'chave A = tampa fechada, chave B = botão apertado, luz = máquina ligada.' },
+      exemplo: 'chave A = tampa fechada, chave B = botão pressionado, luz = máquina ligada.' },
     { missao: 'A luz deve acender <b>só</b> quando A <b>e</b> B estiverem ligadas.' },
   ],
   'm0-or-1': [

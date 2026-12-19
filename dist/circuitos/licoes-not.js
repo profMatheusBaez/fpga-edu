@@ -1,6 +1,6 @@
 // Módulo NOT em microlições (5 fases). História: "A luz que acende sozinha".
 // Cada tela tem UMA ação. O conceito aparece aos poucos e é testado na mesma hora.
-const C = (v = 1) => ({ id: 'c', tipo: 'chave', x: 150, y: 190, v, rotulo: 'sensor' });
+const C = (v = 1, rotulo = 'sensor') => ({ id: 'c', tipo: 'chave', x: 150, y: 190, v, rotulo });
 const N = (x = 450, id = 'n', s = 1, y = 190) => ({ id, tipo: 'not', x, y, s });
 const L = (id = 'l', y = 190, rotulo = 'abajur') => ({ id, tipo: 'luz', x: 750, y, rotulo });
 
@@ -54,13 +54,13 @@ export const MODULO_NOT = {
     { nome: 'Desafio', micro: 'Uma entrada pode ir para dois lugares', ganho: 'Medalha da porta NOT', telas: [
       { tipo: 'historia', cena: 'varanda', texto: 'Novo pedido: duas luzes na mesma chave.', destaque: 'Quando a varanda acende, o quarto apaga!' },
       { tipo: 'conceito', nome: 'UM FIO, DOIS CAMINHOS', frase: 'O mesmo bit pode ir para <b>duas peças</b> ao mesmo tempo.', figura: 'dois' },
-      { tipo: 'montar', instr: 'Ligue: chave → varanda e chave → NOT → quarto.', circ: { nos: [C(1), N(450, 'n', 0.9, 270), L('a', 100, 'varanda'), L('b', 270, 'quarto')], fios: [] },
+      { tipo: 'montar', instr: 'Ligue: chave → varanda e chave → NOT → quarto.', circ: { nos: [C(1, 'chave'), N(450, 'n', 0.9, 270), L('a', 100, 'varanda'), L('b', 270, 'quarto')], fios: [] },
         alvoFios: [['c', 'a'], ['c', 'n'], ['n', 'b']], mao: false,
         ok: 'Montado! Um bit, dois caminhos.', erro: 'A varanda copia a chave. O quarto passa pela NOT.' },
-      { tipo: 'escolha', instr: 'Chave em 1. Quais luzes acendem?', circ: { nos: [C(1), N(450, 'n', 0.9, 270), L('a', 100, 'varanda'), L('b', 270, 'quarto')], fios: [['c', 'a'], ['c', 'n'], ['n', 'b']] }, esconde: 'ab',
+      { tipo: 'escolha', instr: 'Chave em 1. Quais luzes acendem?', circ: { nos: [C(1, 'chave'), N(450, 'n', 0.9, 270), L('a', 100, 'varanda'), L('b', 270, 'quarto')], fios: [['c', 'a'], ['c', 'n'], ['n', 'b']] }, esconde: 'ab',
         ops: [['Só a varanda', 'txt'], ['Só o quarto', 'txt'], ['As duas', 'txt']], certa: 0,
         ok: 'Isso! A varanda recebe 1, e o quarto recebe o contrário: 0.', erro: 'A varanda copia a chave. O quarto recebe o contrário.' },
-      { tipo: 'toque', instr: 'Acenda a luz do QUARTO.', circ: { nos: [C(1), N(450, 'n', 0.9, 270), L('a', 100, 'varanda'), L('b', 270, 'quarto')], fios: [['c', 'a'], ['c', 'n'], ['n', 'b']] }, alvo: e => e.val.b === 1,
+      { tipo: 'toque', instr: 'Acenda a luz do QUARTO.', circ: { nos: [C(1, 'chave'), N(450, 'n', 0.9, 270), L('a', 100, 'varanda'), L('b', 270, 'quarto')], fios: [['c', 'a'], ['c', 'n'], ['n', 'b']] }, alvo: e => e.val.b === 1,
         ok: 'Perfeito! Quarto aceso, varanda apagada. Desafio vencido!', mao: null },
     ] },
   ],
