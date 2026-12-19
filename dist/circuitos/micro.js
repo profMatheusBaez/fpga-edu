@@ -402,17 +402,17 @@ function acaoMaq(e) {
 window.__maq = () => estado.t.sol;
 // ---------- a placa Tang Primer 20K e a grade de pinos (tela "achar": clique na peça certa) ----------
 const PECAS = {
-  fpga: 'chip FPGA', usb: 'entrada USB', leds: 'LEDs', botoes: 'botões', cristal: 'cristal do clock', hdmi: 'saída HDMI',
+  fpga: 'chip FPGA', usb: 'entrada USB', leds: 'LEDs', botoes: 'botões', cristal: 'cristal do clock', hdmi: 'saída HDMI (vai para a TV)',
 };
 function desenharPlaca(op = {}) {
-  const area = (id, corpo, rx, ry, rw, rh) => { const sel = op.sel === id, ok = op.certo === id && op.mostra; return `<g class="area${op.clicavel ? ' clicavel' : ''}" data-r="${id}" role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="${rx - 8}" y="${ry - 8}" width="${rw + 16}" height="${rh + 16}" rx="14" fill="${sel || ok ? '#fff4c2' : 'transparent'}" stroke="${sel || ok ? '#ff8a00' : 'transparent'}" stroke-width="5" ${op.clicavel && !sel ? 'class="arealvo"' : ''}/>${corpo}${op.rotulos ? `<text x="${id === 'usb' ? rx + 8 : rx + rw / 2}" y="${id === 'cristal' ? ry - 14 : ry + rh + 30}" text-anchor="${id === 'usb' ? 'start' : 'middle'}" style="font:900 17px var(--ui);fill:#fff;paint-order:stroke;stroke:#103765;stroke-width:5px">${PECAS[id]}</text>` : ''}</g>`; };
+  const area = (id, corpo, rx, ry, rw, rh) => { const sel = op.sel === id, ok = op.certo === id && op.mostra; return `<g class="area${op.clicavel ? ' clicavel' : ''}" data-r="${id}" role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="${rx - 8}" y="${ry - 8}" width="${rw + 16}" height="${rh + 16}" rx="14" fill="${sel || ok ? '#fff4c2' : 'transparent'}" stroke="${sel || ok ? '#ff8a00' : 'transparent'}" stroke-width="5" ${op.clicavel && !sel ? 'class="arealvo"' : ''}/>${corpo}${op.rotulos ? `<text x="${id === 'usb' ? rx + 8 : id === 'hdmi' ? rx + rw + 16 : rx + rw / 2}" y="${id === 'cristal' ? ry - 14 : id === 'hdmi' ? ry + 34 : ry + rh + 30}" text-anchor="${id === 'usb' || id === 'hdmi' ? 'start' : 'middle'}" style="font:900 17px var(--ui);fill:#fff;paint-order:stroke;stroke:#103765;stroke-width:5px">${PECAS[id]}</text>` : ''}</g>`; };
   let c = `<rect x="10" y="10" width="880" height="470" rx="26" fill="#1f6b3a"/><rect x="10" y="10" width="880" height="470" rx="26" fill="none" stroke="#14502b" stroke-width="6"/>` + [30, 870].flatMap(x => [30, 460].map(y => `<circle cx="${x}" cy="${y}" r="9" fill="#c9d3de"/>`)).join('');
   // trilhas decorativas
   c += [0, 1, 2, 3, 4, 5].map(k => `<path d="M${120 + k * 22},300 V360 H${600 + k * 22} V420" fill="none" stroke="#2b8a4f" stroke-width="3"/>`).join('');
   c += area('usb', `<rect x="10" y="200" width="70" height="56" rx="10" fill="#a9b6c3" stroke="#52749b" stroke-width="4"/><rect x="26" y="218" width="40" height="20" rx="8" fill="#263445"/>`, 10, 200, 70, 56);
   c += area('hdmi', `<rect x="140" y="20" width="130" height="56" rx="8" fill="#a9b6c3" stroke="#52749b" stroke-width="4"/><path d="M158,34 H252 L240,62 H170Z" fill="#263445"/>`, 140, 20, 130, 56);
-  c += `<rect x="300" y="100" width="320" height="230" rx="12" fill="#14502b" stroke="#0e3d20" stroke-width="4"/><text x="460" y="126" text-anchor="middle" style="font:800 14px var(--ui);fill:#9fd9b4">placa do núcleo (core)</text>`;
-  c += area('fpga', `<rect x="400" y="160" width="130" height="130" rx="10" fill="#263445"/><text x="465" y="222" text-anchor="middle" style="font:900 22px var(--ui);fill:#cfe2f3">GOWIN</text><text x="465" y="248" text-anchor="middle" style="font:800 14px var(--ui);fill:#9fb6cc">GW2A</text>`, 400, 160, 130, 130);
+  c += `<rect x="300" y="100" width="320" height="230" rx="12" fill="#14502b" stroke="#0e3d20" stroke-width="4"/><text x="460" y="320" text-anchor="middle" style="font:800 14px var(--ui);fill:#9fd9b4">placa do núcleo (a plaquinha com o chip)</text>`;
+  c += area('fpga', `<rect x="400" y="150" width="130" height="130" rx="10" fill="#263445"/><text x="465" y="212" text-anchor="middle" style="font:900 22px var(--ui);fill:#cfe2f3">GOWIN</text><text x="465" y="238" text-anchor="middle" style="font:800 14px var(--ui);fill:#9fb6cc">GW2A</text>`, 400, 150, 130, 120);
   c += area('cristal', `<rect x="322" y="150" width="54" height="30" rx="15" fill="#dfe6ee" stroke="#8a9bb0" stroke-width="3"/><text x="349" y="170" text-anchor="middle" style="font:800 11px var(--ui);fill:#52749b">27M</text>`, 322, 150, 54, 30);
   c += area('botoes', `${[0, 1, 2, 3, 4].map(k => `<rect x="${110 + k * 56}" y="392" width="40" height="40" rx="8" fill="#c9d3de"/><circle cx="${130 + k * 56}" cy="412" r="12" fill="#263445"/>`).join('')}`, 110, 392, 264, 40);
   c += area('leds', `${[0, 1, 2, 3, 4, 5].map(k => `<rect x="${640 + k * 34}" y="400" width="18" height="26" rx="5" fill="${op.ledOn ? '#ffd83d' : '#e9eef3'}" stroke="#8a9bb0" stroke-width="2"/>`).join('')}`, 640, 400, 188, 26);
@@ -420,7 +420,7 @@ function desenharPlaca(op = {}) {
 }
 const LINHAS_BGA = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'R', 'T'];
 function desenharPinos(op = {}) {
-  const x0 = 170, y0 = 64, dx = 38, dy = 26;
+  const x0 = 170, y0 = 62, dx = 38, dy = 25;
   let c = `<rect x="110" y="10" width="680" height="480" rx="22" fill="#263445"/>`;
   for (let col = 1; col <= 16; col++) c += `<text x="${x0 + (col - 1) * dx}" y="40" text-anchor="middle" style="font:900 15px var(--ui);fill:#ffd83d">${col}</text>`;
   LINHAS_BGA.forEach((L, r) => {
@@ -430,7 +430,7 @@ function desenharPinos(op = {}) {
       c += `<g class="area${op.clicavel ? ' clicavel' : ''}" data-r="${id}"><circle cx="${x0 + (col - 1) * dx}" cy="${y0 + r * dy}" r="${sel || ok ? 11 : 8}" fill="${sel || ok ? '#ff8a00' : guia ? '#7fb3ff' : '#a9b6c3'}"/></g>`;
     }
   });
-  if (op.sel && /^[A-Z]\d+$/.test(op.sel)) c += `<text x="450" y="482" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">você escolheu: ${op.sel}</text>`;
+  if (op.sel && /^[A-Z]\d+$/.test(op.sel)) c += `<text x="450" y="486" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">você escolheu: ${op.sel}</text>`;
   return `<svg viewBox="0 0 900 500" class="mcirc mpinos" role="img" aria-label="Pinos do chip">${c}</svg>`;
 }
 window.__achar = () => estado.t.certo;
@@ -801,7 +801,7 @@ function figura(nome) {
   if (rc) { const b = [...rc[1]].map(Number); return desenharContador({ n: 4, modo: 'contador' }, { d: b, q: b, hist: [], bate: true }); }
   const rr = /^r4-([01]{4})$/.exec(nome);
   if (rr) { const b = [...rr[1]].map(Number); return desenharReg({ n: 4, modo: 'paralelo' }, { d: b, q: b, load: 0, ent: 0, bate: true }); }
-  if (/^cena-/.test(nome) && CAMADA[nome.slice(5)]) return `<svg viewBox="0 0 900 380" class="mcena">${CAMADA[nome.slice(5)]()}</svg>`;
+  if (/^cena-/.test(nome) && CAMADA[nome.slice(5)]) return `<svg viewBox="0 0 900 380" class="mcena">${CAMADA[nome.slice(5)]().replace(/<g opacity="0"><set attributeName="opacity" to="1" begin="[\d.]+s" fill="freeze"\/>/g, '<g>')}</svg>`;
   const m = /^p-(and|or|xor|nand|nor|xnor)(?:-(\d)(\d)(q?))?$/.exec(nome);
   const lb = /^b-([01]+)(p?)(s?)$/.exec(nome);
   const lg = /^g([34])-([01]+)(p?)(s?)$/.exec(nome);
@@ -1115,7 +1115,7 @@ function render() {
   } else if (t.tipo === 'simnao') {
     corpo = instr(t.instr) + `<div class="ppalco plado"><div class="pmini">${estado.circ ? desenharCirc(estado.circ, { zona: t.zona, esconde: t.esconde }) : figura(t.figura)}</div><div class="pops col">${[['SIM', '↑', true], ['NÃO', '↓', false]].map(([rot, k, v]) =>
       `<button class="pop sn${estado.sel === v ? ' sel' : ''}" data-v="${v}"><b>${rot}</b></button>`).join('')}</div></div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque em SIM ou NÃO' : `Aperte ${kbd('↑')} para SIM ou ${kbd('↓')} para NÃO`}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque em SIM ou NÃO' : 'Clique em SIM ou NÃO'}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
   } else if (t.tipo === 'lampadas') {
     corpo = instr(t.instr) + `<div class="ppalco">${desenharLamp(estado.lamp, { pesos: t.pesos, soma: t.soma, grupo: t.grupo, cor: t.grupo === 3 ? '#148a32' : undefined, clicavel: !estado.resp })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nas lâmpadas' : 'Clique nas lâmpadas'}</span>` + botaoP('VERIFICAR'));

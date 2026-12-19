@@ -14,8 +14,8 @@ export const MODULO_PARTES = {
       A('Clique no chip FPGA.', 'fpga', 'Isso! O chip da GOWIN: é a FPGA.', 'É o quadrado escuro no meio, com o nome GOWIN.', { rotulos: true }),
     ] },
     { nome: 'Faça igual', micro: 'Clock e USB', ganho: 'Você achou o clock e o USB', telas: [
-      C('O coração da placa.', 'CRISTAL DO CLOCK (bate 27 milhões de vezes por segundo)', 'Esse pedacinho prateado dá o <b>pulso</b> da placa: 27 MHz. É o clock que você usou no contador.', 'placa'),
-      A('Clique no cristal do clock.', 'cristal', 'Isso! Ele marca o passo de tudo.', 'Procure o oval prateado escrito 27M.', { rotulos: true }),
+      C('O coração da placa.', 'CRISTAL DO CLOCK (bate 27 milhões de vezes por segundo)', 'Esse pedacinho prateado é o <b>cristal do clock</b>: bate 27 milhões de vezes por segundo (27 MHz).', 'placa'),
+      A('Clique no cristal do clock.', 'cristal', 'Isso! Ele marca o passo de tudo, como o clock do contador.', 'Procure o oval prateado escrito 27M.', { rotulos: true }),
       A('Agora clique na entrada USB (por onde o computador manda o circuito).', 'usb', 'Isso! O cabo do computador entra aqui.', 'Fica na beirada esquerda.', { rotulos: true }),
     ] },
     { nome: 'Varie', micro: 'Sem os nomes', ganho: 'Você achou LEDs e botões', telas: [
@@ -76,13 +76,13 @@ export const MODULO_GRAVAR = {
       E('Mandei o circuito para a SRAM e desliguei a placa. O circuito...', ['Some', 'Continua lá'], 0, 'Isso! Como a lousa: desligou, apagou.', 'SRAM é a lousa.', { figura: 'cena-sramflash' }),
     ] },
     { nome: 'Sem ajuda', micro: 'Flash: o caderno', ganho: 'Você sabe quando usar cada uma', telas: [
-      C('O caderno.', 'FLASH (memória que fica guardada)', 'Na Flash, o circuito <b>continua</b> na placa mesmo depois de desligar. Só muda quando alguém grava outro.', 'cena-sramflash'),
-      E('Para testar na aula, usamos...', ['SRAM', 'Flash'], 0, 'Isso! Se der errado, é só desligar e tudo volta.', 'Qual delas apaga sozinha se der errado?', { figura: 'cena-sramflash' }),
+      C('O caderno.', 'FLASH (memória que fica guardada)', 'Na Flash, o circuito <b>continua</b> na placa mesmo depois de desligar. Só muda quando alguém grava outro circuito.', 'cena-sramflash'),
+      E('Para testar na aula, usamos...', ['SRAM', 'Flash'], 0, 'Isso! Se der errado, é só desligar: o teste some da placa.', 'Qual delas apaga sozinha se der errado?', { figura: 'cena-sramflash' }),
     ] },
     { nome: 'Desafio', micro: 'A ordem certa', ganho: 'Medalha do caminho', telas: [
       E('Qual é a ordem certa?', ['montar → bitstream → SRAM', 'SRAM → montar → bitstream', 'bitstream → montar → SRAM'], 0, 'Isso! Montar, traduzir, mandar.', 'O que precisa existir antes de mandar?', { figura: 'cena-caminho' }),
-      E('Gravar na Flash muda a placa até alguém gravar outro. Quem decide gravar?', ['O professor', 'Qualquer um, sem perguntar'], 0, 'Isso! Na aula, Flash só com o professor.', 'É uma mudança que fica. Quem cuida da placa?', { figura: 'cena-sramflash' }),
-      C('Guarde isso!', 'NA AULA: SRAM', 'Testamos sempre na <b>SRAM</b>: é rápido e, se errar, desliga e volta ao normal.', 'cena-sramflash'),
+      E('Gravar na Flash muda a placa até alguém gravar outro circuito. Quem decide gravar?', ['O professor', 'Qualquer um, sem perguntar'], 0, 'Isso! Na aula, Flash só com o professor.', 'É uma mudança que fica. Quem cuida da placa?', { figura: 'cena-sramflash' }),
+      C('Guarde isso!', 'NA AULA: SRAM', 'Testamos sempre na <b>SRAM</b>: é rápido e, se errar, é só desligar: o teste some da placa.', 'cena-sramflash'),
     ] },
   ],
 };
@@ -91,25 +91,25 @@ export const MODULO_SEGURA = {
   id: 'segura', titulo: 'Regras de segurança', historia: 'Cuidando da placa', capa: 'placa',
   fases: [
     { nome: 'Conheça', micro: 'Onde colocar a placa', ganho: 'Você protegeu a placa', telas: [
-      C('A placa é sensível.', 'CUIDADO COM A PLACA', 'Os pinos de baixo não podem encostar em <b>metal</b>, água ou migalhas: pode dar curto (energia indo pelo caminho errado).', 'placa'),
+      C('A placa é sensível.', 'CUIDADO COM A PLACA', 'A parte de baixo da placa não pode encostar em <b>metal</b>, água ou migalhas: pode dar curto (energia indo pelo caminho errado).', 'placa'),
       S('Posso apoiar a placa ligada em cima de uma régua de metal?', false, 'Isso! Metal liga os pinos entre si: curto.', 'Metal conduz energia entre os pinos.', 'placa'),
       S('Posso usar a placa em cima da mesa limpa e seca?', true, 'Isso! Mesa limpa e seca é o lugar certo.', 'Mesa limpa e seca não conduz energia.', 'placa'),
     ] },
     { nome: 'Faça igual', micro: 'Tirar e pôr o cabo', ganho: 'Você cuida do cabo', telas: [
       S('Posso puxar o cabo USB pelo fio?', false, 'Isso! Segure pelo plugue, não pelo fio.', 'O fio pode soltar por dentro.', 'placa'),
-      S('Antes de mexer nos fios da placa, eu tiro o cabo USB?', true, 'Isso! Sem energia, sem risco.', 'Mexer com a placa ligada pode dar curto.', 'placa'),
+      S('Antes de mexer nos fios da placa, eu tiro o cabo USB?', true, 'Isso! Sem energia, é mais seguro.', 'Mexer com a placa ligada pode dar curto.', 'placa'),
     ] },
     { nome: 'Varie', micro: 'O que pedir ao professor', ganho: 'Você sabe quando chamar ajuda', telas: [
       S('O computador não acha a placa. Posso trocar o driver (o programa do cabo) sozinho?', false, 'Isso! Chame o professor: trocar driver pode estragar a conexão.', 'Driver mexe no computador todo. Peça ajuda.', 'placa'),
       S('Posso gravar na Flash sem o professor?', false, 'Isso! Flash só com o professor.', 'Lembre: na aula usamos SRAM.', 'cena-sramflash'),
     ] },
     { nome: 'Sem ajuda', micro: 'Pinos e LED', ganho: 'Você evita os erros comuns', telas: [
-      S('Posso usar um pino que eu inventei, como Z99?', false, 'Isso! Só H11 e L14, que conferimos.', 'Pino inventado = fio no lugar errado.', 'pinos'),
+      S('Posso usar um pino que eu inventei, como Z99?', false, 'Isso! Só pinos conferidos no manual, como H11 e L14.', 'Pino inventado = fio no lugar errado.', 'pinos'),
       S('A placa esquentou muito. Eu tiro o cabo e chamo o professor?', true, 'Isso! Calor demais é sinal de problema.', 'Placa quente demais não é normal.', 'placa'),
     ] },
     { nome: 'Desafio', micro: 'As 5 regras', ganho: 'Medalha da segurança', telas: [
-      E('Qual destas é uma regra da aula?', ['Testar na SRAM e chamar o professor para a Flash', 'Gravar tudo na Flash', 'Trocar o driver quando der erro'], 0, 'Isso!', 'Pense no que pode ser desfeito.', { figura: 'cena-sramflash' }),
-      C('Guarde isso!', 'AS 5 REGRAS DA PLACA', '1. Mesa limpa e seca. 2. Cabo pelo plugue. 3. Só pinos conferidos (H11, L14). 4. Testar na SRAM. 5. Na dúvida, chame o professor.', 'placa'),
+      E('Qual destas é uma regra da aula?', ['Testar na SRAM e chamar o professor para a Flash', 'Gravar tudo na Flash', 'Trocar o driver quando der erro'], 0, 'Isso! Testar na SRAM; Flash só com o professor.', 'Pense no que pode ser desfeito.', { figura: 'cena-sramflash' }),
+      C('Guarde isso!', 'AS 5 REGRAS DA PLACA', '✔ Mesa limpa e seca<br>✔ Segure o cabo pelo plugue<br>✔ Só pinos conferidos (H11, L14)<br>✔ Teste na SRAM; Flash só com o professor<br>✔ Driver ou placa quente: chame o professor', 'placa'),
     ] },
   ],
 };
