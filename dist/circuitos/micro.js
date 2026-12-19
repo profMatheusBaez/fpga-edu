@@ -375,21 +375,24 @@ function desenharMaq(t, st, op = {}) {
     const volta = m.setas.some(o => o.de === sa.para && o.para === sa.de);
     c += setaEstados(a, b, sa.cond, ativa, volta ? 56 : 0);
   });
-  m.estados.forEach(e => { const on = e.id === atual; c += `<g${on ? ' class="estado-on"' : ''}><circle cx="${e.x}" cy="${e.y}" r="52" fill="${on ? '#fff4c2' : '#fff'}" stroke="${on ? '#ff8a00' : '#8b4fd8'}" stroke-width="${on ? 7 : 4}"/><text x="${e.x}" y="${e.y + 7}" text-anchor="middle" style="font:900 ${e.nome.length > 6 ? 15 : 19}px var(--ui);fill:#103765">${e.nome}</text>${on ? `<text x="${e.x}" y="${e.y + 76}" text-anchor="middle" style="font:900 15px var(--ui);fill:#d97a00">você está aqui</text>` : ''}</g>`; });
+  m.estados.forEach(e => { const on = e.id === atual; c += `<g${on ? ' class="estado-on"' : ''}><circle cx="${e.x}" cy="${e.y}" r="52" fill="${on ? '#fff4c2' : '#fff'}" stroke="${on ? '#ff8a00' : '#8b4fd8'}" stroke-width="${on ? 7 : 4}"/><text x="${e.x}" y="${e.y + 7}" text-anchor="middle" style="font:900 ${e.nome.length > 6 ? 15 : 19}px var(--ui);fill:#103765">${e.nome}</text></g>`; });
+  { const e = est[atual], cima = e.y > 290, yy = cima ? e.y - 78 : e.y + 64; c += `<g><rect x="${e.x - 64}" y="${yy}" width="128" height="24" rx="12" fill="#ff8a00"/><text x="${e.x}" y="${yy + 17}" text-anchor="middle" style="font:900 14px var(--ui);fill:#fff">você está aqui</text></g>`; }
   if (m.inicio) { const e = est[m.inicio], lado = m.inicioDe || 'esq';
-    if (lado === 'esq') c += `<path d="M${e.x - 100},${e.y} H${e.x - 58}" stroke="#103765" stroke-width="4"/><path d="M${e.x - 56},${e.y} l-14,-8 v16z" fill="#103765"/><text x="${e.x - 100}" y="${e.y - 10}" style="font:800 14px var(--ui);fill:#52749b">começo</text>`;
+    if (lado === 'esq') c += `<path d="M${e.x - 104},${e.y} H${e.x - 58}" stroke="#103765" stroke-width="4"/><path d="M${e.x - 56},${e.y} l-14,-8 v16z" fill="#103765"/><text x="${e.x - 104}" y="${e.y - 12}" style="font:800 14px var(--ui);fill:#52749b">começo</text>`;
     else { const d = lado === 'cima' ? -1 : 1; c += `<path d="M${e.x},${e.y + d * 100} V${e.y + d * 58}" stroke="#103765" stroke-width="4"/><path d="M${e.x},${e.y + d * 56} l-8,${d * 14} h16z" fill="#103765"/><text x="${e.x + 10}" y="${e.y + d * 92}" style="font:800 14px var(--ui);fill:#52749b">começo</text>`; } }
   if (m.senao) c += `<text x="455" y="430" text-anchor="middle" style="font:800 16px var(--ui);fill:#8b4fd8">tecla errada → volta para ${est[m.senao].nome}</text>`;
-  if (st.nada) c += `<text x="455" y="${m.senao ? 404 : 430}" text-anchor="middle" style="font:900 17px var(--ui);fill:#e0475a">sem seta para "${st.nada}" aqui: nada mudou</text>`;
+  if (st.nada) c += `<rect x="290" y="38" width="330" height="30" rx="15" fill="#fff" stroke="#e0475a" stroke-width="2"/><text x="455" y="59" text-anchor="middle" style="font:900 16px var(--ui);fill:#e0475a">${st.falta ? `faltam ${st.falta} "${st.nada}"` : `sem seta para "${st.nada}": nada mudou`}</text>`;
   if (m.visual) c += `<g transform="translate(796,240)">${saidaEstado(m.visual, est[atual].saida)}</g>`;
   if (op.mao) c += op.mao;
   return `<svg viewBox="0 0 900 450" class="mcirc mmaq" role="img" aria-label="Máquina de estados">${c}</svg>`;
 }
 function acaoMaq(e) {
   const t = estado.t, st = estado.maq; if (!st || estado.resp || estado.bloqueio) return;
-  const m = t.maq, sa = m.setas.find(x => x.de === st.estado && x.cond.split(' ou ').includes(e));
-  st.nada = null;
-  if (sa) { st.estado = sa.para; st.ultSeta = sa; tocar('clique'); }
+  const m = t.maq, sa = m.setas.find(x => x.de === st.estado && x.cond.replace(/^\d× /, '').split(' ou ').includes(e));
+  st.nada = null; st.falta = 0;
+  const precisa = sa && sa.vezes && sa.vezes[e];
+  if (precisa) { st.cont = (st.cont || 0) + 1; if (st.cont < precisa) { st.nada = e; st.falta = precisa - st.cont; tocar('tique'); st.hist.push(st.estado); st.passos++; estado.mexeu++; return render(); } }
+  if (sa) { st.estado = sa.para; st.ultSeta = sa; st.cont = 0; tocar('clique'); }
   else if (m.senao) { st.estado = m.senao; st.ultSeta = null; tocar('desliga'); }
   else { st.nada = e; st.ultSeta = null; tocar('erro'); }
   st.hist.push(st.estado); st.passos++; estado.mexeu++;
