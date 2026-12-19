@@ -303,13 +303,14 @@ function desenharContador(t, st, op = {}) {
     c += `<path d="M${x + 25},240 V318" stroke="${st.q[i] ? COR.um : '#9fb6cc'}" stroke-width="5"/>` + em(x + 25, 346, 0.6, ledArte(st.q[i])) + `<text x="${x - 20}" y="360" text-anchor="middle" style="font:800 15px var(--ui);fill:#d97a00">vale ${2 ** (n - 1 - i)}</text>`;
   });
   c += `<text x="${xs[n - 1] + 75}" y="356" style="font:900 26px var(--ui);fill:#148a32">= ${numDe(st.q)}</text>`;
+  if (t.ate === 9) c += `<rect x="20" y="150" width="${xs[0] - 90}" height="90" rx="14" fill="#fff" stroke="#8b4fd8" stroke-width="3"/><text x="${(xs[0] - 50) / 2 + 10}" y="182" text-anchor="middle" style="font:900 15px var(--ui);fill:#8b4fd8">chegou no 10?</text><text x="${(xs[0] - 50) / 2 + 10}" y="206" text-anchor="middle" style="font:800 13px var(--ui);fill:#52749b">AND: vale 8 e vale 2</text><text x="${(xs[0] - 50) / 2 + 10}" y="228" text-anchor="middle" style="font:900 15px var(--ui);fill:#e0475a">→ ZERA</text>`;
   if (t.ondas) {
     // linha do tempo: um degrau por pulso, um bit por linha (o "vale 1" muda mais)
-    const hist = ['0'.repeat(n), ...st.hist].slice(-17), dx = 40;
+    const hist = ['0'.repeat(n), ...st.hist].slice(-17), dx = 38;
     for (let k = 0; k < n; k++) {
       const y = 396 + k * 38, i = n - 1 - k; let d = '';
       hist.forEach((h, p) => { const v = Number(h[i]), x = 170 + p * dx, yy = v ? y : y + 24; d += p === 0 ? `M${x},${yy}` : ` V${yy}`; d += ` H${x + dx}`; });
-      c += `<text x="150" y="${y + 20}" text-anchor="end" style="font:900 15px var(--ui);fill:#d97a00">vale ${2 ** k}</text><path d="${d}" fill="none" stroke="${COR.teal}" stroke-width="4"/>`;
+      c += `<text x="160" y="${y + 20}" text-anchor="end" style="font:900 15px var(--ui);fill:#d97a00">vale ${2 ** k} (÷${2 ** (k + 1)})</text><path d="${d}" fill="none" stroke="${COR.teal}" stroke-width="4"/>`;
     }
   }
   if (op.mao) c += op.mao;
@@ -932,7 +933,7 @@ ${[4, 5, 6, 7].map((v, k) => `<text class="ck${k}" x="450" y="210" text-anchor="
     return `<rect width="900" height="380" rx="24" fill="#f4fbff"/>` + [0, 1, 2, 3].map(k => { const y = 40 + k * 80; return `<text x="105" y="${y + 24}" text-anchor="end" style="font:900 18px var(--ui);fill:#d97a00">vale ${2 ** k}</text><path d="${linha(k, y)}" fill="none" stroke="${COR.teal}" stroke-width="5"/><text x="820" y="${y + 24}" style="font:800 15px var(--ui);fill:#52749b">÷${2 ** (k + 1)}</text>`; }).join('') + `<text x="450" y="370" text-anchor="middle" class="mrot" style="font-size:20px">cada bit muda na metade da velocidade do bit de cima</text>`;
   },
   // 27 milhões: a placa conta e só pisca quando o número fica enorme
-  milhoes: () => `<rect width="900" height="380" rx="24" fill="#e8eef6"/><rect x="60" y="80" width="300" height="200" rx="16" fill="#1f6b3a"/><rect x="150" y="140" width="120" height="80" rx="8" fill="#263445"/><text x="210" y="188" text-anchor="middle" style="font:900 16px var(--ui);fill:#cfe2f3">CLOCK</text><text x="210" y="260" text-anchor="middle" style="font:900 22px var(--ui);fill:#ffd83d">27 MHz</text>
+  milhoes: () => `<rect width="900" height="380" rx="24" fill="#e8eef6"/>${faixaZona(40, 380, 40, 300, 'entrada', 'ENTRADA: clock')}${faixaZona(430, 690, 40, 300, 'regra', 'REGRA: contador')}${faixaZona(720, 870, 40, 300, 'saida', 'SAÍDA: LED')}<rect x="60" y="80" width="300" height="200" rx="16" fill="#1f6b3a"/><rect x="150" y="140" width="120" height="80" rx="8" fill="#263445"/><text x="210" y="188" text-anchor="middle" style="font:900 16px var(--ui);fill:#cfe2f3">CLOCK</text><text x="210" y="260" text-anchor="middle" style="font:900 22px var(--ui);fill:#ffd83d">27 MHz</text>
 <path d="M370,180 H440" stroke="#0097a7" stroke-width="6"/><path d="M440,180 l-14,-9 v18z" fill="#0097a7"/>
 <rect x="450" y="120" width="220" height="120" rx="18" fill="#263445"/><text x="560" y="160" text-anchor="middle" style="font:900 16px var(--ui);fill:#cfe2f3">CONTADOR</text><text x="560" y="205" text-anchor="middle" style="font:900 26px ui-monospace,monospace;fill:#ffd83d">13.500.000</text>
 <path d="M680,180 H740" stroke="#0097a7" stroke-width="6"/>` + em(790, 180, 0.9, ledArte(true)) + `<text x="450" y="330" text-anchor="middle" class="mrot" style="font-size:22px">conta até 13,5 milhões, troca o LED e começa de novo</text>`,
@@ -1036,7 +1037,7 @@ function render() {
     const st = estado.reg, x0 = t.n > 1 ? 450 - (t.n - 1) * 75 + 60 : 470;
     const mao = t.mao && estado.mexeu === 0 ? (t.mao === 'p' ? maoEm(105, 72) : t.mao === 'r' ? maoEm(275, 72) : t.mao === 'e' ? maoEm(x0 - 140, 175) : t.mao === 'l' ? maoEm(130, 200) : maoEm(x0 + Number(t.mao.slice(1)) * 150 * (t.n > 1 ? 1 : 0), 66)) : '';
     corpo = instr(t.instr) + `<div class="ppalco">${desenharReg(t, st, { clicavel: !estado.resp && !estado.bloqueio, mao })}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nos bits e no PULSO' : `Clique nos bits e no PULSO, ou aperte ${kbd('Espaço')} para o pulso`}</span>`);
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? (t.modo === 'contador' ? 'Toque no PULSO' : 'Toque nos bits e no PULSO') : (t.modo === 'contador' ? `Clique no PULSO ou aperte ${kbd('Espaço')}` : `Clique nos bits e no PULSO, ou aperte ${kbd('Espaço')} para o pulso`)}</span>`);
   } else if (t.tipo === 'freq') {
     corpo = instr(t.instr) + `<div class="ppalco">${desenharFreq(estado.hz, { clicavel: !estado.resp })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque em mais rápido ou mais devagar' : `Clique nos botões ou aperte ${kbd('↑')} ${kbd('↓')}`}</span>` + botaoP('VERIFICAR'));
