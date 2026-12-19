@@ -135,3 +135,6 @@ body.micro{margin:0;min-height:100vh;background:linear-gradient(160deg,#f4fbff,#
 .pkmapa svg.kmapa{width:min(46vw,860px);height:auto;max-height:58vh}.pmini>svg.kmapa,.pfig svg.kmapa{width:min(34vw,520px);max-height:40vh}.popfig svg.kmapa{width:clamp(150px,14vw,280px)}
 .kcel.clicavel{cursor:pointer}.kcel.clicavel:hover rect:first-child{stroke:#1fa463}.kgrupo{animation:kpulsa 1s ease-in-out 2}@keyframes kpulsa{50%{stroke-width:11}}
 @media (max-width:700px){.pkmapa svg.kmapa{width:100%}}
+.mcalc{width:min(100%,1180px);max-height:62vh}.cbit.clicavel,.cop.clicavel{cursor:pointer}.cbit.clicavel:hover rect{stroke:#103765}.cop.clicavel:hover rect{fill:#f1ecfb}
+.ptab.t3 .tcel .bmini{width:32px;height:32px;font-size:18px}
+@media (min-width:1200px) and (min-height:860px){.ptab.t3{border-spacing:12px 6px}.ptab.t3 .bmini{width:52px;height:52px;font-size:26px;border-radius:12px}.ptab.t3 .tcel{height:60px;width:84px}.ptab.t3 .tcel .bmini{width:42px;height:42px;font-size:22px}}
