@@ -122,7 +122,7 @@ const BLOCOS = {
   mux: { nome: 'MUX', ents: ['E0', 'E1', 'esc'], sais: ['sai'], f: ([a, b, s]) => [s ? b : a] },
   cod: { nome: 'CODIFICADOR', ents: ['tecla 0', 'tecla 1', 'tecla 2', 'tecla 3'], sais: ['casa 2', 'casa 1'], f: ins => { const k = Math.max(0, ins.lastIndexOf(1)); return [(k >> 1) & 1, k & 1]; } },
   comp: { nome: 'COMPARADOR', ents: ['A', 'B'], sais: ['A > B', 'A = B', 'A < B'], f: ([a, b]) => [a > b ? 1 : 0, a === b ? 1 : 0, a < b ? 1 : 0] },
-  sr: { nome: 'TRAVA SR', ents: ['S (liga)', 'R (desliga)'], sais: ['Q'], estado: true, f: ([s, r], n) => { n.q = r ? 0 : s ? 1 : n.q || 0; return [n.q]; } },
+  sr: { nome: 'TRAVA SR', ents: ['S (liga)', 'R (desliga)'], sais: ['saída'], estado: true, f: ([s, r], n) => { n.q = r ? 0 : s ? 1 : n.q || 0; return [n.q]; } },
   memo: { nome: 'MEMÓRIA', ents: ['dado', 'enable', 'pulso', 'reset'], sais: ['guardado'], estado: true, f: ([d, en, clk, rst], n) => { if (rst) n.q = 0; else if (clk && !n.clkAnt && en) n.q = d; n.clkAnt = clk; return [n.q || 0]; } },
   dec: { nome: 'DECODIFICADOR', ents: ['A', 'B'], sais: ['0', '1', '2', '3'], f: ([a, b]) => [0, 1, 2, 3].map(k => (a * 2 + b === k ? 1 : 0)) },
 };
@@ -783,7 +783,7 @@ function render() {
     const chs = estado.circ.nos.filter(n => n.tipo === 'chave' && !n.fixa), ch = chs.find(n => n.id === t.mao) || chs[0];
     const mao = (t.mao && estado.mexeu === 0) || estado.dica ? maoEm(ch.x + 10, ch.y + 20) : '';
     corpo = instr(t.instr) + `<div class="ppalco">${desenharCirc(estado.circ, { clicavel: true, zona: t.zona, mao })}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque na chave' : chs.length > 1 ? `Clique nas chaves ou aperte ${chs.map((_, k) => kbd(k + 1)).join(' ')}` : `Clique na chave ou aperte ${kbd('Espaço')}`}</span>`);
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${chs.every(n => n.botao) ? (toqueTela ? 'Toque nos botões' : `Clique nos botões ou aperte ${chs.map((_, k) => kbd(k + 1)).join(' ')}`) : toqueTela ? 'Toque na chave' : chs.length > 1 ? `Clique nas chaves ou aperte ${chs.map((_, k) => kbd(k + 1)).join(' ')}` : `Clique na chave ou aperte ${kbd('Espaço')}`}</span>`);
   } else if (t.tipo === 'escolha') {
     corpo = instr(t.instr) + `<div class="ppalco plado">${estado.circ ? `<div class="pmini">${desenharCirc(estado.circ, { esconde: t.esconde })}</div>` : t.figura ? `<div class="pmini">${figura(t.figura)}</div>` : ''}<div class="pops">${t.ops.map(([rot, fig], k) =>
       `<button class="pop${estado.sel === k ? ' sel' : ''}" data-k="${k}">${fig !== 'txt' ? `<span class="popfig">${figura(fig)}</span>` : ''}<b>${rot}</b>${toqueTela ? '' : kbd(k + 1)}</button>`).join('')}</div></div>`;
@@ -884,16 +884,16 @@ function principal() {
   verificar();
 }
 function mexerChave(id) {
-  const n = estado.circ.nos.find(x => x.id === id); if (!n || n.fixa || estado.resp) return;
+  const n = estado.circ.nos.find(x => x.id === id); if (!n || n.fixa || estado.resp || estado.bloqueio) return;
   const combo = () => estado.circ.nos.filter(x => x.tipo === 'chave').map(x => x.v).join('');
   if (n.botao) { if (n.v) return; n.v = 1; estado.mexeu++; estado.ultimo = id; tocar('clique'); avaliar(estado.circ); render();
     setTimeout(() => { if (!estado || estado.resp || !estado.circ.nos.includes(n)) return; n.v = 0; const val = avaliar(estado.circ); tocar(val.l ? 'liga' : 'desliga');
-      if (estado.t.alvo({ mexeu: estado.mexeu, val, vistos: estado.vistos.size, ultimo: id })) { render(); setTimeout(() => responder(true), 350); } else render(); }, 380);
+      if (estado.t.alvo({ mexeu: estado.mexeu, val, vistos: estado.vistos.size, ultimo: id })) { estado.bloqueio = true; render(); setTimeout(() => responder(true), 350); } else render(); }, 380);
     return; }
   estado.ultimo = id;
   estado.vistos.add(combo()); n.v = 1 - n.v; if (estado.circ.exclusivas && n.v) estado.circ.nos.forEach(x => { if (x.tipo === 'chave' && x !== n) x.v = 0; }); estado.mexeu++; tocar(n.v ? 'liga' : 'desliga'); estado.vistos.add(combo());
   const val = avaliar(estado.circ);
-  if (estado.t.alvo({ mexeu: estado.mexeu, val, vistos: estado.vistos.size, ultimo: id })) { render(); setTimeout(() => responder(true), 350); } else render();
+  if (estado.t.alvo({ mexeu: estado.mexeu, val, vistos: estado.vistos.size, ultimo: id })) { estado.bloqueio = true; render(); setTimeout(() => responder(true), 350); } else render();
 }
 function enviarChat() {
   if (estado.enviado) return;

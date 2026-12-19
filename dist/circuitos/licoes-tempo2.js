@@ -25,20 +25,21 @@ export const MODULO_FREQ = {
     { nome: 'Faça igual', micro: 'Hertz', ganho: 'Você usou o hertz', telas: [
       { tipo: 'conceito', nome: 'HERTZ (Hz: batidas por segundo)', frase: 'A frequência tem uma unidade: o <b>hertz</b>. 2 Hz = 2 piscadas por segundo.', figura: 'onda' },
       F('Deixe o LED em 2 Hz.', 0.5, 2, 'Isso! 2 piscadas a cada segundo.', 'Veja o número grande: tem que mostrar 2.'),
-      E('4 Hz quer dizer...', ['4 piscadas por segundo', '1 piscada a cada 4 segundos'], 0, 'Isso! Hz é por segundo.', 'Hz = batidas em um segundo.'),
+      E('4 Hz quer dizer...', ['4 piscadas por segundo', '1 piscada a cada 4 segundos'], 0, 'Isso! Hz é por segundo.', 'Hz = piscadas em um segundo.', { figura: 'onda' }),
     ] },
     { nome: 'Varie', micro: 'Mais rápido', ganho: 'Você acelerou o pisca', telas: [
       F('Deixe o LED bem rápido: 8 Hz.', 1, 8, 'Isso! 8 piscadas por segundo.', 'Aperte "mais rápido" até chegar no 8.'),
       E('Qual pisca mais rápido?', ['8 Hz', '1 Hz'], 0, 'Isso! Mais hertz, mais rápido.', 'Mais batidas por segundo = mais rápido.'),
-      E('O dobro de 2 Hz é:', ['4 Hz', '3 Hz', '1 Hz'], 0, 'Isso! Dobrar a frequência deixa duas vezes mais rápido.', '2 + 2 = ?'),
+      E('O dobro de 2 Hz é:', ['4 Hz', '3 Hz', '1 Hz'], 0, 'Isso! Dobrar a frequência deixa duas vezes mais rápido.', '2 + 2 = ?', { figura: 'onda' }),
     ] },
     { nome: 'Sem ajuda', micro: 'Bem devagar', ganho: 'Você entendeu Hz, kHz e MHz', telas: [
-      F('Deixe o LED piscando 1 vez a cada 2 segundos.', 2, 0.5, 'Isso! Meia piscada por segundo: 0,5 Hz.', 'Entre 0 s e 2 s tem que ter uma piscada só.'),
-      E('Mil hertz se escreve...', ['1 kHz (quilo-hertz)', '1 MHz (mega-hertz)'], 0, 'Isso! Quilo = mil, como no quilograma.', 'Quilo quer dizer mil.'),
-      E('1 MHz (mega-hertz) é...', ['1 milhão de batidas por segundo', 'mil batidas por segundo'], 0, 'Isso! Mega = milhão.', 'Mega é maior que quilo.'),
+      { tipo: 'conceito', nome: 'QUILO E MEGA', frase: '<b>Quilo</b> = mil: 1 kHz = mil piscadas por segundo. <b>Mega</b> = milhão: 1 MHz = um milhão.', figura: 'onda' },
+      F('Deixe o LED piscando 1 vez a cada 2 segundos.', 2, 0.5, 'Isso! 1 piscada a cada 2 segundos = 0,5 Hz.', 'Entre 0 s e 2 s tem que ter uma piscada só.'),
+      E('Mil hertz se escreve...', ['1 kHz (quilohertz)', '1 MHz (megahertz)'], 0, 'Isso! Quilo = mil, como no quilograma.', 'Quilo quer dizer mil.'),
+      E('1 MHz (megahertz) é...', ['1 milhão de batidas por segundo', 'mil batidas por segundo'], 0, 'Isso! Mega = milhão.', 'Mega é maior que quilo.'),
     ] },
     { nome: 'Desafio', micro: 'O clock da placa', ganho: 'Medalha da frequência', telas: [
-      { tipo: 'historia', cena: 'placaClock', texto: 'A placa Tang Primer 20K tem um clock (relógio de pulsos) de 27 MHz.', destaque: 'São 27 milhões de batidas por segundo!' },
+      { tipo: 'historia', cena: 'placaClock', texto: 'A placa Tang Primer 20K tem um clock (relógio de pulsos) de 27 MHz.', destaque: 'São 27 milhões de pulsos por segundo!' },
       E('Se o LED trocar a cada batida de 27 MHz, nossos olhos veem...', ['O LED parece aceso o tempo todo', 'O LED piscando devagar'], 0, 'Isso! É rápido demais para os olhos.', 'Nossos olhos não conseguem ver 27 milhões de piscadas.'),
       { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'PRECISAMOS DIMINUIR O CLOCK', frase: 'Para ver o LED piscar, vamos <b>dividir</b> os 27 MHz até chegar em 1 Hz. Isso é o <b>divisor de clock</b> do módulo 11.', figura: 'onda' },
     ] },
@@ -62,10 +63,10 @@ export const MODULO_SR = {
     ] },
     { nome: 'Varie', micro: 'Várias vezes', ganho: 'Você controlou a trava', telas: [
       { tipo: 'toque', instr: 'Ligue, desligue, ligue de novo e desligue.', circ: srC(0), alvo: e => e.mexeu >= 4 && e.val.l === 0, ok: 'Isso! Cada botão faz sempre a mesma coisa.' },
-      E('A luz já está acesa e você aperta S de novo. A luz...', ['Continua acesa', 'Apaga'], 0, 'Isso! S só liga. Não troca.', 'S quer dizer ligar. Já está ligada.'),
+      E('A luz já está acesa e você aperta S de novo. A luz...', ['Continua acesa', 'Apaga'], 0, 'Isso! S só liga. Não troca.', 'S quer dizer ligar. Já está ligada.', { circ: srC(1) }),
     ] },
     { nome: 'Sem ajuda', micro: 'S, R e a chave', ganho: 'Você comparou trava e chave', telas: [
-      E('Para que serve o R?', ['Para desligar e apagar a memória', 'Para ligar'], 0, 'Isso! R = reset = desligar.', 'R vem de reset.'),
+      E('Para que serve o R?', ['Para desligar e apagar a memória', 'Para ligar'], 0, 'Isso! R = reset = desligar.', 'R vem de reset.', { circ: srC(1) }),
       E('Qual é a diferença entre a trava e uma chave comum?', ['A trava lembra depois que você solta o botão', 'Não tem diferença'], 0, 'Isso! Um aperto rápido já basta.', 'Na trava, você aperta e solta. A luz continua.'),
       { tipo: 'toque', instr: 'Deixe a luz acesa.', circ: srC(0), alvo: e => e.val.l === 1, ok: 'Isso! S acendeu.' },
     ] },
@@ -85,7 +86,7 @@ export const MODULO_ENRST = {
       { tipo: 'zoom', camadas: [
         { titulo: 'Na sala, você copia do quadro.', cena: 'quadro', legenda: 'Mas só copia quando a professora deixa. Essa permissão é o enable.' },
       ] },
-      { tipo: 'conceito', nome: 'ENABLE (permissão para guardar)', frase: 'A memória só guarda o dado no <b>pulso</b> se o <b>enable</b> estiver em 1. Com enable = 0, ela ignora o pulso.', figura: 'onda' },
+      { tipo: 'conceito', nome: 'ENABLE (permissão para guardar)', frase: 'A memória só guarda o dado no <b>pulso</b> (o clock) se o <b>enable</b> estiver em 1. Com enable = 0, ela ignora o pulso.', figura: 'onda' },
       { tipo: 'toque', instr: 'O dado é 1. Ligue o enable e depois aperte o pulso.', circ: memC(0, 1, 0), mao: 'en', alvo: e => e.val.l === 1, ok: 'Isso! Com permissão, o pulso guardou o 1.' },
     ] },
     { nome: 'Faça igual', micro: 'Sem permissão', ganho: 'Você viu o enable bloquear', telas: [
@@ -102,7 +103,7 @@ export const MODULO_ENRST = {
       { tipo: 'toque', instr: 'Agora guarde o 0, sem usar o reset.', circ: memC(1, 1, 1), alvo: e => e.val.l === 0 && e.ultimo === 'clk', ok: 'Isso! Dado = 0 e um pulso.' },
     ] },
     { nome: 'Desafio', micro: 'O placar do jogo', ganho: 'Medalha do enable e reset', telas: [
-      { tipo: 'historia', cena: 'quadro', texto: 'O placar só marca ponto com o jogo valendo (enable). No começo da partida, ele zera (reset).', destaque: 'Toda memória da placa tem clock, enable e reset.' },
+      { tipo: 'historia', cena: 'quadro', texto: 'Como no quadro: o placar só marca ponto com o jogo valendo (enable). Na partida nova, ele zera (reset).', destaque: 'Quase toda memória da placa tem clock, enable e reset.' },
       { tipo: 'toque', instr: 'Jogo valendo! Guarde o ponto (1).', circ: memC(0, 1, 0, 'ponto'), alvo: e => e.val.l === 1, ok: 'Isso! Ponto marcado.' },
       { tipo: 'toque', instr: 'Nova partida: zere o placar.', circ: memC(1, 1, 1, 'ponto'), mao: 'rst', alvo: e => e.val.l === 0, ok: 'Isso! Placar zerado.' },
       { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'CLOCK, ENABLE E RESET', frase: '<b>Clock</b> diz quando. <b>Enable</b> diz se pode. <b>Reset</b> apaga. No módulo 10, juntamos várias dessas memórias.', figura: 'onda' },
