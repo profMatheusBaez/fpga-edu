@@ -512,10 +512,10 @@ function colunaConta(t, j, vemDaDireita) {
   const s = a + b + vemDaDireita; return { a, b, cin: vemDaDireita, total: s, fica: s % B, vai: s >= B ? 1 : 0 };
 }
 function desenharContaPasso(t, st) {
-  const menos = t.sinal === '-', n = t.n, off = menos ? 1 : 0, X0 = 330 - off * 110, xDe = j => X0 + j * 110, xb = xDe(n) + 110, W = xb + 380;
+  const menos = t.sinal === '-', n = t.n, off = menos ? 1 : 0, X0 = 330 - off * 110, xDe = j => X0 + j * 110, xb = xDe(n) + 110, W = xDe(n) + 70;
   const B = t.base || 2, bitDe = (v, j) => Math.floor(v / B ** (n - j)) % B, fim = st.j < off;
   const num = (x, y, v, cor = '#103765') => `<text x="${x}" y="${y + 26}" text-anchor="middle" style="font:900 76px var(--ui);fill:${cor}">${v}</text>`;
-  const casa = j => (B === 10 ? ['', 'unidades', 'dezenas', 'centenas'][n - j + 1] || '' : 2 ** (n - j));
+  const casa = j => (B === 10 ? ['', 'unidades', 'dezenas', 'centenas'][n - j + 1] || '' : `vale ${2 ** (n - j)}`);
   const zx0 = 20, zx1 = xDe(n) + 62, pil = (x, y, tipo, txt) => { const w = txt.length * 10 + 26; return `<rect x="${x - w / 2}" y="${y - 14}" width="${w}" height="28" rx="14" fill="${ZONA[tipo].cor}"/><text x="${x}" y="${y + 6}" text-anchor="middle" style="font:900 16px var(--ui);fill:#fff;letter-spacing:.06em">${txt}</text>`; };
   let c = `<rect x="${zx0}" y="112" width="${zx1 - zx0}" height="146" rx="16" fill="${ZONA.entrada.fundo}" stroke="${ZONA.entrada.cor}" stroke-opacity=".4" stroke-dasharray="6 5"/><rect x="${zx0}" y="270" width="${zx1 - zx0}" height="160" rx="16" fill="${ZONA.saida.fundo}" stroke="${ZONA.saida.cor}" stroke-opacity=".4" stroke-dasharray="6 5"/>` +
     pil(95, 150, 'entrada', 'ENTRADA') + `<text x="95" y="184" text-anchor="middle" style="font:800 15px var(--ui);fill:#2f80ed">os números</text>` +
@@ -524,45 +524,40 @@ function desenharContaPasso(t, st) {
   if (!fim) c += `<rect x="${xDe(st.j) - 54}" y="${t.pesos ? 8 : 48}" width="108" height="${t.pesos ? 420 : 380}" rx="22" fill="#fff4c2" stroke="#ffcc13" stroke-width="4" stroke-dasharray="10 7" class="colvez"/>`;
   for (let j = off; j <= n; j++) {
     const x = xDe(j), feito = j > st.j, vez = j === st.j;
-    if (t.pesos && (B === 2 || j > 0)) c += `<text x="${x}" y="36" text-anchor="middle" class="mrot" style="font-size:${B === 10 ? 18 : 22}px;fill:#d97a00">${casa(j)}</text>`;
-    if (st.vai[j]) c += `<g class="vaium"><circle cx="${x}" cy="82" r="24" fill="#ff8a00"/><text x="${x}" y="${menos ? 90 : 91}" text-anchor="middle" style="font:900 ${menos ? 20 : 26}px var(--ui);fill:#fff">${menos ? '−1' : '1'}</text></g>`;
+    if (t.pesos && (B === 2 || j > 0)) c += `<text x="${x}" y="36" text-anchor="middle" class="mrot" style="font-size:18px;fill:#d97a00">${casa(j)}</text>`;
+    if (st.vai[j]) c += `<g class="vaium"><circle cx="${x}" cy="82" r="24" fill="#ff8a00"/><text x="${x}" y="${menos ? 90 : 91}" text-anchor="middle" style="font:900 ${menos ? 20 : 26}px var(--ui);fill:#fff">${menos ? '−1' : '1'}</text><text x="${x - 30}" y="88" text-anchor="end" style="font:900 15px var(--ui);fill:#ff8a00">${menos ? 'pediu' : 'vai 1'}</text></g>`;
     const zeroEsq = v => B === 10 && j < n && Math.floor(v / B ** (n - j)) === 0;
-    if (j > 0) c += B === 10 ? (zeroEsq(t.a) ? '' : num(x, 148, bitDe(t.a, j))) + (zeroEsq(t.b) ? '' : num(x, 222, bitDe(t.b, j))) : em(x, 148, 0.72, bitQ(bitDe(t.a, j))) + em(x, 222, 0.72, bitQ(bitDe(t.b, j)));
+    if (j > 0) c += B === 10 ? (zeroEsq(t.a) ? num(x, 148, 0, '#c9d6e3') : num(x, 148, bitDe(t.a, j))) + (zeroEsq(t.b) ? num(x, 222, 0, '#c9d6e3') : num(x, 222, bitDe(t.b, j))) : em(x, 148, 0.72, bitQ(bitDe(t.a, j))) + em(x, 222, 0.72, bitQ(bitDe(t.b, j)));
     const v = st.res[j - off];
     if ((feito || (fim && v !== null)) && B === 10) c += (j === 0 && !v ? '' : num(x, 330, v, '#d97a00'));
-    else if (feito || (fim && v !== null)) c += lampada(x, 322, v, 0.82) + em(x, 394, 0.55, bitQ(v));
+    else if ((feito || (fim && v !== null)) && !(j === 0 && !v)) c += lampada(x, 322, v, 0.82) + em(x, 394, 0.55, bitQ(v));
     else if (vez) c += `<text x="${x}" y="368" text-anchor="middle" class="mpergunta colq" style="font-size:72px">?</text>`;
-    else c += `<rect x="${x - 30}" y="300" width="60" height="70" rx="14" fill="none" stroke="#c9d6e3" stroke-width="3" stroke-dasharray="6 6"/>`;
+    else if (j > 0) c += `<rect x="${x - 30}" y="300" width="60" height="70" rx="14" fill="none" stroke="#c9d6e3" stroke-width="3" stroke-dasharray="6 6"/>`;
   }
   const xs = xDe(off);
-  if (st.vai.some(Boolean)) c += `<text x="${xs - 70}" y="88" text-anchor="middle" style="font:900 17px var(--ui);fill:#ff8a00">${menos ? 'pediu' : 'vai um'}</text>`;
   c += `<text x="${xs - 80}" y="236" text-anchor="middle" style="font:900 52px var(--ui);fill:#103765">${menos ? '−' : '+'}</text><path d="M${xs - 110},262 H${xDe(n) + 55}" stroke="#103765" stroke-width="5" stroke-linecap="round"/>`;
   // balão que explica a coluna da vez
   const linhas = [];
   if (fim) {
     const tot = st.res.reduce((s, v, i) => s + v * B ** (st.res.length - 1 - i), 0);
     linhas.push(['Pronto!', '#148a32', 30], [`${t.a} ${menos ? '−' : '+'} ${t.b} = ${tot}`, '#103765', 34]);
-    if (B === 2) linhas.push([`(${st.res.join('')} em binário)`, '#52749b', 20]);
+    if (B === 2) linhas.push([`em binário: ${st.res.join('').replace(/^0+(?=.)/, '')}`, '#52749b', 22]);
   } else {
     const col = colunaConta(t, st.j, st.vai[st.j] || 0), aj = st.erroCol ? 3 : t.ajuda;
     if (st.j === 0) linhas.push(['Sobrou o vai-um.', '#103765', 24], ['Ele desce aqui.', '#52749b', 22]);
     else {
       if (t.decimal) linhas.push([t.decimal, '#8b4fd8', 20]);
       linhas.push(['coluna amarela:', '#d97a00', 20]);
-      if (aj >= 1) linhas.push([`${col.a} ${menos ? '−' : '+'} ${col.b}${col.cin ? (menos ? ' − 1' : ' + 1') : ''}${aj >= 2 ? (menos && col.total < 0 ? ' não dá' : ` = ${col.total}`) : ''}`, '#103765', 34]);
-      if (aj >= 1 && col.cin) linhas.push([menos ? '(o −1 é o que ela emprestou)' : '(o + 1 é o vai-um)', '#ff8a00', 18]);
+      if (aj >= 1) linhas.push([`${col.cin && !menos ? '1 + ' : ''}${col.a} ${menos ? '−' : '+'} ${col.b}${col.cin && menos ? ' − 1' : ''}${aj >= 2 ? (menos && col.total < 0 ? ' não dá' : ` = ${col.total}`) : ''}`, '#103765', 34]);
+      if (aj >= 1 && col.cin) linhas.push([menos ? '(o −1 é o que ela emprestou)' : '(o primeiro 1 é o vai-um que chegou)', '#ff8a00', 18]);
       if (aj >= 2 && !menos && col.total >= B) linhas.push(B === 2 ? [`${col.total} em binário é ${col.total.toString(2)}`, '#52749b', 22] : [`${col.total} não cabe numa casa`, '#52749b', 22]);
       if (aj >= 2 && menos && col.total < 0) linhas.push(['pede 1 para a esquerda:', '#52749b', 20], [`o ${col.a} vira ${col.a + 2}`, '#52749b', 22]);
       if (aj >= 3) linhas.push([`fica ${col.fica}${col.vai ? (menos ? ' e pede 1' : ' e vai 1') : ''}`, '#148a32', 28]);
       if (aj === 0) linhas.push(['Quanto fica?', '#103765', 28]);
     }
   }
-  const hb = 60 + linhas.reduce((s, l) => s + l[2] + 18, 0), yb = 230 - hb / 2;
-  c += `<g class="cbalao"><path d="M${xb},${yb + hb / 2 - 16} l-26,16 l26,16z" fill="${ZONA.regra.fundo}" stroke="${ZONA.regra.cor}" stroke-width="3"/><rect x="${xb}" y="${yb}" width="350" height="${hb}" rx="22" fill="${ZONA.regra.fundo}" stroke="${ZONA.regra.cor}" stroke-width="3"/><rect x="${xb + 3}" y="${yb + hb / 2 - 14}" width="6" height="28" fill="${ZONA.regra.fundo}"/>` + pil(xb + 175, yb, 'regra', fim ? 'RESULTADO' : 'REGRA da coluna');
-  let y = yb + 30;
-  linhas.forEach(([tx, cor, tam]) => { y += tam + 6; c += `<text x="${xb + 175}" y="${y}" text-anchor="middle" style="font:900 ${tam}px var(--ui);fill:${cor}">${tx}</text>`; y += 12; });
-  c += `</g>`;
-  return `<svg viewBox="0 0 ${W} 440" class="mlamp mconta cpasso" role="img" aria-label="Conta em binário, uma coluna por vez">${c}</svg>`;
+  const balao = `<div class="pcbalao${fim ? ' fim' : ''}"><span class="pcbtag">${fim ? 'RESULTADO' : 'REGRA da coluna'}</span>${linhas.map(([tx, cor, tam]) => `<b style="color:${cor};font-size:${(tam / 34 * 1.9).toFixed(2)}em">${tx}</b>`).join('')}</div>`;
+  return `<div class="pcolrow"><svg viewBox="0 0 ${W} 440" class="mlamp mconta cpasso" role="img" aria-label="Conta, uma coluna por vez">${c}</svg>${balao}</div>`;
 }
 function botoesConta(t, st) {
   if (st.j < (t.sinal === '-' ? 1 : 0)) return '';
@@ -577,7 +572,7 @@ function botoesConta(t, st) {
     ops = [certa, ...outras.filter(o => !(o[0] === certa[0] && o[1] === certa[1]))].slice(0, 3).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
   }
   const cls = f => (B === 2 ? `b${f}` : 'bd');
-  return `<div class="pops pcol">${ops.map(([f, v]) => `<button class="pop pcolbt" data-f="${f}" data-v="${v}"><span class="pcfica">${B === 2 ? `<i class="${cls(f)}">${f}</i>` : ''}fica ${f}</span>${v ? `<span class="pcvai"><i>${menos ? '−1' : '1'}</i>${menos ? 'pede 1' : 'vai 1'}</span>` : ''}</button>`).join('')}</div>`;
+  return `<div class="pops pcol">${ops.map(([f, v]) => `<button class="pop pcolbt" data-f="${f}" data-v="${v}"><span class="pcfica">${B === 2 ? `<i class="${cls(f)}">${f}</i>` : ''}fica ${f}</span>${v ? `<span class="pcvai">${menos ? 'pede 1' : 'vai 1'} ↖</span>` : ''}</button>`).join('')}</div>`;
 }
 // ---------- cenas dos módulos novos (contas, hexa, NAND/NOR) ----------
 const digito = (x, y, t, cor = '#103765', tam = 92) => `<text x="${x}" y="${y}" text-anchor="middle" style="font:900 ${tam}px var(--ui);fill:${cor}">${t}</text>`;
@@ -725,7 +720,7 @@ const FIG = {
 const noite = (c) => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#1d2b4a"/>${[[90, 60], [200, 110], [620, 50], [700, 140], [330, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff" opacity=".7"/>`).join('')}${c}</svg>`;
 const CENAS = {
   cozinha: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.micro()}</svg>`,
-  placarSoma: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#1d2b4a"/><rect x="170" y="36" width="560" height="244" rx="24" fill="#263445" stroke="#52749b" stroke-width="6"/><text x="450" y="88" text-anchor="middle" style="font:900 26px var(--ui);fill:#cfe2f3;letter-spacing:.2em">PONTOS</text>${[[0, 1, 1, 0, 'jogada 1: 6'], [0, 1, 1, 1, 'jogada 2: +7']].map(([a, b, c, d, rot], r) => [a, b, c, d].map((v, i) => `<rect x="${300 + i * 62}" y="${116 + r * 80}" width="50" height="50" rx="12" fill="${v ? COR.um : COR.zero}"/><text x="${325 + i * 62}" y="${152 + r * 80}" text-anchor="middle" style="font:900 30px var(--ui);fill:#fff">${v}</text>`).join('') + `<text x="250" y="${150 + r * 80}" text-anchor="end" style="font:800 20px var(--ui);fill:#cfe2f3">${rot}</text>`).join('')}<text x="450" y="345" text-anchor="middle" style="font:900 48px var(--ui);fill:#ff5b5b">total = ?</text></svg>`,
+  placarSoma: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#1d2b4a"/><rect x="90" y="36" width="720" height="244" rx="24" fill="#263445" stroke="#52749b" stroke-width="6"/><text x="450" y="88" text-anchor="middle" style="font:900 26px var(--ui);fill:#cfe2f3;letter-spacing:.2em">PONTOS</text>${[[0, 1, 1, 0, 'jogada 1: 6'], [0, 1, 1, 1, 'jogada 2: +7']].map(([a, b, c, d, rot], r) => [a, b, c, d].map((v, i) => `<rect x="${300 + i * 62}" y="${116 + r * 80}" width="50" height="50" rx="12" fill="${v ? COR.um : COR.zero}"/><text x="${325 + i * 62}" y="${152 + r * 80}" text-anchor="middle" style="font:900 30px var(--ui);fill:#fff">${v}</text>`).join('') + `<text x="250" y="${150 + r * 80}" text-anchor="end" style="font:800 20px var(--ui);fill:#cfe2f3">${rot}</text>`).join('')}<text x="450" y="345" text-anchor="middle" style="font:900 48px var(--ui);fill:#ff5b5b">total = ?</text></svg>`,
   placar: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#1d2b4a"/><rect x="200" y="70" width="500" height="220" rx="24" fill="#263445" stroke="#52749b" stroke-width="6"/><text x="450" y="120" text-anchor="middle" style="font:900 26px var(--ui);fill:#cfe2f3;letter-spacing:.2em">PONTOS</text>${[0, 1, 2, 3].map(i => em(300 + i * 100, 205, 1, lampada(0, 0, i % 2, 0.9))).join('')}<text x="450" y="340" text-anchor="middle" style="font:900 60px var(--ui);fill:#ff5b5b">? ?</text></svg>`,
   lembrar: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#1d2b4a"/><rect x="160" y="140" width="120" height="160" rx="16" fill="#2b3d63"/><circle cx="220" cy="220" r="36" fill="#e2467f"/><text x="220" y="340" text-anchor="middle" class="mrot" style="fill:#cfe2f3">botão</text>${em(650, 200, 1.6, ledArte(0))}<text x="650" y="340" text-anchor="middle" class="mrot" style="fill:#cfe2f3">luz</text><text x="440" y="215" text-anchor="middle" style="font:900 64px var(--ui);fill:#ffcc13">?</text></svg>`,
   calor: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#ffe9c7"/><circle cx="780" cy="80" r="48" fill="#ffb020"/><rect x="90" y="250" width="300" height="90" rx="14" fill="#f2c98a"/><g transform="translate(560,190)"><rect x="-8" y="0" width="16" height="140" fill="#7d8b99"/><circle r="70" fill="#fff" stroke="#7d8b99" stroke-width="6"/>${[0, 120, 240].map(r => `<ellipse rx="16" ry="52" cy="-30" transform="rotate(${r})" fill="#9fd3ff"/>`).join('')}<circle r="12" fill="#7d8b99"/></g><text x="240" y="230" text-anchor="middle" class="mrot">quarto vazio</text></svg>`,

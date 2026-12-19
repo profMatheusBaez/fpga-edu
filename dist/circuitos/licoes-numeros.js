@@ -6,7 +6,7 @@ const C = (a, b, op = {}) => {
   const n = a.length, va = parseInt(a, 2), vb = parseInt(b, 2);
   return { tipo: 'conta', passo: true, ajuda: op.ajuda ?? 2, decimal: op.decimal, a: va, b: vb, n, bits: n + 1, alvo: va + vb, pesos: op.pesos !== false,
     instr: op.instr || `Some ${a} + ${b}, uma coluna por vez.`,
-    ok: op.ok || `Isso! ${a} + ${b} = ${(va + vb).toString(2)} (${va} + ${vb} = ${va + vb}).`,
+    ok: op.ok || `Isso! Na escola, ${va} + ${vb} = ${va + vb}. Em binário, ${va + vb} se escreve ${[...(va + vb).toString(2)].join(' ')}.`,
     erro: op.erro || 'Comece pela coluna da DIREITA. 1 + 1 = 10: fica 0 e vai um para a esquerda.' };
 };
 
@@ -20,38 +20,38 @@ export const MODULO_SOMA = {
     { nome: 'Conheça', micro: 'A conta da escola', ganho: 'Você lembrou do vai-um', telas: [
       { tipo: 'conceito', titulo: 'Primeiro, a conta que você já sabe.', nome: 'SOMA DECIMAL (a conta da escola)', frase: 'Cada casa vai de <b>0 a 9</b>. Quando a soma passa de 9, ela <b>não cabe</b>: fica um número e <b>vai um</b> para a esquerda.', figura: 'cena-vaiUmDec' },
       D('3', '4', { ajuda: 3, instr: 'Some 3 + 4. Clique no que fica embaixo.' }),
-      D('7', '5', { ajuda: 3, instr: 'Some 7 + 5. Dá 12: cabe numa casa só?' }),
+      D('7', '5', { ajuda: 3, instr: '7 + 5 = 12. O que fica na coluna amarela?' }),
       D('18', '05', { ajuda: 2, instr: 'Some 18 + 5, começando pelas unidades.' }),
       D('26', '17', { ajuda: 1 }),
     ] },
     { nome: 'Faça igual', micro: 'Agora em binário: 1 + 1 = 10', ganho: 'Você descobriu o vai-um do binário', telas: [
-      { tipo: 'conceito', titulo: 'Agora a mesma conta, em binário.', nome: 'SOMA BINÁRIA (só 0 e 1)', frase: 'A regra é a mesma. Mas cada casa só vai até <b>1</b>. Então <b>1 + 1</b> já não cabe: fica <b>0</b> e <b>vai 1</b>.', figura: 'cena-vaiUmBin' },
+      { tipo: 'conceito', titulo: 'Agora em binário: cada casa só tem 0 ou 1.', nome: 'SOMA BINÁRIA (só 0 e 1)', frase: 'A regra é a mesma. Mas cada casa só vai até <b>1</b>. Então <b>1 + 1</b> já não cabe: fica <b>0</b> e <b>vai 1</b>.', figura: 'cena-vaiUmBin' },
       C('1', '0', { ajuda: 3, decimal: 'na escola: 1 + 0 = 1', instr: 'Some 1 + 0 em binário. Clique no que fica embaixo.', ok: 'Isso! 1 + 0 = 1. Sem vai-um.' }),
       C('1', '1', { ajuda: 3, decimal: 'na escola: 1 + 1 = 2', instr: 'Agora 1 + 1. Lembre: a casa só vai até 1!' }),
       { tipo: 'escolha', instr: 'Em binário, 1 + 1 é:', ops: [['11', 'txt'], ['0', 'txt'], ['10', 'txt']], certa: 2,
         ok: 'Isso! 10 em binário é o número 2.', erro: '1 + 1 não cabe numa casa: fica 0 e vai um. Fica 1 e 0.' },
     ] },
     { nome: 'Varie', micro: 'Números pequenos, coluna por coluna', ganho: 'Você somou números de 2 bits', telas: [
-      C('01', '01', { decimal: 'é o mesmo que 1 + 1 = 2' }),
-      C('10', '01', { decimal: 'é o mesmo que 2 + 1 = 3' }),
-      C('11', '01', { decimal: 'é o mesmo que 3 + 1 = 4', instr: 'Some 11 + 01. Aqui o vai-um pula duas vezes!' }),
-      { tipo: 'escolha', instr: 'Quanto dá 10 + 10?', figura: 's-10-10', ops: [['100', 'txt'], ['20', 'txt'], ['11', 'txt']], certa: 0,
+      C('01', '01', { decimal: 'na escola: 1 + 1 = 2' }),
+      C('10', '01', { decimal: 'na escola: 2 + 1 = 3' }),
+      C('11', '01', { decimal: 'na escola: 3 + 1 = 4', instr: 'Some 11 + 01. Aqui o vai-um pula duas vezes!' }),
+      { tipo: 'escolha', instr: 'Em binário, quanto dá 10 + 10?', figura: 's-10-10', ops: [['100', 'txt'], ['1000', 'txt'], ['11', 'txt']], certa: 0,
         ok: 'Isso! 2 + 2 = 4, e 4 em binário é 100.', erro: 'Na coluna do meio, 1 + 1 = 10: fica 0 e vai um.' },
     ] },
     { nome: 'Sem ajuda', micro: 'O balão ajuda menos', ganho: 'Você soma 3 e 4 bits', telas: [
-      { tipo: 'historia', cena: 'placarSoma', texto: 'O placar soma os pontos de duas jogadas.', destaque: 'Agora o balão só mostra a conta da coluna. O resultado é com você!' },
-      C('011', '001', { ajuda: 1, decimal: 'é o mesmo que 3 + 1' }),
-      C('101', '011', { ajuda: 1, decimal: 'é o mesmo que 5 + 3' }),
-      C('0101', '0011', { pesos: false, ajuda: 0 }),
-      C('1001', '0110', { pesos: false, ajuda: 0 }),
+      { tipo: 'conceito', titulo: 'Agora o balão ajuda menos.', nome: 'SEM AJUDA', frase: 'O balão só mostra a conta da coluna. <b>Quanto fica</b> é você que descobre.', figura: 's-0101-0011x' },
+      C('011', '001', { ajuda: 1, decimal: 'na escola: 3 + 1' }),
+      C('101', '011', { ajuda: 1, decimal: 'na escola: 5 + 3' }),
+      C('0110', '0011', { ajuda: 0 }),
+      C('1001', '0110', { ajuda: 0 }),
     ] },
     { nome: 'Desafio', micro: 'O placar do jogo', ganho: 'Medalha das contas em binário', telas: [
       { tipo: 'historia', cena: 'placarSoma', texto: 'Seu time fez 6 pontos. Depois fez mais 7.', destaque: 'Quanto mostra o placar?' },
       C('0110', '0111', { ajuda: 0, instr: '6 + 7 em binário: some 0110 + 0111.' }),
-      { tipo: 'escolha', instr: 'Quanto dá 1111 + 0001?', figura: 's-1111-0001x', ops: [['1111', 'txt'], ['10000', 'txt'], ['0000', 'txt']], certa: 1,
+      { tipo: 'escolha', instr: 'Em binário, quanto dá 1111 + 0001?', figura: 's-1111-0001x', ops: [['1111', 'txt'], ['10000', 'txt'], ['0000', 'txt']], certa: 1,
         ok: 'Isso! O vai-um atravessa tudo: 15 + 1 = 16 = 10000.', erro: 'Cada coluna dá 1 + 1 = 10. O vai-um vai pulando até o fim.' },
-      C('1011', '0101', { pesos: false, ajuda: 0, instr: 'Última conta: some 1011 + 0101.' }),
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'SOMADOR (peça que soma bits)', frase: 'Dentro do computador, quem faz essa conta é um <b>circuito de portas</b>. Você vai montar um no módulo do somador!', figura: 'somador' },
+      C('1011', '0101', { ajuda: 0, instr: 'Última conta: some 1011 + 0101.' }),
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'SOMADOR (peça que soma bits)', frase: 'Dentro do computador, quem faz essa conta é um <b>circuito de portas</b> (peças que decidem). Você vai montar um no módulo do somador!', figura: 'somador' },
     ] },
   ],
 };
