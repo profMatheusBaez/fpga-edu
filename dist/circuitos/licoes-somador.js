@@ -3,8 +3,8 @@ const E = (instr, ops, certa, ok, erro, extra = {}) => ({ tipo: 'escolha', instr
 const T = (instr, n, f, rot, dadas, figura, ok, erro) => ({ tipo: 'tabela', n, f, rot, dadas, figura, instr, ok, erro });
 const C = (a, b, op = {}) => {
   const n = a.length, va = parseInt(a, 2), vb = parseInt(b, 2);
-  return { tipo: 'conta', a: va, b: vb, n, bits: n + 1, alvo: va + vb, pesos: true, vaium: !!op.vaium, dec: !!op.dec,
-    instr: op.instr || `Quanto dá ${a} + ${b}? Acenda a resposta.`, ok: op.ok || `Isso! ${a} + ${b} = ${(va + vb).toString(2)} (${va} + ${vb} = ${va + vb}).`,
+  return { tipo: 'conta', passo: true, ajuda: op.ajuda ?? (op.vaium || op.dec ? 2 : 1), a: va, b: vb, n, bits: n + 1, alvo: va + vb, pesos: true,
+    instr: op.instr || `Some ${a} + ${b}, uma coluna por vez.`, ok: op.ok || `Isso! ${a} + ${b} = ${(va + vb).toString(2)} (${va} + ${vb} = ${va + vb}).`,
     erro: 'Comece pela coluna da DIREITA. Não esqueça o vai-um que chega.' };
 };
 // calculadora de bits: o aluno mexe em A e B (sol = uma resposta certa, usada pelos testes)

@@ -46,8 +46,8 @@ export const MODULO_CONV = {
 // subtração: o aluno acende o resultado
 const M = (a, b, op = {}) => {
   const n = a.length, va = parseInt(a, 2), vb = parseInt(b, 2);
-  return { tipo: 'conta', sinal: '-', a: va, b: vb, n, bits: n, alvo: va - vb, pesos: op.pesos !== false, vaium: !!op.vaium, dec: !!op.dec,
-    instr: op.instr || `Quanto dá ${a} − ${b}? Acenda a resposta.`,
+  return { tipo: 'conta', passo: true, ajuda: op.ajuda ?? 2, sinal: '-', a: va, b: vb, n, bits: n, alvo: va - vb, pesos: op.pesos !== false,
+    instr: op.instr || `Faça ${a} − ${b}, uma coluna por vez.`,
     ok: op.ok || `Isso! ${a} − ${b} = ${(va - vb).toString(2)} (${va} − ${vb} = ${va - vb}).`,
     erro: op.erro || 'Comece pela DIREITA. 0 − 1 não dá: pegue um emprestado da casa da esquerda.' };
 };
@@ -61,14 +61,14 @@ export const MODULO_SUB = {
         { titulo: 'No binário é igual.', cena: 'emprestaBin', legenda: 'O 1 da esquerda empresta. O 0 vira 10 (que é 2). 2 − 1 = 1.' },
       ] },
       { tipo: 'conceito', nome: 'EMPRESTA UM (pegar da casa da esquerda)', frase: 'Se em cima tem <b>0</b> e embaixo tem <b>1</b>, a casa da esquerda <b>empresta</b>. O 0 vira 10 (o 2).', figura: 'm-10-01vdr' },
-      M('1', '0', { dec: true, ok: 'Isso! 1 − 0 = 1.' }),
-      M('10', '01', { dec: true, vaium: true }),
+      M('1', '0', { ajuda: 3, ok: 'Isso! 1 − 0 = 1.' }),
+      M('10', '01', { ajuda: 3 }),
       E('Em binário, 10 − 1 é:', ['1', '11', '0'], 0, 'Isso! 2 − 1 = 1.', '10 em binário é o 2. Quanto é 2 − 1?'),
     ] },
     { nome: 'Faça igual', micro: 'Coluna por coluna', ganho: 'Você subtrai 2 e 3 bits', telas: [
-      M('11', '01', { dec: true }),
-      M('11', '10', { dec: true }),
-      M('100', '001', { dec: true, vaium: true, instr: 'Quanto dá 100 − 001? O empréstimo vai longe!' }),
+      M('11', '01'),
+      M('11', '10'),
+      M('100', '001', { instr: 'Faça 100 − 001. O empréstimo vai longe!' }),
       E('Quanto dá 110 − 010?', ['100', '010', '110'], 0, 'Isso! 6 − 2 = 4.', 'Coluna por coluna: 0−0, 1−1, 1−0.', 'm-110-010'),
     ] },
     { nome: 'Varie', micro: 'Quem é maior?', ganho: 'Você compara números binários', telas: [
@@ -78,14 +78,14 @@ export const MODULO_SUB = {
       E('Qual é o MENOR?', [['0110', 'b-0110'], ['0101', 'b-0101'], ['0111', 'b-0111']], 1, 'Isso! 0101 é 5.', 'Compare da esquerda, casa por casa.'),
     ] },
     { nome: 'Sem ajuda', micro: 'Sem o decimal', ganho: 'Você subtrai 4 bits', telas: [
-      M('1010', '0011', { pesos: false }),
-      M('1100', '0101', { pesos: false }),
-      M('0111', '0010', { pesos: false }),
+      M('1010', '0011', { pesos: false, ajuda: 0 }),
+      M('1100', '0101', { pesos: false, ajuda: 0 }),
+      M('0111', '0010', { pesos: false, ajuda: 0 }),
     ] },
     { nome: 'Desafio', micro: 'Vezes 2 é andar uma casa', ganho: 'Medalha da subtração', telas: [
       { tipo: 'historia', cena: 'moedas', texto: 'Você tinha 13 moedas no jogo e gastou 4 numa espada.', destaque: 'Quantas moedas sobraram?' },
-      M('1101', '0100', { instr: '13 − 4: faça 1101 − 0100.' }),
-      M('1111', '0110', { pesos: false, instr: 'Tinha 15, gastou 6: faça 1111 − 0110.' }),
+      M('1101', '0100', { ajuda: 1, instr: '13 − 4: faça 1101 − 0100.' }),
+      M('1111', '0110', { pesos: false, ajuda: 0, instr: 'Tinha 15, gastou 6: faça 1111 − 0110.' }),
       E('Sobrou mais: 1001 ou 0111?', [['1001', 'b-1001'], ['0111', 'b-0111']], 0, 'Isso! 1001 é 9 e 0111 é 7.', 'Compare da esquerda: quem tem o 1 primeiro?'),
     ] },
   ],

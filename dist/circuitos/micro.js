@@ -1,5 +1,5 @@
 // Motor das microlições (estilo Duolingo) + home dos módulos + caminho das fases.
-import { COR, icone, chaveArte, simbolo, ledArte, fioArte, faixaZona } from './arte.js';
+import { COR, icone, chaveArte, simbolo, ledArte, fioArte, faixaZona, ZONA } from './arte.js';
 import { CAPAS, capaBreve } from './capas.js';
 import { MODULO_SOMA, MODULO_HEX } from './licoes-numeros.js';
 import { MODULO_NAND } from './licoes-nand.js';
@@ -7,6 +7,7 @@ import { MODULO_CONV, MODULO_SUB, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC } 
 import { MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR } from './licoes-nand2.js';
 import { MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C } from './licoes-tabela.js';
 import { MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA } from './licoes-somador.js';
+import { MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA } from './licoes-registro.js';
 import { MODULO_FREQ, MODULO_SR, MODULO_ENRST } from './licoes-tempo2.js';
 import { MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP } from './licoes-mux.js';
 import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from './licoes-simplificar.js';
@@ -15,7 +16,7 @@ import { MODULO_BIT } from './licoes-bit.js';
 import { MODULO_AND, MODULO_OR, MODULO_XOR } from './licoes-portas.js';
 import { MODULO_BIN, MODULO_MEM } from './licoes-tempo.js';
 const UNIDADES = [MODULO_BIT, MODULO_NOT, MODULO_AND, MODULO_OR, MODULO_XOR];
-const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST];
+const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST, MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA];
 import { tocar, sons, alternarMudo } from './sons.js';
 
 const $ = s => document.querySelector(s);
@@ -53,7 +54,7 @@ const MODULOS = [
   { id: 'somador', titulo: 'O somador', txt: 'Portas que fazem conta: uma calculadora de 4 bits.', unidades: [MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA] },
   { id: 'mux', titulo: 'Escolher e decodificar', txt: 'Multiplexador, decodificador e o display de 7 segmentos.', unidades: [MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP] },
   { id: 'tempo', cor: '#148a32', fundo: '#e1f9e9', titulo: 'Tempo e memória', txt: 'O clock bate, a memória guarda, o LED pisca.', unidades: [MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST] },
-  { id: 'flipflop', titulo: 'Flip-flops e registradores', txt: 'Guardar vários bits de uma vez.', breve: true },
+  { id: 'flipflop', titulo: 'Flip-flops e registradores', txt: 'Guardar vários bits de uma vez.', unidades: [MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA] },
   { id: 'contador', titulo: 'Contadores e divisor de clock', txt: 'Como 27 milhões de pulsos viram uma piscada por segundo.', breve: true },
   { id: 'estados', titulo: 'Máquina de estados', txt: 'O semáforo: um passo depois do outro.', breve: true },
   { id: 'placa', titulo: 'Conhecendo a Tang Primer 20K', txt: 'A placa, os pinos e a diferença entre SRAM e Flash.', breve: true },
@@ -284,6 +285,28 @@ function desenharFreq(hz, op = {}) {
   return `<svg viewBox="0 0 900 360" class="mcirc mfreq" role="img" aria-label="LED piscando a ${hzTxt(hz)} hertz">${c}</svg>`;
 }
 
+
+// ---------- registradores: flip-flops lado a lado com o mesmo clock ----------
+function desenharReg(t, st, op = {}) {
+  const n = t.n, W = n > 1 ? 150 : 180, x0 = n > 1 ? 450 - (n - 1) * W / 2 + 40 : 520, xs = Array.from({ length: n }, (_, i) => x0 + i * W), des = t.modo === 'desloca', carga = t.modo === 'carga';
+  let c = faixaZona(10, 890, 8, 352, 'regra', n > 1 ? (des ? 'REGISTRADOR QUE DESLOCA' : 'REGISTRADOR') : 'FLIP-FLOP D');
+  const bit = (x, y, v, cls, data, rot) => `<g class="${cls}${op.clicavel ? ' clicavel' : ''}" ${data} role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="${x - 34}" y="${y - 28}" width="68" height="56" rx="14" fill="${v ? COR.um : COR.zero}" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y + 12}" text-anchor="middle" class="mbitq" style="font-size:30px">${v}</text>${rot ? `<text x="${x}" y="${y - 36}" text-anchor="middle" style="font:800 15px var(--ui);fill:#52749b">${rot}</text>` : ''}</g>`;
+  // pulso (clock)
+  c += `<g class="rpulso${op.clicavel ? ' clicavel' : ''}${st.bate ? ' bate' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="40" y="250" width="150" height="60" rx="18" fill="${COR.teal}"/><path d="M56,292 h10 v-22 h12 v22 h10" stroke="#fff" stroke-width="4" fill="none"/><text x="140" y="287" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">PULSO</text></g><text x="115" y="335" text-anchor="middle" style="font:700 14px var(--ui);fill:#52749b">(o clock)</text>`;
+  c += `<path d="M190,280 H${xs[n - 1]}" stroke="${COR.teal}" stroke-width="5" fill="none" stroke-dasharray="${st.bate ? '0' : '8 8'}"/>`;
+  if (carga) c += bit(115, 175, st.load, 'rload', 'data-i="0"', 'carga') + `<path d="M150,175 H200 V${280}" stroke="${st.load ? COR.um : '#9fb6cc'}" stroke-width="4"/>`;
+  if (des) c += bit(xs[0] - 150, 175, st.ent, 'rent', 'data-i="0"', 'entra') + `<path d="M${xs[0] - 116},175 H${xs[0] - 50}" stroke="${st.ent ? COR.um : '#9fb6cc'}" stroke-width="5"/>`;
+  xs.forEach((x, i) => {
+    if (!des) c += bit(x, 66, st.d[i], 'rd', `data-i="${i}"`, n > 1 ? `dado ${i + 1}` : 'dado') + `<path d="M${x},94 V125" stroke="${st.d[i] ? COR.um : '#9fb6cc'}" stroke-width="5"/>`;
+    else if (i > 0) c += `<path d="M${xs[i - 1] + 50},175 H${x - 50}" stroke="${st.q[i - 1] ? COR.um : '#9fb6cc'}" stroke-width="5"/><path d="M${x - 50},175 l-12,-8 v16z" fill="${st.q[i - 1] ? COR.um : '#9fb6cc'}"/>`;
+    c += `<rect x="${x - 50}" y="125" width="100" height="100" rx="16" fill="#263445"/><text x="${x}" y="160" text-anchor="middle" style="font:900 15px var(--ui);fill:#cfe2f3">FF</text>${em(x, 196, 0.7, bitQ(st.q[i]))}<path d="M${x - 10},225 l10,-12 l10,12" fill="none" stroke="${COR.teal}" stroke-width="4"/><path d="M${x},225 V280" stroke="${COR.teal}" stroke-width="4" stroke-dasharray="${st.bate ? '0' : '6 6'}"/>`;
+    c += `<path d="M${x + 50},175 H${x + 58}" stroke="#9fb6cc" stroke-width="3"/>` + em(x, 318, 0.62, ledArte(st.q[i]));
+  });
+  if (n > 1) c += `<text x="${xs[n - 1] + 70}" y="325" style="font:900 22px var(--ui);fill:#d97a00">= ${numDe(st.q)}</text>`;
+  if (op.mao) c += op.mao;
+  return `<svg viewBox="0 0 900 360" class="mcirc" role="img" aria-label="Registrador">${c}</svg>`;
+}
+
 // ---------- display de 7 segmentos ----------
 const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', A: 'abcefg', B: 'cdefg', C: 'adef', D: 'bcdeg', E: 'adefg', F: 'aefg' };
 const SEGP = { a: [-44, -96, 88, 20], b: [44, -86, 20, 82], c: [44, 6, 20, 82], d: [-44, 88, 88, 20], e: [-64, 6, 20, 82], f: [-64, -86, 20, 82], g: [-44, -10, 88, 20] };
@@ -427,7 +450,37 @@ const CAMADA = {
   micro: () => `<rect x="2" y="2" width="896" height="376" rx="24" fill="#fff1dd"/><rect x="230" y="80" width="440" height="240" rx="24" fill="#e6e2da" stroke="#8a96a3" stroke-width="6"/><rect x="260" y="110" width="280" height="180" rx="12" fill="#3c4a59"/><rect x="560" y="120" width="80" height="150" rx="10" fill="#fff" stroke="#c9d6e3" stroke-width="3"/><circle cx="600" cy="230" r="22" fill="#1fa463"/><text x="600" y="237" text-anchor="middle" style="font:900 14px var(--ui);fill:#fff">LIGA</text><text x="400" y="210" text-anchor="middle" style="font:800 22px var(--ui);fill:#cfe2f3">porta</text><text x="450" y="355" text-anchor="middle" class="mrot">porta fechada E botão apertado</text>`,
   microEnt: () => cadeia([['porta fechada?', null], ['botão apertado?', null]], ['', '#8b4fd8'], ['micro-ondas', null]),
   microAnd: () => cadeia([['porta fechada', 1], ['botão apertado', 1]], ['AND', COR.and, 'and'], ['liga!', 1]),
-  carro: () => `<rect x="2" y="2" width="896" height="376" rx="24" fill="#dff1ff"/><path d="M150,260 L210,170 Q230,140 270,140 H600 Q640,140 670,170 L760,260 Z" fill="#2f80ed"/><rect x="130" y="250" width="650" height="60" rx="20" fill="#2f80ed"/><circle cx="260" cy="315" r="38" fill="#3c4a59"/><circle cx="650" cy="315" r="38" fill="#3c4a59"/><path d="M260,160 H430 V245 H200z" fill="#bfe3ff"/><path d="M450,160 H600 L690,245 H450z" fill="#bfe3ff"/><circle cx="440" cy="150" r="16" fill="#ffd83d"/><circle cx="440" cy="150" r="34" fill="#ffd83d" opacity=".35"/><path d="M450,175 L520,110 L530,245z" fill="#1d5fc0" opacity=".85"/><text x="450" y="370" text-anchor="middle" class="mrot">abriu QUALQUER porta: a luz acende</text>`,
+  carro: () => {
+    // carro de lado, de frente para a direita. Ciclo de 8 s: fechado → abre a da frente → fecha → abre a de trás → fecha.
+    const porta = (x0, x1, cls) => `<g class="${cls}"><path d="M${x0},208 H${x1} V292 Q${x1},300 ${x1 - 8},300 H${x0 + 8} Q${x0},300 ${x0},292Z" fill="#2f80ed" stroke="#1d5fc0" stroke-width="3"/><rect x="${x1 - 46}" y="230" width="30" height="8" rx="4" fill="#1d5fc0"/></g>`;
+    const bit = (x, y, cls, v) => `<g class="${cls}"><rect x="${x - 22}" y="${y - 22}" width="44" height="44" rx="11" fill="${v ? COR.um : COR.zero}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y + 10}" text-anchor="middle" style="font:900 28px var(--ui);fill:#fff">${v}</text></g>`;
+    return `<style>
+.car1{animation:car1 8s infinite}.car2{animation:car2 8s infinite}.carL{animation:carL 8s infinite}.carL0{animation:carL0 8s infinite}
+.pf{transform-origin:590px 250px;animation:pf 8s infinite}.pt{transform-origin:440px 250px;animation:pt 8s infinite}
+@keyframes pf{0%,14%{transform:scaleX(1)}20%,40%{transform:scaleX(.18)}46%,100%{transform:scaleX(1)}}
+@keyframes pt{0%,58%{transform:scaleX(1)}64%,84%{transform:scaleX(.18)}90%,100%{transform:scaleX(1)}}
+@keyframes car1{0%,17%{opacity:0}19%,43%{opacity:1}45%,100%{opacity:0}}
+@keyframes car2{0%,61%{opacity:0}63%,87%{opacity:1}89%,100%{opacity:0}}
+@keyframes carL{0%,17%{opacity:0}19%,43%{opacity:1}45%,61%{opacity:0}63%,87%{opacity:1}89%,100%{opacity:0}}
+@keyframes carL0{0%,17%{opacity:1}19%,43%{opacity:0}45%,61%{opacity:1}63%,87%{opacity:0}89%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.pf,.pt,.car1,.car2,.carL,.carL0{animation:none}.pf{transform:scaleX(.18)}.car1,.carL{opacity:1}.carL0,.car2{opacity:0}}
+</style>
+<rect x="2" y="2" width="896" height="376" rx="24" fill="#dff1ff"/><path d="M2,330 H898 V354 Q898,378 874,378 H26 Q2,378 2,354Z" fill="#5d6b7a"/>
+<path d="M120,300 Q110,300 110,285 V240 Q110,212 140,208 L250,200 L322,124 Q332,112 350,112 H560 Q584,112 598,126 L672,200 L760,212 Q792,218 792,250 V285 Q792,300 778,300Z" fill="#2f80ed"/>
+<path d="M300,198 L346,134 Q350,128 360,128 H432 V198Z" class="carL0" fill="#7fa9d4"/><path d="M448,198 V128 H556 Q568,128 574,136 L630,198Z" class="carL0" fill="#7fa9d4"/>
+<path d="M300,198 L346,134 Q350,128 360,128 H432 V198Z" class="carL" fill="#fff4b8"/><path d="M448,198 V128 H556 Q568,128 574,136 L630,198Z" class="carL" fill="#fff4b8"/>
+<g class="carL"><path d="M440,132 L330,198 H560Z" fill="#ffe680" opacity=".55"/></g>
+
+<rect x="290" y="208" width="300" height="92" fill="#16324f"/><rect x="300" y="226" width="60" height="70" rx="10" fill="#33506f"/><rect x="455" y="226" width="60" height="70" rx="10" fill="#33506f"/>
+${porta(440, 590, 'pf')}${porta(290, 440, 'pt')}
+<rect x="768" y="226" width="24" height="18" rx="6" fill="#ffe680"/><rect x="110" y="226" width="16" height="18" rx="5" fill="#ff5a5a"/>
+${[230, 670].map(x => `<circle cx="${x}" cy="302" r="40" fill="#2b3644"/><circle cx="${x}" cy="302" r="17" fill="#c9d3de"/>`).join('')}
+<circle cx="440" cy="132" r="11" fill="#c9d3de" class="carL0"/><g class="carL"><circle cx="440" cy="132" r="34" fill="#ffd83d" opacity=".4"/><circle cx="440" cy="132" r="13" fill="#ffd83d"/></g>
+
+<g transform="translate(0,0)">${bit(555, 50, '', 0)}${bit(555, 50, 'car1', 1)}${bit(325, 50, '', 0)}${bit(325, 50, 'car2', 1)}${bit(440, 50, 'carL0', 0)}${bit(440, 50, 'carL', 1)}</g>
+${[[365, 'porta de trás'], [440, 'luz'], [515, 'porta da frente']].map(([x, r], k) => `<text x="${x + (k - 1) * 40}" y="96" text-anchor="middle" style="font:800 14px var(--ui);fill:#52749b">${r}</text>`).join('')}
+<text x="450" y="362" text-anchor="middle" class="mrot carL0" style="font-size:24px;fill:#fff">portas fechadas: luz apagada</text><text x="450" y="362" text-anchor="middle" class="mrot car1" style="font-size:24px;fill:#ffd83d">abriu a porta da FRENTE: acende!</text><text x="450" y="362" text-anchor="middle" class="mrot car2" style="font-size:24px;fill:#ffd83d">abriu a porta de TRÁS: acende!</text>`;
+  },
   carroOr: () => cadeia([['porta do motorista', 1], ['porta do passageiro', 0]], ['OR', COR.or, 'or'], ['luz acesa', 1]),
   escadaXor: () => cadeia([['interruptor de baixo', 1], ['interruptor de cima', 0]], ['XOR', COR.xor, 'xor'], ['luz da escada', 1]),
   oiNumero: () => ladrilho(220, 190, 'o', '#fff', '#2f80ed', 110) + `<path d="M290,190 H430" stroke="#9fb6cc" stroke-width="6"/><path d="M430,190 l-14,-9 v18z" fill="#9fb6cc"/>` + ladrilho(560, 190, '111', '#fff1dd', '#d97a00', 120).replace('font:900 66px', 'font:900 50px') + `<text x="560" y="300" text-anchor="middle" class="mrot">lembra? o "o" é o número 111</text>`,
@@ -451,6 +504,81 @@ function desenharZoom(nome, legenda, i, n, foco, cls = '') {
   return `<svg viewBox="0 0 900 ${H}" class="mcirc mzoom" role="img" aria-label="${legenda.replace(/<[^>]+>/g, '')}">${c}</svg>`;
 }
 
+// ---------- conta passo a passo: uma coluna por vez, da direita para a esquerda ----------
+// cada coluna: o aluno escolhe "fica 0/1" e se "vai um" (soma) ou "pede um" (subtração)
+function colunaConta(t, j, vemDaDireita) {
+  const n = t.n, B = t.base || 2, dig = (v) => (j === 0 ? 0 : Math.floor(v / B ** (n - j)) % B), a = dig(t.a), b = dig(t.b);
+  if (t.sinal === '-') { const d = a - b - vemDaDireita; return { a, b, cin: vemDaDireita, total: d, fica: (d + B) % B, vai: d < 0 ? 1 : 0 }; }
+  const s = a + b + vemDaDireita; return { a, b, cin: vemDaDireita, total: s, fica: s % B, vai: s >= B ? 1 : 0 };
+}
+function desenharContaPasso(t, st) {
+  const menos = t.sinal === '-', n = t.n, off = menos ? 1 : 0, X0 = 330 - off * 110, xDe = j => X0 + j * 110, xb = xDe(n) + 110, W = xb + 380;
+  const B = t.base || 2, bitDe = (v, j) => Math.floor(v / B ** (n - j)) % B, fim = st.j < off;
+  const num = (x, y, v, cor = '#103765') => `<text x="${x}" y="${y + 26}" text-anchor="middle" style="font:900 76px var(--ui);fill:${cor}">${v}</text>`;
+  const casa = j => (B === 10 ? ['', 'unidades', 'dezenas', 'centenas'][n - j + 1] || '' : 2 ** (n - j));
+  const zx0 = 20, zx1 = xDe(n) + 62, pil = (x, y, tipo, txt) => { const w = txt.length * 10 + 26; return `<rect x="${x - w / 2}" y="${y - 14}" width="${w}" height="28" rx="14" fill="${ZONA[tipo].cor}"/><text x="${x}" y="${y + 6}" text-anchor="middle" style="font:900 16px var(--ui);fill:#fff;letter-spacing:.06em">${txt}</text>`; };
+  let c = `<rect x="${zx0}" y="112" width="${zx1 - zx0}" height="146" rx="16" fill="${ZONA.entrada.fundo}" stroke="${ZONA.entrada.cor}" stroke-opacity=".4" stroke-dasharray="6 5"/><rect x="${zx0}" y="270" width="${zx1 - zx0}" height="160" rx="16" fill="${ZONA.saida.fundo}" stroke="${ZONA.saida.cor}" stroke-opacity=".4" stroke-dasharray="6 5"/>` +
+    pil(95, 150, 'entrada', 'ENTRADA') + `<text x="95" y="184" text-anchor="middle" style="font:800 15px var(--ui);fill:#2f80ed">os números</text>` +
+    pil(95, 330, 'saida', 'SAÍDA') + `<text x="95" y="364" text-anchor="middle" style="font:800 15px var(--ui);fill:#148a32">o resultado</text>` +
+    `<text x="20" y="28" style="font:900 20px var(--ui);fill:${B === 10 ? '#103765' : '#d97a00'}">${B === 10 ? 'SOMA DECIMAL' : menos ? 'SUBTRAÇÃO BINÁRIA' : 'SOMA BINÁRIA'}</text><text x="20" y="52" style="font:800 15px var(--ui);fill:#52749b">${B === 10 ? 'a da escola: casas de 0 a 9' : 'casas só com 0 ou 1'}</text>`;
+  if (!fim) c += `<rect x="${xDe(st.j) - 54}" y="${t.pesos ? 8 : 48}" width="108" height="${t.pesos ? 420 : 380}" rx="22" fill="#fff4c2" stroke="#ffcc13" stroke-width="4" stroke-dasharray="10 7" class="colvez"/>`;
+  for (let j = off; j <= n; j++) {
+    const x = xDe(j), feito = j > st.j, vez = j === st.j;
+    if (t.pesos && (B === 2 || j > 0)) c += `<text x="${x}" y="36" text-anchor="middle" class="mrot" style="font-size:${B === 10 ? 18 : 22}px;fill:#d97a00">${casa(j)}</text>`;
+    if (st.vai[j]) c += `<g class="vaium"><circle cx="${x}" cy="82" r="24" fill="#ff8a00"/><text x="${x}" y="${menos ? 90 : 91}" text-anchor="middle" style="font:900 ${menos ? 20 : 26}px var(--ui);fill:#fff">${menos ? '−1' : '1'}</text></g>`;
+    const zeroEsq = v => B === 10 && j < n && Math.floor(v / B ** (n - j)) === 0;
+    if (j > 0) c += B === 10 ? (zeroEsq(t.a) ? '' : num(x, 148, bitDe(t.a, j))) + (zeroEsq(t.b) ? '' : num(x, 222, bitDe(t.b, j))) : em(x, 148, 0.72, bitQ(bitDe(t.a, j))) + em(x, 222, 0.72, bitQ(bitDe(t.b, j)));
+    const v = st.res[j - off];
+    if ((feito || (fim && v !== null)) && B === 10) c += (j === 0 && !v ? '' : num(x, 330, v, '#d97a00'));
+    else if (feito || (fim && v !== null)) c += lampada(x, 322, v, 0.82) + em(x, 394, 0.55, bitQ(v));
+    else if (vez) c += `<text x="${x}" y="368" text-anchor="middle" class="mpergunta colq" style="font-size:72px">?</text>`;
+    else c += `<rect x="${x - 30}" y="300" width="60" height="70" rx="14" fill="none" stroke="#c9d6e3" stroke-width="3" stroke-dasharray="6 6"/>`;
+  }
+  const xs = xDe(off);
+  if (st.vai.some(Boolean)) c += `<text x="${xs - 70}" y="88" text-anchor="middle" style="font:900 17px var(--ui);fill:#ff8a00">${menos ? 'pediu' : 'vai um'}</text>`;
+  c += `<text x="${xs - 80}" y="236" text-anchor="middle" style="font:900 52px var(--ui);fill:#103765">${menos ? '−' : '+'}</text><path d="M${xs - 110},262 H${xDe(n) + 55}" stroke="#103765" stroke-width="5" stroke-linecap="round"/>`;
+  // balão que explica a coluna da vez
+  const linhas = [];
+  if (fim) {
+    const tot = st.res.reduce((s, v, i) => s + v * B ** (st.res.length - 1 - i), 0);
+    linhas.push(['Pronto!', '#148a32', 30], [`${t.a} ${menos ? '−' : '+'} ${t.b} = ${tot}`, '#103765', 34]);
+    if (B === 2) linhas.push([`(${st.res.join('')} em binário)`, '#52749b', 20]);
+  } else {
+    const col = colunaConta(t, st.j, st.vai[st.j] || 0), aj = st.erroCol ? 3 : t.ajuda;
+    if (st.j === 0) linhas.push(['Sobrou o vai-um.', '#103765', 24], ['Ele desce aqui.', '#52749b', 22]);
+    else {
+      if (t.decimal) linhas.push([t.decimal, '#8b4fd8', 20]);
+      linhas.push(['coluna amarela:', '#d97a00', 20]);
+      if (aj >= 1) linhas.push([`${col.a} ${menos ? '−' : '+'} ${col.b}${col.cin ? (menos ? ' − 1' : ' + 1') : ''}${aj >= 2 ? (menos && col.total < 0 ? ' não dá' : ` = ${col.total}`) : ''}`, '#103765', 34]);
+      if (aj >= 1 && col.cin) linhas.push([menos ? '(o −1 é o que ela emprestou)' : '(o + 1 é o vai-um)', '#ff8a00', 18]);
+      if (aj >= 2 && !menos && col.total >= B) linhas.push(B === 2 ? [`${col.total} em binário é ${col.total.toString(2)}`, '#52749b', 22] : [`${col.total} não cabe numa casa`, '#52749b', 22]);
+      if (aj >= 2 && menos && col.total < 0) linhas.push(['pede 1 para a esquerda:', '#52749b', 20], [`o ${col.a} vira ${col.a + 2}`, '#52749b', 22]);
+      if (aj >= 3) linhas.push([`fica ${col.fica}${col.vai ? (menos ? ' e pede 1' : ' e vai 1') : ''}`, '#148a32', 28]);
+      if (aj === 0) linhas.push(['Quanto fica?', '#103765', 28]);
+    }
+  }
+  const hb = 60 + linhas.reduce((s, l) => s + l[2] + 18, 0), yb = 230 - hb / 2;
+  c += `<g class="cbalao"><path d="M${xb},${yb + hb / 2 - 16} l-26,16 l26,16z" fill="${ZONA.regra.fundo}" stroke="${ZONA.regra.cor}" stroke-width="3"/><rect x="${xb}" y="${yb}" width="350" height="${hb}" rx="22" fill="${ZONA.regra.fundo}" stroke="${ZONA.regra.cor}" stroke-width="3"/><rect x="${xb + 3}" y="${yb + hb / 2 - 14}" width="6" height="28" fill="${ZONA.regra.fundo}"/>` + pil(xb + 175, yb, 'regra', fim ? 'RESULTADO' : 'REGRA da coluna');
+  let y = yb + 30;
+  linhas.forEach(([tx, cor, tam]) => { y += tam + 6; c += `<text x="${xb + 175}" y="${y}" text-anchor="middle" style="font:900 ${tam}px var(--ui);fill:${cor}">${tx}</text>`; y += 12; });
+  c += `</g>`;
+  return `<svg viewBox="0 0 ${W} 440" class="mlamp mconta cpasso" role="img" aria-label="Conta em binário, uma coluna por vez">${c}</svg>`;
+}
+function botoesConta(t, st) {
+  if (st.j < (t.sinal === '-' ? 1 : 0)) return '';
+  const menos = t.sinal === '-', B = t.base || 2;
+  let ops;
+  if (st.j === 0) ops = [[0, 0], [1, 0]];
+  else if (B === 2) ops = [[0, 0], [1, 0], [0, 1], [1, 1]];
+  else {
+    // base 10: a certa, a armadilha "fica o número inteiro", e uma vizinha
+    const col = colunaConta(t, st.j, st.vai[st.j] || 0), certa = [col.fica, col.vai];
+    const outras = col.vai ? [[col.total, 0], [col.fica, 0], [(col.fica + 1) % 10, 1]] : [[(col.fica + 1) % 10, 0], [col.fica, 1], [Math.max(0, col.fica - 1) === col.fica ? col.fica + 2 : col.fica - 1, 0]];
+    ops = [certa, ...outras.filter(o => !(o[0] === certa[0] && o[1] === certa[1]))].slice(0, 3).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  }
+  const cls = f => (B === 2 ? `b${f}` : 'bd');
+  return `<div class="pops pcol">${ops.map(([f, v]) => `<button class="pop pcolbt" data-f="${f}" data-v="${v}"><span class="pcfica">${B === 2 ? `<i class="${cls(f)}">${f}</i>` : ''}fica ${f}</span>${v ? `<span class="pcvai"><i>${menos ? '−1' : '1'}</i>${menos ? 'pede 1' : 'vai 1'}</span>` : ''}</button>`).join('')}</div>`;
+}
 // ---------- cenas dos módulos novos (contas, hexa, NAND/NOR) ----------
 const digito = (x, y, t, cor = '#103765', tam = 92) => `<text x="${x}" y="${y}" text-anchor="middle" style="font:900 ${tam}px var(--ui);fill:${cor}">${t}</text>`;
 Object.assign(CAMADA, {
@@ -541,6 +669,7 @@ function figPorta(tipo, a, b, oculta) {
     ${fio('M335,100 H450', sai)}${sai !== null ? em(495, 96, 1.1, ledArte(sai)) : `<text x="495" y="112" text-anchor="middle" class="mpergunta" style="font-size:48px">?</text>`}</svg>`;
 }
 function figura(nome) {
+  if (/^cena-/.test(nome) && CAMADA[nome.slice(5)]) return `<svg viewBox="0 0 900 380" class="mcena">${CAMADA[nome.slice(5)]()}</svg>`;
   const m = /^p-(and|or|xor|nand|nor|xnor)(?:-(\d)(\d)(q?))?$/.exec(nome);
   const lb = /^b-([01]+)(p?)(s?)$/.exec(nome);
   const lg = /^g([34])-([01]+)(p?)(s?)$/.exec(nome);
@@ -734,6 +863,24 @@ Object.assign(CENAS, {
   quadro: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.quadro()}</svg>`,
 });
 
+// ---------- cenas do módulo 10 (registradores) ----------
+Object.assign(CAMADA, {
+  foto: () => `<rect width="900" height="380" fill="#e8eef6"/><g transform="translate(260,190)"><rect x="-120" y="-80" width="240" height="160" rx="22" fill="#263445"/><circle r="56" fill="#52749b"/><circle r="38" fill="#1d2b4a"/><rect x="60" y="-110" width="50" height="30" rx="8" fill="#263445"/><circle cx="-80" cy="-55" r="10" fill="#ffcc13"><animate attributeName="opacity" values="0;1;0" dur="1.2s" begin="0.6s" fill="freeze"/></circle></g>` +
+    `<path d="M400,190 H470" stroke="#9fb6cc" stroke-width="6"/><path d="M478,190 l-14,-9 v18z" fill="#9fb6cc"/><g transform="translate(640,190) rotate(4)"><rect x="-110" y="-110" width="220" height="220" fill="#fff" stroke="#c9d6e3" stroke-width="4"/><rect x="-95" y="-95" width="190" height="160" fill="#bfe3ff"/><circle cx="0" cy="-20" r="26" fill="#ffcf9e"/><rect x="-30" y="8" width="60" height="57" rx="20" fill="#e2467f"/><text y="95" text-anchor="middle" style="font:800 18px var(--ui);fill:#52749b">o instante do clique</text></g>`,
+  armario: () => `<rect width="900" height="380" fill="#fff8ec"/><rect x="250" y="40" width="400" height="300" rx="14" fill="#c98d5f"/>${[0, 1, 2, 3].map(k => `<rect x="${270 + k * 95}" y="70" width="80" height="240" rx="10" fill="#a0522d"/><circle cx="${310 + k * 95}" cy="110" r="8" fill="#ffcc13"/>${em(310 + k * 95, 220, 0.75, bitQ([1, 0, 1, 0][k]))}`).join('')}<text x="450" y="370" text-anchor="middle" class="mrot">4 gavetas = 4 bits</text>`,
+  filaAnda: () => `<rect width="900" height="380" fill="#e1f9e9"/><rect x="0" y="300" width="900" height="80" fill="#9fd8b0"/>` + [0, 1, 2, 3].map(k => `<g><animateTransform attributeName="transform" type="translate" values="0,0;150,0" dur="1s" begin="0.8s" fill="freeze"/>${crianca(150 + k * 150, 250, ['#2f80ed', '#e2467f', '#1fa463', '#8b4fd8'][k], ['#ffcf9e', '#c98d5f', '#f2c4a0', '#8d5a3b'][k])}</g>`).join('') +
+    [0, 1, 2, 3, 4].map(k => `<rect x="${110 + k * 150}" y="320" width="80" height="12" rx="6" fill="#52749b"/>`).join('') + `<text x="720" y="70" style="font:900 26px var(--ui);fill:#d97a00">PIII!</text>`,
+  letreiro: () => `<rect width="900" height="380" fill="#1d2b4a"/><rect x="150" y="120" width="600" height="140" rx="16" fill="#263445" stroke="#52749b" stroke-width="6"/>` + Array.from({ length: 8 }, (_, k) => `<circle cx="${210 + k * 68}" cy="190" r="22" fill="#3a2626"><animate attributeName="fill" values="#3a2626;#ffcc13;#3a2626" dur="2.4s" begin="${k * 0.3}s" repeatCount="indefinite"/></circle>`).join('') + `<text x="450" y="80" text-anchor="middle" style="font:900 30px var(--ui);fill:#ffcc13">LOJA ABERTA</text>`,
+  salvar: () => `<rect width="900" height="380" fill="#f1ecfb"/><rect x="200" y="50" width="500" height="280" rx="22" fill="#263445"/><text x="450" y="120" text-anchor="middle" style="font:900 32px var(--ui);fill:#cfe2f3">FASE 3 COMPLETA!</text>` +
+    `<g transform="translate(450,220)"><rect x="-110" y="-36" width="220" height="72" rx="18" fill="#1fa463"/><text y="12" text-anchor="middle" style="font:900 30px var(--ui);fill:#fff">SALVAR</text></g><text x="450" y="300" text-anchor="middle" style="font:800 18px var(--ui);fill:#9fb6cc">só guarda quando você aperta</text>`,
+});
+Object.assign(CENAS, {
+  foto: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.foto()}</svg>`,
+  armario: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.armario()}</svg>`,
+  letreiro: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.letreiro()}</svg>`,
+  salvar: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.salvar()}</svg>`,
+});
+
 // ---------- tocador de fase ----------
 let estado = null, relogio = null;
 function abrirFase(uid, fi) {
@@ -756,7 +903,7 @@ function tela() {
   clearInterval(relogio); relogio = null;
   estado.lamp = t.bits ? Array(t.bits).fill(0) : null; estado.mem = { dado: 0, q: 0, n: 0, pulsos: 0, auto: false, ...(t.inicio && typeof t.inicio === 'object' ? t.inicio : {}) };
   if (t.tipo === 'chat') [[600, 'tecla'], [1300, 'tecla'], [1900, 'brilho']].forEach(([ms, som]) => setTimeout(() => { if (estado && estado.t === t && !estado.enviado) tocar(som); }, ms));
-  estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
+  estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'reg') { const i = t.inicio || {}; estado.reg = { d: [...(i.d || '0'.repeat(t.n))].map(Number), q: [...(i.q || '0'.repeat(t.n))].map(Number), load: i.load || 0, ent: i.ent || 0, hist: [], pulsos: 0, bate: false }; estado.solK = 0; } if (t.tipo === 'conta' && t.passo) estado.cp = { j: t.n, vai: [], res: Array(t.bits).fill(null), erroCol: false }; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
   render();
 }
 // tabela verdade: 2 ou 3 entradas, linhas na ordem da contagem binária
@@ -783,26 +930,29 @@ function render() {
     const chs = estado.circ.nos.filter(n => n.tipo === 'chave' && !n.fixa), ch = chs.find(n => n.id === t.mao) || chs[0];
     const mao = (t.mao && estado.mexeu === 0) || estado.dica ? maoEm(ch.x + 10, ch.y + 20) : '';
     corpo = instr(t.instr) + `<div class="ppalco">${desenharCirc(estado.circ, { clicavel: true, zona: t.zona, mao })}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${chs.every(n => n.botao) ? (toqueTela ? 'Toque nos botões' : `Clique nos botões ou aperte ${chs.map((_, k) => kbd(k + 1)).join(' ')}`) : toqueTela ? 'Toque na chave' : chs.length > 1 ? `Clique nas chaves ou aperte ${chs.map((_, k) => kbd(k + 1)).join(' ')}` : `Clique na chave ou aperte ${kbd('Espaço')}`}</span>`);
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${chs.every(n => n.botao) ? (toqueTela ? 'Toque nos botões' : 'Clique nos botões') : toqueTela ? 'Toque na chave' : chs.length > 1 ? 'Clique nas chaves' : `Clique na chave ou aperte ${kbd('Espaço')}`}</span>`);
   } else if (t.tipo === 'escolha') {
     corpo = instr(t.instr) + `<div class="ppalco plado">${estado.circ ? `<div class="pmini">${desenharCirc(estado.circ, { esconde: t.esconde })}</div>` : t.figura ? `<div class="pmini">${figura(t.figura)}</div>` : ''}<div class="pops">${t.ops.map(([rot, fig], k) =>
-      `<button class="pop${estado.sel === k ? ' sel' : ''}" data-k="${k}">${fig !== 'txt' ? `<span class="popfig">${figura(fig)}</span>` : ''}<b>${rot}</b>${toqueTela ? '' : kbd(k + 1)}</button>`).join('')}</div></div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque numa resposta' : `Clique ou aperte ${t.ops.map((_, k) => kbd(k + 1)).join(' ')}`}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
+      `<button class="pop${estado.sel === k ? ' sel' : ''}" data-k="${k}">${fig !== 'txt' ? `<span class="popfig">${figura(fig)}</span>` : ''}<b>${rot}</b></button>`).join('')}</div></div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque numa resposta' : 'Clique numa resposta'}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
   } else if (t.tipo === 'simnao') {
     corpo = instr(t.instr) + `<div class="ppalco plado"><div class="pmini">${desenharCirc(estado.circ, { zona: t.zona, esconde: t.esconde })}</div><div class="pops col">${[['SIM', '↑', true], ['NÃO', '↓', false]].map(([rot, k, v]) =>
-      `<button class="pop sn${estado.sel === v ? ' sel' : ''}" data-v="${v}"><b>${rot}</b>${toqueTela ? '' : kbd(k)}</button>`).join('')}</div></div>`;
+      `<button class="pop sn${estado.sel === v ? ' sel' : ''}" data-v="${v}"><b>${rot}</b></button>`).join('')}</div></div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque em SIM ou NÃO' : `Aperte ${kbd('↑')} para SIM ou ${kbd('↓')} para NÃO`}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
   } else if (t.tipo === 'lampadas') {
     corpo = instr(t.instr) + `<div class="ppalco">${desenharLamp(estado.lamp, { pesos: t.pesos, soma: t.soma, grupo: t.grupo, cor: t.grupo === 3 ? '#148a32' : undefined, clicavel: !estado.resp })}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nas lâmpadas' : `Clique nas lâmpadas ou aperte ${estado.lamp.map((_, k) => kbd(k + 1)).join(' ')}`}</span>` + botaoP('VERIFICAR'));
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nas lâmpadas' : 'Clique nas lâmpadas'}</span>` + botaoP('VERIFICAR'));
+  } else if (t.tipo === 'conta' && t.passo) {
+    corpo = instr(estado.cp.j < (t.sinal === '-' ? 1 : 0) ? t.instr : estado.cp.erroCol ? 'Quase! Olhe o balão e tente de novo.' : t.instr) + `<div class="ppalco pcolwrap">${desenharContaPasso(t, estado.cp)}${estado.resp ? '' : botoesConta(t, estado.cp)}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} no que fica na coluna amarela</span><span class="pdica">comece pela DIREITA</span>`);
   } else if (t.tipo === 'conta') {
     corpo = instr(t.instr) + `<div class="ppalco">${desenharConta(t.a, t.b, t.n, estado.lamp, { sinal: t.sinal, pesos: t.pesos, vaium: t.vaium || estado.dica || estado.resp === 'ok', dec: t.dec, clicavel: !estado.resp })}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nas lâmpadas de baixo' : `Clique nas lâmpadas de baixo ou aperte ${estado.lamp.map((_, k) => kbd(k + 1)).join(' ')}`}</span>` + botaoP('VERIFICAR'));
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nas lâmpadas de baixo' : 'Clique nas lâmpadas de baixo'}</span>` + botaoP('VERIFICAR'));
   } else if (t.tipo === 'memo') {
     const et = t.etapas[estado.etapa] || t.etapas.at(-1);
     const mao = t.semMao || estado.resp || estado.bloqueio ? '' : et.acao === 'dado' ? 'dado' : 'pulso';
     corpo = instr(estado.resp ? 'Você descobriu!' : et.instr) + `<div class="ppalco">${desenharMemo(t.modo, estado.mem, { clicavel: !estado.resp, clock: t.clock, legenda: estado.legenda || '', mao })}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nas peças' : `${t.modo === 'dado' ? `${kbd('1')} muda o dado · ` : ''}${kbd('Espaço')} ${t.clock ? 'liga o clock' : 'dá um pulso'}`}</span><span class="pdica">etapa ${Math.min(estado.etapa + 1, t.etapas.length)} de ${t.etapas.length}</span>`);
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nas peças' : `Clique nas peças ou aperte ${kbd('Espaço')} para ${t.clock ? 'ligar o clock' : 'dar um pulso'}`}</span><span class="pdica">etapa ${Math.min(estado.etapa + 1, t.etapas.length)} de ${t.etapas.length}</span>`);
   } else if (t.tipo === 'chat') {
     corpo = instr(estado.enviado ? 'Enviado! Mas o que acontece por dentro?' : 'Mande "oi" para o seu amigo.') + `<div class="ppalco">${telaChat(estado.enviado)}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque no botão verde de enviar' : `Clique no botão de enviar ou aperte ${kbd('Enter')}`}</span>`);
@@ -816,10 +966,15 @@ function render() {
     const rot = t.rot || [...'ABC'.slice(0, n), 'sai'];
     corpo = instr(t.instr) + `<div class="ppalco plado"><div class="pmini">${figura(t.figura || 'p-' + t.porta)}</div><table class="ptab${n > 2 ? ' t3' : ''}" style="--c:${cor}"><thead><tr>${rot.map(r => `<th>${r}</th>`).join('')}</tr></thead><tbody>${linhas.map((ent, r) => {
       const dado = t.dadas && t.dadas.includes(r), v = dado ? sai(ent) : estado.tab[r];
-      return `<tr>${ent.map(x => `<td>${bitMini(x)}</td>`).join('')}<td>${dado ? bitMini(v) : `<button class="tcel${v === null ? ' vazia' : ''}" data-r="${r}" aria-label="Linha ${r + 1}">${v === null ? '?' : bitMini(v)}${toqueTela || v !== null ? '' : kbd(r + 1)}</button>`}</td></tr>`;
+      return `<tr>${ent.map(x => `<td>${bitMini(x)}</td>`).join('')}<td>${dado ? bitMini(v) : `<button class="tcel${v === null ? ' vazia' : ''}" data-r="${r}" aria-label="Linha ${r + 1}">${v === null ? '?' : bitMini(v)}</button>`}</td></tr>`;
     }).join('')}</tbody></table></div>`;
     const cheia = linhas.every((_, r) => (t.dadas && t.dadas.includes(r)) || estado.tab[r] !== null);
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque no ? para trocar entre 0 e 1' : `Clique no ? ou aperte ${linhas.map((_, k) => kbd(k + 1)).join(' ')}`}</span>` + botaoP('VERIFICAR', cheia ? '' : 'cinza', !cheia));
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque no ? para trocar entre 0 e 1' : 'Clique no ? para trocar entre 0 e 1'}</span>` + botaoP('VERIFICAR', cheia ? '' : 'cinza', !cheia));
+  } else if (t.tipo === 'reg') {
+    const st = estado.reg, x0 = t.n > 1 ? 450 - (t.n - 1) * 75 + 40 : 520;
+    const mao = t.mao && estado.mexeu === 0 ? (t.mao === 'p' ? maoEm(115, 280) : t.mao === 'e' ? maoEm(x0 - 150, 175) : t.mao === 'l' ? maoEm(115, 175) : maoEm(x0 + Number(t.mao.slice(1)) * 150 * (t.n > 1 ? 1 : 0), 66)) : '';
+    corpo = instr(t.instr) + `<div class="ppalco">${desenharReg(t, st, { clicavel: !estado.resp && !estado.bloqueio, mao })}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nos bits e no PULSO' : `Clique nos bits e no PULSO, ou aperte ${kbd('Espaço')} para o pulso`}</span>`);
   } else if (t.tipo === 'freq') {
     corpo = instr(t.instr) + `<div class="ppalco">${desenharFreq(estado.hz, { clicavel: !estado.resp })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque em mais rápido ou mais devagar' : `Clique nos botões ou aperte ${kbd('↑')} ${kbd('↓')}`}</span>` + botaoP('VERIFICAR'));
@@ -828,12 +983,12 @@ function render() {
     corpo = instr(t.instr) + `<div class="ppalco plado">${t.figura ? `<div class="pmini">${figura(t.figura)}</div>` : ''}<div class="pseg"><svg viewBox="-130 -150 260 300" class="mseg"><rect x="-120" y="-140" width="240" height="280" rx="24" fill="#1d1414"/>${desenharSeg(estado.resp === 'ok' ? certo : estado.seg, { clicavel: !estado.resp, letras: t.letras })}</svg></div></div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nos risquinhos' : `Clique nos risquinhos${t.letras ? ` ou aperte as letras ${kbd('a')}…${kbd('g')}` : ''}`}</span>` + botaoP('VERIFICAR', estado.seg.size ? '' : 'cinza', !estado.seg.size));
   } else if (t.tipo === 'calc') {
-    corpo = instr(t.instr) + `<div class="ppalco">${desenharCalc(t.n, estado.ca, estado.cb, { modo: t.modo, op: estado.op, semOp: t.semOp, clicavel: !estado.resp && !estado.bloqueio, teclas: !toqueTela && !estado.resp })}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nos bits de A e B' : `Clique nos bits de A e B ou aperte ${kbd('1')}…${kbd(String(2 * t.n))}`}${t.modo === 'ula' && !t.semOp ? ` · ${toqueTela ? 'toque' : `${kbd('Espaço')} ou clique`} em "o que fazer?"` : ''}</span>`);
+    corpo = instr(t.instr) + `<div class="ppalco">${desenharCalc(t.n, estado.ca, estado.cb, { modo: t.modo, op: estado.op, semOp: t.semOp, clicavel: !estado.resp && !estado.bloqueio, teclas: false })}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nos bits de A e B' : 'Clique nos bits de A e B'}${t.modo === 'ula' && !t.semOp ? ` · ${toqueTela ? 'toque' : `${kbd('Espaço')} ou clique`} em "o que fazer?"` : ''}</span>`);
   } else if (t.tipo === 'mapa') {
     const agr = t.modo === 'agrupar', pronto = agr ? estado.ksel.size > 0 : estado.kv.every(v => v !== null);
-    corpo = instr(t.instr) + `<div class="ppalco plado">${t.figura ? `<div class="pmini">${figura(t.figura)}</div>` : ''}<div class="pkmapa">${desenharMapa(t.n, estado.kv, { sel: estado.ksel, clicavel: !estado.resp, teclas: !toqueTela && !estado.resp, grupo: estado.resp === 'ok' && agr ? t.grupo : null })}</div></div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${agr ? `${toqueTela ? 'Toque' : 'Clique'} nas casas para juntar o grupo` : `${toqueTela ? 'Toque no ?' : 'Clique no ?'} para trocar entre 0 e 1`}${toqueTela ? '' : ` ou aperte ${celulasK(t.n).map((_, k) => kbd(k + 1)).join(' ')}`}</span>` + botaoP('VERIFICAR', pronto ? '' : 'cinza', !pronto));
+    corpo = instr(t.instr) + `<div class="ppalco plado">${t.figura ? `<div class="pmini">${figura(t.figura)}</div>` : ''}<div class="pkmapa">${desenharMapa(t.n, estado.kv, { sel: estado.ksel, clicavel: !estado.resp, teclas: false, grupo: estado.resp === 'ok' && agr ? t.grupo : null })}</div></div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${agr ? `${toqueTela ? 'Toque' : 'Clique'} nas casas para juntar o grupo` : `${toqueTela ? 'Toque no ?' : 'Clique no ?'} para trocar entre 0 e 1`}</span>` + botaoP('VERIFICAR', pronto ? '' : 'cinza', !pronto));
   } else if (t.tipo === 'montar') {
     const falta = t.alvoFios.find(al => !estado.circ.fios.some(f => casa(f, al)));
     let mao = '';
@@ -900,6 +1055,16 @@ function enviarChat() {
   estado.enviado = true; tocar('envia'); render();
   setTimeout(() => responder(true), 1100);
 }
+function escolherColuna(f, v) {
+  const t = estado.t, st = estado.cp; if (!st || estado.resp || estado.bloqueio) return;
+  const off = t.sinal === '-' ? 1 : 0, col = colunaConta(t, st.j, st.vai[st.j] || 0);
+  if (f !== col.fica || v !== col.vai) { tocar('erro'); estado.combo = 0; estado.primeira = false; st.erroCol = true; render(); const p = $('.ppalco'); p && p.classList.add('treme'); return; }
+  st.res[st.j - off] = f; if (col.vai) st.vai[st.j - 1] = 1; st.erroCol = false; st.j--; tocar(f ? 'liga' : 'desliga');
+  // a última coluna da soma: se não sobrou vai-um, ela fica 0 sozinha
+  if (!off && st.j === 0 && !st.vai[0]) { st.res[0] = 0; st.j--; }
+  if (st.j < off) { estado.bloqueio = true; render(); setTimeout(() => responder(true), 700); } else render();
+}
+window.__conta = () => { const t = estado.t, st = estado.cp, col = colunaConta(t, st.j, st.vai[st.j] || 0); return [col.fica, col.vai]; };
 function mexerLamp(i) {
   if (estado.resp || !estado.lamp || i >= estado.lamp.length) return;
   estado.lamp[i] = 1 - estado.lamp[i]; tocar(estado.lamp[i] ? 'liga' : 'desliga'); render();
@@ -923,6 +1088,19 @@ function acaoMemo(acao) {
   }
   render();
 }
+function acaoReg(a) {
+  const t = estado.t, st = estado.reg; if (estado.resp || estado.bloqueio) return;
+  if (a === 'p') {
+    if (t.modo === 'desloca') st.q = [st.ent, ...st.q.slice(0, -1)];
+    else if (t.modo !== 'carga' || st.load) st.q = [...st.d];
+    st.pulsos++; st.hist.push(st.q.join('')); st.bate = true; tocar('tique'); setTimeout(() => { st.bate = false; if (estado && estado.reg === st) render(); }, 250);
+  } else if (a === 'e') { st.ent = 1 - st.ent; tocar(st.ent ? 'liga' : 'desliga'); }
+  else if (a === 'l') { st.load = 1 - st.load; tocar(st.load ? 'liga' : 'desliga'); }
+  else { const i = Number(a.slice(1)); if (i >= t.n) return; st.d[i] = 1 - st.d[i]; tocar(st.d[i] ? 'liga' : 'desliga'); }
+  estado.mexeu++;
+  if (t.alvo({ q: st.q.join(''), d: st.d.join(''), load: st.load, ent: st.ent, pulsos: st.pulsos, hist: st.hist, ultimo: a, n: numDe(st.q) })) { estado.bloqueio = true; render(); setTimeout(() => responder(true), 600); } else render();
+}
+window.__reg = () => estado.t.sol;
 function mexerHz(d) {
   if (estado.resp) return; const i = Math.max(0, Math.min(HZS.length - 1, HZS.indexOf(estado.hz) + d)); estado.hz = HZS[i]; tocar('tique'); render();
 }
@@ -985,9 +1163,14 @@ function ligarTela() {
   }));
   app.querySelectorAll('.pino').forEach(c => c.addEventListener('click', () => clicarPino(c.dataset.id, c.dataset.lado, Number(c.dataset.k || 0))));
   app.querySelectorAll('.enviar.clicavel').forEach(g => g.addEventListener('click', enviarChat));
+  app.querySelectorAll('.pcolbt').forEach(b => b.addEventListener('click', () => escolherColuna(Number(b.dataset.f), Number(b.dataset.v))));
   app.querySelectorAll('.lamp.clicavel').forEach(g => g.addEventListener('click', () => mexerLamp(Number(g.dataset.i))));
   app.querySelectorAll('.memo-dado.clicavel').forEach(g => g.addEventListener('click', () => acaoMemo('dado')));
   app.querySelectorAll('.memo-pulso.clicavel').forEach(g => g.addEventListener('click', () => acaoMemo(estado.t.clock ? 'clock' : 'pulso')));
+  app.querySelectorAll('.rpulso.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('p')));
+  app.querySelectorAll('.rd.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('d' + g.dataset.i)));
+  app.querySelectorAll('.rent.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('e')));
+  app.querySelectorAll('.rload.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('l')));
   app.querySelectorAll('.fbt.clicavel').forEach(g => g.addEventListener('click', () => mexerHz(Number(g.dataset.d))));
   app.querySelectorAll('.seg.clicavel').forEach(g => g.addEventListener('click', () => mexerSeg(g.dataset.s)));
   app.querySelectorAll('.cbit.clicavel').forEach(g => g.addEventListener('click', () => mexerCalc(g.dataset.r, Number(g.dataset.i))));
@@ -1023,6 +1206,7 @@ document.addEventListener('keydown', e => {
     else if (/^[1-9]$/.test(e.key) && chs[Number(e.key) - 1]) mexerChave(chs[Number(e.key) - 1].id);
   }
   if (t.tipo === 'tabela' && /^[1-8]$/.test(e.key) && Number(e.key) <= estado.tab.length) mexerCelula(Number(e.key) - 1);
+  if (t.tipo === 'reg') { if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); acaoReg('p'); } else if (t.modo === 'desloca' && e.key === '1') acaoReg('e'); else if (/^[1-8]$/.test(e.key)) acaoReg('d' + (Number(e.key) - 1)); else if (t.modo === 'carga' && (e.key === 'l' || e.key === 'L')) acaoReg('l'); }
   if (t.tipo === 'freq' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); mexerHz(e.key === 'ArrowUp' ? 1 : -1); }
   if (t.tipo === 'seg' && t.letras && /^[a-g]$/.test(e.key)) mexerSeg(e.key);
   if (t.tipo === 'calc') { if (/^[1-9]$/.test(e.key)) { const k = Number(e.key) - 1; k < t.n ? mexerCalc('a', k) : mexerCalc('b', k - t.n); } else if (t.modo === 'ula' && (e.key === ' ' || e.code === 'Space')) { e.preventDefault(); mexerCalc('op'); } }
