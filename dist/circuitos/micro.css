@@ -303,4 +303,4 @@ body.micro{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-
 @media (max-width:760px){.comcena.solta>.pcena{width:100%;max-width:none}.pritmo>.mcenario{width:100%}.fbts{gap:10px;width:100%}.fbts .fbt{flex:1;padding:16px 6px}.pmini>svg.ondaseg{width:86vw}.pop svg.ondaseg{width:60vw}.mleg{font-size:16px;min-height:52px;width:94%}.mleg.tem{padding:8px 14px;width:94%}}
 .comcena.solta:has(+.mleg)>.pcena{width:min(92vw,calc((100vh - 440px)*1.88))}@media (max-width:760px){.comcena.solta:has(+.mleg)>.pcena{width:100%}}
 @media (max-width:760px){.pmini>svg.msegfig[viewBox]:not(.dupla){width:auto;height:24vh;max-width:70vw}}
-@media (min-width:761px) and (max-height:800px){.pmini:has(+.pops .popfig)>svg.mcirc{max-height:36vh;width:auto}}
+@media (min-width:761px) and (max-height:800px){.pmini:has(+.pops .popfig)>svg.mcirc{height:36vh;width:calc(36vh*2.25)}}
