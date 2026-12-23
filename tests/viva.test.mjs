@@ -42,3 +42,16 @@ test('telas "traduz": todo símbolo certo está entre as opções', async () => 
     assert.equal(new Set(t.ops).size, t.ops.length);
   }
 });
+
+test('módulo 6: pedidos chamados de gêmeos dão a mesma resposta em todos os jeitos', async () => {
+  const L = await import('../dist/circuitos/licoes-simplificar.js');
+  let vistos = 0;
+  for (const u of [L.MODULO_GEMEOS, L.MODULO_REGRAS, L.MODULO_DEMORGAN]) for (const f of u.fases) for (const t of f.telas) {
+    const ped = t.cenaOp?.pedidos; if (!ped || ped.length < 2 || /Não são/.test(t.ok)) continue;
+    vistos++;
+    for (let r = 0; r < 2 ** t.n; r++) { const e = entsDe(r, t.n); assert.equal(ped[0].f(e), ped[1].f(e), `${u.id}: ${ped[0].e} e ${ped[1].e}`); assert.equal(ped[0].f(e), t.f(e)); }
+  }
+  assert.ok(vistos >= 8);
+  // no mapa, o grupo pedido é exatamente o conjunto de casas com 1
+  for (const f of L.MODULO_KARNAUGH.fases) for (const t of f.telas) if (t.modo === 'agrupar') assert.deepEqual([...t.grupo].sort((a, b) => a - b), Array.from({ length: 2 ** t.n }, (_, r) => r).filter(r => t.f(entsDe(r, t.n))));
+});

@@ -32,3 +32,43 @@ export function cenaCasa([p, n, b], sai, op = {}) {
   if (cao) c += `<g transform="translate(560,262)"><path d="M-54,40 V-20 L0,-62 L54,-20 V40z" fill="#c0763e"/><path d="M-64,-16 L0,-68 L64,-16" fill="none" stroke="#8a4b22" stroke-width="10" stroke-linejoin="round"/><path d="M-24,40 V6 a24,24 0 0 1 48,0 V40z" fill="#4a2c18"/></g>${sai === null ? `<circle cx="150" cy="262" r="34" fill="#fff"/>${tx(150, 276, '?', 40, '#148a32')}` : `<g transform="translate(${sai ? 130 : 520},${sai ? 306 : 322}) scale(${sai ? 1 : 0.88})">${cachorro(sai)}</g>`}`;
   return c;
 }
+
+// ---------- cantina: dois pedidos (o comprido e o curto) lado a lado ----------
+// entradas: [tem pão, tem suco, tem fruta]. op.pedidos: [{ e: 'P · P', f: ents => 0 ou 1, nome }]. op.saida: 'prato', 'bia' ou 'sino'
+const barra = s => String(s).replace(/~\(([^)]*)\)/g, '<tspan text-decoration="overline">$1</tspan>').replace(/~(\w)/g, '<tspan text-decoration="overline">$1</tspan>');
+const tamTexto = (s, larg, max) => Math.min(max, larg / (String(s).replace(/~/g, '').length * (/[A-Z]{2}|[a-z]/.test(s) ? 0.63 : 0.56)));
+const paoArte = '<path d="M-34,8 q0,-32 34,-32 q34,0 34,32z" fill="#e0a052"/><path d="M-20,-12 l8,-6 M0,-16 l8,-4 M16,-8 l7,-3" stroke="#fff0d0" stroke-width="4" stroke-linecap="round"/><rect x="-36" y="8" width="72" height="12" rx="6" fill="#c98138"/>';
+const sucoArte = '<path d="M-20,-26 h40 l-6,50 h-28z" fill="#ffb52e" stroke="#fff" stroke-width="3"/><rect x="-24" y="-32" width="48" height="8" rx="4" fill="#fff"/><path d="M4,-32 l10,-20 h12" stroke="#e2467f" stroke-width="5" fill="none" stroke-linecap="round"/>';
+const frutaArte = '<path d="M0,-18 q-30,-16 -30,14 q2,28 22,28 q8,-4 16,0 q20,0 22,-28 q0,-30 -30,-14z" fill="#e23b3b"/><path d="M0,-18 q0,-12 8,-18" stroke="#6b3a1e" stroke-width="5" fill="none"/><path d="M8,-30 q16,-10 22,2 q-14,8 -22,-2z" fill="#4bb35f"/>';
+const boloArte = '<path d="M-34,-6 L22,-30 L34,-6z" fill="#fff"/><rect x="-34" y="-6" width="68" height="28" rx="4" fill="#d98ab0"/><rect x="-34" y="6" width="68" height="6" fill="#fff"/><circle cx="20" cy="-34" r="7" fill="#e23b3b"/>';
+const lancheArte = '<path d="M-38,-4 q0,-30 38,-30 q38,0 38,30z" fill="#e0a052"/><path d="M-42,-4 q10,10 21,0 q10,10 21,0 q10,10 21,0 q10,10 21,0 v6 h-84z" fill="#4bb35f"/><rect x="-38" y="2" width="76" height="8" fill="#ffd34d"/><rect x="-38" y="10" width="76" height="13" rx="6" fill="#c98138"/>';
+const prato = (v, arte) => `<ellipse cx="0" cy="24" rx="54" ry="12" fill="#fff" stroke="#b9c7d5" stroke-width="3"/>${v === null ? tx(0, 14, '?', 46, '#148a32') : v ? `<g class="vpula">${arte || lancheArte}</g>` : '<ellipse cx="0" cy="22" rx="32" ry="6" fill="#e6edf4"/>'}`;
+const biaRosto = v => `<path d="M-36,8 q-6,-50 36,-50 q42,0 36,50z" fill="#2a1a14"/><circle cx="0" cy="-46" r="14" fill="#2a1a14"/><circle r="32" fill="#a9714b"/><path d="M-32,-4 q0,-30 32,-30 q32,0 32,30 q-32,-18 -64,0z" fill="#2a1a14"/><circle cx="-11" cy="3" r="4.5" fill="#263445"/><circle cx="11" cy="3" r="4.5" fill="#263445"/>${v === null ? '' : v ? '<path d="M-13,13 Q0,30 13,13z" fill="#fff" stroke="#263445" stroke-width="3"/>' : '<path d="M-12,22 Q0,10 12,22" fill="none" stroke="#263445" stroke-width="4" stroke-linecap="round"/>'}${v === null ? tx(46, 8, '?', 36, '#148a32') : ''}`;
+const sinoArte = v => `<g>${v ? '<animateTransform attributeName="transform" type="rotate" values="-14;14;-14" dur=".35s" repeatCount="indefinite"/>' : ''}<path d="M-28,14 q6,-6 6,-26 q0,-24 22,-24 q22,0 22,24 q0,20 6,26z" fill="${v ? '#ffcc13' : '#cfd8e2'}" stroke="${v ? '#d9a400' : '#93a1b0'}" stroke-width="3"/><circle cy="20" r="7" fill="${v ? '#d9a400' : '#93a1b0'}"/></g>${v === null ? tx(0, 8, '?', 30, '#148a32') : v ? '<path d="M-44,-22 q-10,14 0,28 M44,-22 q10,14 0,28" stroke="#ff8a00" stroke-width="5" fill="none" stroke-linecap="round"/>' : ''}`;
+const FALA_SAIDA = { prato: ['sem lanche', 'lanche!'], bia: ['recusa', 'aceita'], sino: ['quieto', 'toca!'] };
+
+export function cenaCantina(ents, sai, op = {}) {
+  const x0 = op.larga ? -140 : 0, W = op.larga ? 940 : 640, saida = op.saida || 'prato';
+  let c = `<rect x="${x0}" y="-140" width="${W}" height="620" fill="#fff3d6"/>`;
+  for (let x = x0; x < x0 + W; x += 80) c += `<rect x="${x}" y="-140" width="40" height="430" fill="#ffe9bd"/>`;
+  c += `<rect x="${x0}" y="286" width="${W}" height="200" fill="#a8683c"/><rect x="${x0}" y="278" width="${W}" height="18" fill="#c98d5f"/>`;
+  c += [0, 1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M${12 + k * 38},0 h38 v26 q-19,18 -38,0z" fill="${k % 2 ? '#fff' : '#e2467f'}"/>`).join('') + tx(164, 72, 'CANTINA', 26, '#a82a5c');
+  const usados = ents.map((v, k) => [v, k]).filter(([v]) => v !== null && v !== undefined), itens = [['pão', paoArte], ['suco', sucoArte], ['fruta', frutaArte]];
+  const total = usados.length + (op.sempre ? 1 : 0), larg = total > 2 ? 100 : 128, ini = 164 - (total - 1) * larg / 2;
+  usados.forEach(([v, k], j) => {
+    const x = ini + j * larg, [nome, arte] = itens[k];
+    c += parte(op, k, v ? `tem ${nome}` : `sem ${nome}`, `${alvo(x - 48, 150, 96, 162, op, k)}<path d="M${x - 44},238 h88 l-10,44 h-68z" fill="#d9a566" stroke="#a8683c" stroke-width="3"/><path d="M${x - 40},252 h80 M${x - 37},267 h74" stroke="#b9803f" stroke-width="3"/>${v ? `<g transform="translate(${x},214)">${arte}</g>` : `<path d="M${x - 26},200 L${x + 26},226 M${x + 26},200 L${x - 26},226" stroke="#9fb0c2" stroke-width="7" stroke-linecap="round"/>`}${etiqueta(x, 304, v ? `tem ${nome}` : `sem ${nome}`, v, total > 2 ? 13 : 15)}`);
+  });
+  if (op.sempre) { // a parte que nunca muda: uma placa ou o bolo
+    const { v, tipo } = op.sempre, x = ini + usados.length * larg;
+    c += tipo === 'placa' ? `<path d="M${x - 30},150 L${x},128 L${x + 30},150" fill="none" stroke="#5d6874" stroke-width="4"/><rect x="${x - 58}" y="150" width="116" height="60" rx="12" fill="${v ? '#1fa463' : '#c23a3a'}" stroke="#fff" stroke-width="4"/>${tx(x, 187, v ? 'ABERTA' : 'FECHADA', 22, '#fff')}` : `<ellipse cx="${x}" cy="272" rx="50" ry="10" fill="#fff"/>${v ? `<g transform="translate(${x},242)">${boloArte}</g>` : `<path d="M${x - 24},228 L${x + 24},256 M${x + 24},228 L${x - 24},256" stroke="#9fb0c2" stroke-width="7" stroke-linecap="round"/>`}`;
+    c += etiqueta(x, 304, `sempre ${v}`, v, 15);
+  }
+  const ped = op.pedidos || [], alt = ped.length > 1 ? 122 : 178, y0 = ped.length > 1 ? 14 : 62;
+  ped.forEach((p, j) => {
+    const y = y0 + j * (alt + 12), v = p.mostra === false || sai === null ? null : p.f ? p.f(ents) : sai, f = tamTexto(p.e, 158, 44);
+    c += `<g transform="translate(332,${y})"><rect width="296" height="${alt}" rx="16" fill="#fff" stroke="${j ? '#1fa463' : '#8b4fd8'}" stroke-width="4"/><path d="M176,12 V${alt - 12}" stroke="#d6e2ee" stroke-width="3" stroke-dasharray="7 6"/>${tx(88, 28, p.nome || 'pedido', tamTexto(p.nome || 'pedido', 166, 16), '#6b7c93')}<text x="88" y="${alt / 2 + 6 + f * 0.36}" text-anchor="middle" style="font:900 ${f}px var(--ui);fill:#5b2ea6">${barra(p.e)}</text><g transform="translate(236,${alt / 2 - 10})">${saida === 'bia' ? `<g transform="scale(.92)">${biaRosto(v)}</g>` : saida === 'sino' ? sinoArte(v) : prato(v, op.sempre?.tipo === 'bolo' && ents[0] === 0 ? boloArte : null)}</g>${v === null ? '' : etiqueta(236, alt - 20, FALA_SAIDA[saida][v], v, 15)}</g>`;
+  });
+  if (op.igual) c += `<circle cx="480" cy="142" r="22" fill="#ffcc13" stroke="#fff" stroke-width="4"/><path d="M470,137 h20 M470,148 h20" stroke="#103765" stroke-width="5" stroke-linecap="round"/>`;
+  return c;
+}
