@@ -72,3 +72,51 @@ export function cenaCantina(ents, sai, op = {}) {
   if (op.igual) c += `<circle cx="480" cy="142" r="22" fill="#ffcc13" stroke="#fff" stroke-width="4"/><path d="M470,137 h20 M470,148 h20" stroke="#103765" stroke-width="5" stroke-linecap="round"/>`;
   return c;
 }
+
+// ---------- cofre: cada casa guarda só uma moeda; duas de 1 viram uma de 2 e mudam de casa ----------
+const moeda = (v, r = 24) => `<circle r="${r}" fill="#ffd83d" stroke="#d9a400" stroke-width="4"/><circle r="${r - 7}" fill="none" stroke="#e9b82a" stroke-width="2"/>${tx(0, r * 0.36, v, r * 1.05, '#7a5600')}`;
+const semMoeda = r => `<circle r="${r}" fill="none" stroke="#9fb0c2" stroke-width="3" stroke-dasharray="6 6"/>`;
+const anaRosto = '<path d="M-36,-2 q0,-38 36,-38 q36,0 36,38 v36 q-8,8 -14,0 h-44 q-6,8 -14,0z" fill="#6b3a1e"/><circle r="31" fill="#f6c9a0"/><path d="M-31,-4 q2,-32 31,-32 q29,0 31,32 q-18,-2 -28,-16 q-10,14 -34,16z" fill="#6b3a1e"/><circle cx="-11" cy="3" r="4.5" fill="#263445"/><circle cx="11" cy="3" r="4.5" fill="#263445"/><path d="M-11,13 Q0,26 11,13z" fill="#fff" stroke="#263445" stroke-width="3"/>';
+const casaCofre = (x, y, valor, v, esconde, larg = 100) => `<g transform="translate(${x},${y})"><rect x="${-larg / 2}" y="-44" width="${larg}" height="88" rx="16" fill="#22384f" stroke="#7fa3c4" stroke-width="4"/>${esconde ? tx(0, 16, '?', 44, '#ffd83d') : v ? `<g class="vpula">${moeda(valor, larg > 80 ? 30 : 25)}</g>` : semMoeda(larg > 80 ? 26 : 22)}${etiqueta(0, 60, larg > 95 ? `casa do ${valor}` : `vale ${valor}`, null, larg > 95 ? 14 : 12)}</g>`;
+const fundoCofre = op => { const x0 = op.larga ? -140 : 0, W = op.larga ? 940 : 640; return `<rect x="${x0}" y="-140" width="${W}" height="620" fill="#dff3f5"/><path d="M${x0},300 H${x0 + W} V480 H${x0}z" fill="#b9dfe3"/>`; };
+const setaVai = (x1, x2, y, on = true) => `<g class="vaium"><path d="M${x1},${y} C${x1 - 6},${y - 40} ${x2 + 6},${y - 40} ${x2 + 2},${y - 6}" fill="none" stroke="#ff8a00" stroke-width="7" stroke-linecap="round"/><path d="M${x2},${y + 4} l-10,-15 h22z" fill="#ff8a00"/>${etiqueta((x1 + x2) / 2, y - 36, 'vai 1', on ? 1 : null, 14)}</g>`;
+
+// entradas: [moeda da Ana, moeda da Bia, moeda que vem da direita]
+export function cenaCofre([a, b, vem], sai, op = {}) {
+  const tres = vem !== null && vem !== undefined, s = (a || 0) + (b || 0) + (vem || 0), esc = sai === null, cx = tres ? 372 : 440;
+  let c = fundoCofre(op);
+  [[a, anaRosto, 'Ana', 74], [b, biaRosto(1), 'Bia', 190]].forEach(([v, r, nome, x], k) => {
+    c += parte(op, k, v ? `${nome} põe uma moeda` : `${nome} sem moeda`, `${alvo(x - 52, 66, 104, 238, op, k)}<g transform="translate(${x},218)">${r}</g><g transform="translate(${x},122)">${op.leia ? tx(0, 14, '?', 40, '#2f4d6b') : v ? moeda(1, 30) : semMoeda(28)}</g>${etiqueta(x, 284, op.leia ? nome : `${nome}: ${v}`, op.leia ? null : v, 16)}`);
+  });
+  if (tres) c += parte(op, 2, vem ? 'vem uma moeda' : 'não vem moeda', `${alvo(530, 100, 104, 204, op, 2)}<path d="M622,184 H560" stroke="${vem ? '#ff8a00' : '#9fb0c2'}" stroke-width="7" stroke-linecap="round"/><path d="M544,184 l18,-11 v22z" fill="${vem ? '#ff8a00' : '#9fb0c2'}"/><g transform="translate(590,146)">${op.leia ? tx(0, 12, "?", 34, "#2f4d6b") : vem ? moeda(1, 26) : semMoeda(24)}</g>${op.leia ? etiqueta(582, 284, "vem") : etiqueta(582, 284, `vem: ${vem}`, vem, 16)}`);
+  c += `<rect x="${cx - 128}" y="110" width="256" height="172" rx="26" fill="#48698a" stroke="#2f4d6b" stroke-width="6"/><circle cx="${cx - 104}" cy="272" r="0"/>${casaCofre(cx - 58, 180, 2, s >= 2, esc)}${casaCofre(cx + 58, 180, 1, s % 2, esc)}`;
+  if (!esc && !op.leia && s >= 2) c += setaVai(cx + 56, cx - 56, 112);
+  else c += tx(cx, 84, 'COFRE', 24, '#2f4d6b');
+  if (!esc && !op.leia) c += `<rect x="${cx - 86}" y="294" width="172" height="38" rx="19" fill="#fff"/>${tx(cx, 321, `${s} = ${s >> 1}${s % 2}`, 24, '#d97a00')}`;
+  return c;
+}
+// cofre de 4 casas (e a quinta, do 16): op.A e op.B são listas de bits, da casa do 8 para a do 1
+export function cenaCofre4(_, __, op = {}) {
+  const { A, B, esconde } = op, n = A.length, xs = Array.from({ length: n + 1 }, (_, j) => 156 + j * (404 / n)), larg = 404 / n - 12;
+  const vai = Array(n + 1).fill(0); for (let j = n - 1; j >= 0; j--) vai[j] = (A[j] + B[j] + vai[j + 1]) >> 1;
+  const num = l => l.reduce((t, v) => t * 2 + v, 0), r = num(A) + num(B);
+  let c = fundoCofre(op);
+  [[A, 'Ana', 46, anaRosto], [B, 'Bia', 122, biaRosto(1)]].forEach(([l, nome, y, rosto]) => { c += `<g transform="translate(44,${y}) scale(.62)">${rosto}</g>${op.semNum ? '' : tx(98, y + 9, num(l), 28)}` + l.map((v, j) => `<g transform="translate(${xs[j + 1]},${y})">${v ? moeda(2 ** (n - 1 - j), 25) : semMoeda(20)}</g>`).join(''); });
+  c += `<rect x="${xs[0] - larg / 2 - 12}" y="196" width="${xs[n] - xs[0] + larg + 24}" height="124" rx="24" fill="#48698a" stroke="#2f4d6b" stroke-width="6"/>${tx(54, 246, 'cofre', 18, '#2f4d6b')}${tx(54, 280, esconde ? '?' : r, 36, '#d97a00')}`;
+  xs.forEach((x, j) => { c += casaCofre(x, 248, 2 ** (n - j), (r >> (n - j)) & 1, esconde, larg); });
+  if (!esconde) for (let j = 0; j < n; j++) if (vai[j]) c += `<g class="vaium"><path d="M${xs[j + 1]},196 Q${(xs[j] + xs[j + 1]) / 2},164 ${xs[j] + 6},190" fill="none" stroke="#ff8a00" stroke-width="6" stroke-linecap="round"/><path d="M${xs[j]},200 l-6,-15 l18,3z" fill="#ff8a00"/></g>`;
+  return c;
+}
+// placar do jogo: a mesma dupla de números pode ser somada (gols no total) ou comparada (quem ganhou)
+export function cenaPlacar(_, __, op = {}) {
+  const { a, b, ordem, esconde } = op, x0 = op.larga ? -140 : 0, W = op.larga ? 940 : 640, comp = ordem === 1, ganhou = v => comp && !esconde && v;
+  let c = `<rect x="${x0}" y="-140" width="${W}" height="620" fill="#9fd8ff"/><rect x="${x0}" y="230" width="${W}" height="260" fill="#5dbb63"/>`;
+  for (let x = x0; x < x0 + W; x += 120) c += `<rect x="${x}" y="230" width="60" height="260" fill="#54ad5a"/>`;
+  c += `<path d="M150,250 V330 M490,250 V330" stroke="#5d6874" stroke-width="16"/><rect x="70" y="22" width="500" height="236" rx="24" fill="#22384f" stroke="#0f2236" stroke-width="6"/>`;
+  [[a, 'TIME A', 190, '#e2467f', a > b], [b, 'TIME B', 450, '#8b4fd8', b > a]].forEach(([v, nome, x, cor, w]) => {
+    c += `<g transform="translate(${x},62)"><rect x="-70" y="-20" width="140" height="38" rx="12" fill="${cor}"/>${tx(0, 9, nome, 24, '#fff')}</g><rect x="${x - 58}" y="92" width="116" height="92" rx="14" fill="#0b1826"/>${tx(x, 162, v, 68, '#ffd83d')}`;
+    if (ganhou(w)) c += `<g class="vpula" transform="translate(${x + (x < 300 ? -84 : 84)},120)"><path d="M-26,-26 h52 q0,40 -26,44 q-26,-4 -26,-44z" fill="#ffcc13" stroke="#d9a400" stroke-width="4"/><path d="M0,18 v16 M-16,38 h32" stroke="#d9a400" stroke-width="8" stroke-linecap="round"/></g>`;
+  });
+  c += tx(320, 158, '×', 46, '#cfe2f3') + `<rect x="130" y="198" width="380" height="46" rx="14" fill="${comp ? '#8b4fd8' : '#0097a7'}"/>${tx(320, 230, esconde ? '?' : comp ? (a > b ? 'A GANHOU' : a < b ? 'B GANHOU' : 'EMPATE') : `TOTAL DE GOLS: ${a + b}`, 28, '#fff')}`;
+  return c;
+}

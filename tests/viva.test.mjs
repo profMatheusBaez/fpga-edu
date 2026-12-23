@@ -55,3 +55,14 @@ test('módulo 6: pedidos chamados de gêmeos dão a mesma resposta em todos os j
   // no mapa, o grupo pedido é exatamente o conjunto de casas com 1
   for (const f of L.MODULO_KARNAUGH.fases) for (const t of f.telas) if (t.modo === 'agrupar') assert.deepEqual([...t.grupo].sort((a, b) => a - b), Array.from({ length: 2 ** t.n }, (_, r) => r).filter(r => t.f(entsDe(r, t.n))));
 });
+
+test('telas da calculadora: a solução usada pelo jogador automático vence a tela', async () => {
+  const num = s => parseInt(s, 2);
+  for (const arq of ['licoes-somador.js', 'licoes-mux.js']) for (const u of Object.values(await import('../dist/circuitos/' + arq))) for (const f of u.fases) for (const t of f.telas) {
+    if (t.tipo !== 'calc') continue;
+    const a = num(t.sol.a ?? t.a ?? '0'), c = num(t.sol.b ?? t.b ?? '0'), op = t.sol.op ?? t.op ?? 0;
+    assert.ok(t.alvo({ a, b: c, r: a + c, op, mexeu: 1 }), t.instr);
+    const a0 = num(t.a ?? '0'), b0 = num(t.b ?? '0');
+    assert.ok(!t.alvo({ a: a0, b: b0, r: a0 + b0, op: t.op ?? 0, mexeu: 0 }), `já começa pronta: ${t.instr}`);
+  }
+});

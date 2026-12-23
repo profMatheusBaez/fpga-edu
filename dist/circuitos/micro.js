@@ -272,7 +272,7 @@ function desenharCalc(n, A, B, op = {}) {
     c += `<text x="${(xs[0] - 46 + xc + 6) / 2 - 10}" y="210" text-anchor="middle" style="font:800 14px var(--ui);fill:#d97a00">vai um</text>`;
   } else {
     c += `<rect x="${xs[0] - 60}" y="206" width="${xs[n - 1] - xs[0] + 120}" height="74" rx="18" fill="#263445"/><text x="${(xs[0] + xs[n - 1]) / 2}" y="252" text-anchor="middle" style="font:900 26px var(--ui);fill:#cfe2f3;letter-spacing:.12em">ULA · ${comparar ? 'COMPARAR' : 'SOMAR'}</text>`;
-    if (!op.semOp) c += `<g class="cop${op.clicavel ? ' clicavel' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}" transform="translate(${xs[0] - 140},243)"><rect x="-62" y="-40" width="124" height="80" rx="18" fill="#fff" stroke="#8b4fd8" stroke-width="4"/><text y="-8" text-anchor="middle" style="font:800 14px var(--ui);fill:#52749b">o que fazer?</text><text y="26" text-anchor="middle" style="font:900 28px var(--ui);fill:#8b4fd8">${comparar ? '= ?' : '+'}</text></g>`;
+    if (!op.semOp) c += `<g class="cop${op.clicavel ? ' clicavel' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}" transform="translate(${xs[0] - 140},243)"><rect x="-62" y="-40" width="124" height="80" rx="18" fill="#fff" stroke="#8b4fd8" stroke-width="4"/><text y="-8" text-anchor="middle" style="font:800 18px var(--ui);fill:#52749b">o que fazer?</text><text y="26" text-anchor="middle" style="font:900 28px var(--ui);fill:#8b4fd8">${comparar ? '= ?' : '+'}</text></g>`;
   }
   if (comparar) {
     [['A > B', a > b, xs[0] - 20], ['A = B', a === b, (xs[0] + xs[n - 1]) / 2 - 20], ['A < B', a < b, xs[n - 1] - 20]].forEach(([rot, v, x]) => { c += em(x, 330, 0.95, ledArte(v ? 1 : 0)) + `<text x="${x + 50}" y="340" class="mrot" style="font-size:22px">${rot}</text>`; });
@@ -836,7 +836,7 @@ function desenharZoomCel(nome, legenda, i, n, cls) {
 function desenharZoom(nome, legenda, i, n, foco, cls = '') {
   if (CAMADA[nome + 'Cel'] && matchMedia('(max-width:760px)').matches) return desenharZoomCel(nome, legenda, i, n, cls);
   let c = `<rect width="900" height="380" rx="26" fill="#ffffff" stroke="#d6e2ee" stroke-width="3"/><clipPath id="zclip"><rect width="900" height="380" rx="26"/></clipPath><g clip-path="url(#zclip)"><g class="zcena ${cls}" style="transform-origin:${(foco || [450, 190])[0]}px ${(foco || [450, 190])[1]}px">${CAMADA[nome]()}</g></g>`;
- if (n > 1) c += `<g transform="translate(812,330)"><rect x="-74" y="0" width="150" height="34" rx="17" fill="#e8f1ff"/><circle cx="-54" cy="15" r="8" fill="none" stroke="#2f80ed" stroke-width="3.5"/><path d="M-48,21 l7,7" stroke="#2f80ed" stroke-width="4" stroke-linecap="round"/><text x="14" y="23" text-anchor="middle" style="font:800 16px var(--ui);fill:#2f80ed">passo ${i + 1} de ${n}</text></g>`;
+ if (n > 1) c += `<g transform="translate(${CAMADA[nome].esq ? 88 : 812},330)"><rect x="-74" y="0" width="150" height="34" rx="17" fill="#e8f1ff"/><circle cx="-54" cy="15" r="8" fill="none" stroke="#2f80ed" stroke-width="3.5"/><path d="M-48,21 l7,7" stroke="#2f80ed" stroke-width="4" stroke-linecap="round"/><text x="14" y="23" text-anchor="middle" style="font:800 16px var(--ui);fill:#2f80ed">passo ${i + 1} de ${n}</text></g>`;
   let H = 460;
   if (legenda) {
     let linhas = [legenda];
@@ -1233,6 +1233,7 @@ Object.assign(CAMADA, {
 // qualquer cena viva vira tela de abertura (larga no PC, em pé no celular)
 const abre = (nome, cena, ents, sai, op = {}, extra = '', extraCel = '') => {
   CAMADA[nome] = () => `<g transform="translate(130,6) scale(1.1)">${desenhaCena(cena, ents, sai, { ...op, larga: true })}</g>${extra}`;
+  CAMADA[nome].esq = op.selo === 'esq'; // selo "passo 1 de 2" à esquerda quando o desenho ocupa o canto direito
   CAMADA[nome + 'Cel'] = () => `<clipPath id="abreclip"><rect x="3" y="3" width="454" height="447" rx="21"/></clipPath><g clip-path="url(#abreclip)"><g transform="translate(0,95) scale(.72)">${desenhaCena(cena, ents, sai, { ...op, larga: true })}</g>${extraCel}</g>`;
 };
 const ped = (e, f, nome) => ({ e, f, nome });
@@ -1249,6 +1250,15 @@ const soMapa = d => desenharMapa(2, [0, 1, 1, 1]).replace(/^<svg[^>]*>|<\/svg>$/
 CAMADA.tabGradeCel = () => `<g transform="translate(28,60)">${[[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1]].map(([a, b, v], r) => `<g transform="translate(0,${r * 84})">${em(20, 30, 0.62, bitQ(a))}${em(66, 30, 0.62, bitQ(b))}${em(124, 30, 0.62, bitQ(v))}</g>`).join('')}<text x="20" y="-6" text-anchor="middle" class="mrot" style="font-size:20px">P</text><text x="66" y="-6" text-anchor="middle" class="mrot" style="font-size:20px">S</text><text x="124" y="-6" text-anchor="middle" class="mrot" style="font-size:17px;fill:#148a32">lanche</text></g>` + aparece(0.6, `<path d="M186,200 h20" stroke="#9fb6cc" stroke-width="6"/><path d="M216,200 l-14,-9 v18z" fill="#9fb6cc"/><g transform="translate(180,90) scale(.72)">${soMapa()}</g>`);
 CAMADA.vizinhosCel = () => `<g transform="translate(20,30)">${soMapa()}${aparece(0.5, '<rect x="256" y="92" width="118" height="228" rx="26" fill="#1fa463" fill-opacity=".12" stroke="#1fa463" stroke-width="7"/>')}</g><text x="24" y="398" style="font:900 22px var(--ui);fill:#148a32">vizinhos: só o P muda</text>`;
 CAMADA.caixaPecasCel = () => `<rect width="460" height="450" fill="#e8eef6"/><g transform="translate(-265,55) scale(1.1)">${CAMADA.caixaPecas()}</g>`;
+// ---------- aberturas do módulo 7
+abre('cofreUma', 'cofre', [1, 0], 1);
+abre('cofreDuas', 'cofre', [1, 1], 1);
+abre('cofreVem', 'cofre', [1, 0, 1], null, { selo: 'esq' });
+abre('cofreTres', 'cofre', [1, 1, 1], 1, { selo: 'esq' });
+abre('cofreQuatro', 'cofre4', [], 1, { A: [0, 0, 1, 1], B: [0, 0, 0, 1], esconde: true, selo: 'esq' });
+abre('cofreAnda', 'cofre4', [], 1, { A: [0, 0, 1, 1], B: [0, 0, 0, 1], selo: 'esq' });
+abre('jogoSoma', 'placar', [], 1, { a: 4, b: 3, ordem: 0 });
+abre('jogoGanhou', 'placar', [], 1, { a: 4, b: 3, ordem: 1 });
 CAMADA.caixaPecas = () => CENAS.pecasNotOr().replace(/^<svg[^>]*>|<\/svg>$/g, '');
 
 // ---------- cenas do módulo 6 (simplificar) ----------

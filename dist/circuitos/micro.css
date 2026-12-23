@@ -286,3 +286,5 @@ body.micro{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-
 .vtab{min-width:0}
 .novo .pinstr:has(.nbar){padding-top:8px}
 @media (max-width:760px){.novo .pfig svg.kmapa,.novo .pmini>svg.kmapa{width:84vw;max-width:none;max-height:38vh}}
+.comcena>.mcalc{flex:1 1 0;min-width:0;width:auto;max-height:58vh}.comcena:has(>.mcalc) .pcena{flex-basis:min(34vw,640px)}
+@media (max-width:760px){.comcena>.mcalc{flex:0 0 auto;width:100%}.comcena:has(>.mcalc) .pcena{flex-basis:auto}}
