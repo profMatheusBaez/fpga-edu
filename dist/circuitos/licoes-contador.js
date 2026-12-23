@@ -1,130 +1,141 @@
 // Módulo 11: contadores e divisor de clock (4 blocos de 5 fases).
 const E = (instr, ops, certa, ok, erro, extra = {}) => ({ tipo: 'escolha', instr, ops: ops.map(o => (Array.isArray(o) ? o : [o, 'txt'])), certa, ok, erro, ...extra });
-const F = (instr, ini, alvo, ok, erro) => ({ tipo: 'freq', instr, ini, alvo, ok, erro });
+const F = (instr, ini, alvo, ok, erro, extra = {}) => ({ tipo: 'freq', instr, ini, alvo, ok, erro, led: true, ...extra });
 // contador de 4 bits: sol = passos que resolvem (usado pelos testes): 'p' pulso, 'r' zerar
 const K = (instr, alvo, sol, ok, extra = {}) => ({ tipo: 'reg', modo: 'contador', n: 4, instr, alvo, sol, ok, erro: '', ...extra });
 const P = k => Array(k).fill('p');
 const q = v => v.toString(2).padStart(4, '0');
 
+// ---------- cenas: a catraca do show (blocos 1 e 2), o caminho do clock (bloco 3) e o cronômetro do micro-ondas (bloco 4) ----------
+const amostra = b => ({ b0: +b[3], b1: +b[2], b2: +b[1], b3: +b[0] });
+const naCatraca = ({ e, toca, guia }) => { const r = e.reg, ini = (e.t.inicio && e.t.inicio.q) || '0000'; return ['catraca', [], 1, { q: r.q, passou: parseInt(ini, 2) + r.pulsos, bate: r.bate, zera: e.t.reset, toca, guia, ...(e.t.ondas ? { onda: [ini, ...r.hist].map(amostra) } : {}) }]; };
+const C = (instr, alvo, sol, ok, extra = {}) => K(instr, alvo, sol, ok, { cenario: naCatraca, ...extra });
+const ondasAte = k => Array.from({ length: k + 1 }, (_, v) => amostra(q(v % 16)));
+const pergC = (antes, depois = antes, op = {}) => ({ visto }) => ['catraca', [], 1, { q: q(visto ? depois : antes), bate: visto && depois !== antes, ...op }];
+const comOndas = (k = 15) => () => ['catraca', [], 1, { q: q(k), onda: ondasAte(k) }];
+const noRelogio = ({ e, numero }) => ['micro', [], 1, { digito: numero(parseInt(e.reg.q.join(''), 2)) }];
+const Z = (instr, alvo, sol, ok, extra = {}) => K(instr, alvo, sol, ok, { ate: 9, cenario: noRelogio, ...extra });
+const mostra = (antes, depois = antes) => ({ visto, numero }) => ['micro', [], 1, { digito: numero(visto ? depois : antes) }];
+
 export const MODULO_CONT = {
-  id: 'contar', titulo: 'Contador de 4 bits', historia: 'O contador de pessoas', capa: 'contador',
+  id: 'contar', titulo: 'Contador de 4 bits', historia: 'A catraca do show', capa: 'contador',
   fases: [
-    { nome: 'Conheça', micro: 'Soma 1 a cada pulso', ganho: 'Você usou um contador', telas: [
+    { nome: 'Conheça', micro: 'Passou um, soma um', ganho: 'Você usou um contador', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Na porta do show, alguém conta quem entra.', cena: 'clicker', legenda: 'A cada clique, o número soma 1. Ninguém precisa fazer conta.' },
+        { titulo: 'Quantas pessoas já entraram no show?', cena: 'catracaAntes', legenda: 'O painel mostra 3, com luzes: 0011.' },
+        { titulo: 'Passou mais uma: 4!', cena: 'catracaDepois', legenda: 'A catraca somou 1 sozinha. As luzes viraram 0100.' },
       ] },
-      { tipo: 'conceito', titulo: 'Contador: um registrador (fila de memórias) que soma 1.', nome: 'CONTADOR (soma 1 a cada pulso)', frase: 'São 4 flip-flops (cada um guarda um bit). A cada <b>pulso</b> do clock (o relógio que marca o passo), o número guardado vira o <b>próximo</b>.', figura: 'c4-0011' },
-      K('Dê um pulso.', r => r.n === 1, P(1), 'Isso! 0000 virou 0001: o número 1.', { mao: 'p' }),
-      K('Agora conte até 3.', r => r.n === 3, P(2), 'Isso! 0011 é o 3.', { inicio: { q: '0001' } }),
+      C('Gire a catraca até entrarem 3 pessoas.', r => r.n === 3, P(3), '1, 2, 3: uma volta para cada pessoa.', { soCena: true, ondeClicar: 'na catraca', mao: r => (r.pulsos < 1 ? 'p' : null) }),
+      { tipo: 'conceito', nome: 'CONTADOR (soma 1 a cada pulso)', frase: 'Ele <b>guarda</b> um número e soma 1 a cada pulso.', figura: 'c4-0011' },
     ] },
-    { nome: 'Faça igual', micro: 'O vai-um dentro do contador', ganho: 'Você viu os bits virarem', telas: [
-      K('Conte até 5.', r => r.n === 5, P(5), 'Isso! 0101 é o 5.'),
-      E('Depois de 0111 (o 7), o contador mostra...', ['1000', '0110', '1111'], 0, 'Isso! 7 + 1 = 8, e 8 é 1000.', 'Some 1: o vai-um passa por todos os 1.', { figura: 'c4-0111' }),
-      K('O contador está no 7. Dê um pulso e veja os bits virarem.', r => r.n === 8, P(1), 'Isso! Três bits apagaram e um acendeu: 1000.', { inicio: { q: '0111' } }),
+    { nome: 'Faça igual', micro: 'As luzes viram', ganho: 'Você viu os bits virarem', telas: [
+      C('No circuito, conte até 5.', r => r.n === 5, P(5), '0101 é o 5.', { mao: 'p' }),
+      E('Já entraram 7. Passou mais uma pessoa. Como ficam as luzes?', ['0110', '1111', '1000'], 2, 'Isso! 7 + 1 = 8, e 8 é 1000.', 'Que número vem depois do 7?', { emLinha: true, cenario: pergC(7, 8) }),
+      C('Confira: dê um pulso e veja as 4 luzes trocarem juntas.', r => r.n === 8, P(1), 'Três apagaram e uma acendeu: é o vai-um!', { inicio: { q: '0111' } }),
     ] },
-    { nome: 'Varie', micro: 'Depois do 15, volta', ganho: 'Você viu o contador dar a volta', telas: [
-      K('O contador está no 14. Dê pulsos até ele voltar para 0.', r => r.n === 0 && r.pulsos >= 2, P(2), 'Isso! 4 bits só vão até 15. Depois, volta para 0.', { inicio: { q: '1110' } }),
-      E('Com 4 bits, depois do 1111 (o 15) vem...', ['0000', '10000'], 0, 'Isso! Não tem lugar para o 5º bit: volta ao começo.', 'Só cabem 4 lâmpadas. O 1 da frente não cabe.', { figura: 'c4-1111' }),
+    { nome: 'Varie', micro: 'Depois do 15', ganho: 'Você viu o contador dar a volta', telas: [
+      C('Está no 14. Continue até acontecer algo estranho!', r => r.n === 0 && r.pulsos >= 2, P(2), 'Voltou para 0! Com 4 luzes, o maior número é 15.', { inicio: { q: '1110' } }),
+      E('Por que depois do 15 ele mostra 0?', ['Falta lugar para mais um bit', 'O show acabou', 'A catraca quebrou'], 0, 'Isso! 16 é 10000: precisa de 5 bits.', 'Quantas luzes o 16 precisa?', { cenario: pergC(15) }),
     ] },
     { nome: 'Sem ajuda', micro: 'Chegue no número', ganho: 'Você controla o contador', telas: [
-      K('Chegue no 10.', r => r.n === 10, P(10), 'Isso! 1010 é o 10.'),
-      K('Está no 9. Chegue no 12.', r => r.n === 12, P(3), 'Isso! 1100 é o 12.', { inicio: { q: '1001' } }),
-      E('O contador está em 0110 (o 6). Quantos pulsos até 1000 (o 8)?', ['2', '1', '8'], 0, 'Isso! 6 → 7 → 8.', '0110 é o 6. Quanto falta para 8?', { figura: 'c4-0110' }),
+      C('Está no 6. Chegue no 10.', r => r.n === 10, P(4), '1010 é o 10.', { inicio: { q: '0110' } }),
+      E('Entraram 6. Quantas pessoas faltam para acender 1000?', ['1', '2', '8'], 1, 'Isso! 1000 é 8, e 8 menos 6 é 2.', 'Que número é 1000?', { emLinha: true, cenario: pergC(6, 8) }),
     ] },
-    { nome: 'Desafio', micro: 'O placar automático', ganho: 'Medalha do contador', telas: [
-      { tipo: 'historia', cena: 'clicker', texto: 'O contador de pessoas marca 4. Entram mais 5 pessoas.', destaque: 'Use o contador para descobrir o total.' },
-      K('O contador já está no 4. Entraram 5 pessoas: dê 5 pulsos.', r => r.n === 9 && r.pulsos === 5, P(5), 'Isso! 4 + 5 = 9 pessoas. 1001.', { inicio: { q: '0100' } }),
-      K('O show acabou: zere o contador.', r => r.n === 0 && r.ultimo === 'r', ['r'], 'Isso! O botão ZERAR põe tudo em 0.', { inicio: { q: '1001' }, reset: true, mao: 'r' }),
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'CONTADOR NA CPU', frase: 'Na CPU do módulo 15, um contador diz <b>qual linha do programa</b> vem agora. Ele se chama <b>PC</b> (contador de programa, não é o computador!).', figura: 'c4-0010' },
+    { nome: 'Desafio', micro: 'O total do show', ganho: 'Medalha do contador', telas: [
+      C('Já entraram 4. Chegou um grupo de 5 amigos: conte todos.', r => r.n === 9 && r.pulsos === 5, P(5), '4 + 5 = 9. O contador fez a soma!', { inicio: { q: '0100' } }),
+      C('O show acabou: zere a catraca para amanhã.', r => r.n === 0 && r.ultimo === 'r', ['r'], 'Tudo em 0, pronto para o próximo show.', { inicio: { q: '1001' }, reset: true }),
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'CONTADOR NA CPU', frase: 'Na CPU (o cérebro do computador), ele diz <b>qual ordem</b> vem agora.', figura: 'c4-0010' },
     ] },
   ],
 };
 
 export const MODULO_DIVIDE = {
-  id: 'divide', titulo: 'Cada bit divide por 2', historia: 'As ondas do contador', capa: 'contador',
+  id: 'divide', titulo: 'Cada bit divide por 2', historia: 'As luzes da catraca', capa: 'contador',
   fases: [
-    { nome: 'Conheça', micro: 'O bit vale 1 muda sempre', ganho: 'Você viu as ondas', telas: [
-      { tipo: 'zoom', camadas: [
-        { titulo: 'Desenhe cada lâmpada ao longo do tempo.', cena: 'ondas4', legenda: 'Em cima, aceso. Embaixo, apagado. A de cima muda a cada pulso. As outras, cada vez mais devagar.' },
-      ] },
-      K('Dê 4 pulsos e olhe as ondas embaixo.', r => r.pulsos >= 4, P(4), 'Viu? O "vale 1" muda a cada pulso. O "vale 2", a cada dois.', { ondas: true, mao: 'p' }),
-      E('Qual lâmpada muda a CADA pulso?', ['vale 1', 'vale 8'], 0, 'Isso! A mais rápida é a de cima: o "vale 1".', 'Olhe a onda que sobe e desce mais vezes.', { figura: 'cena-ondas4' }),
+    { nome: 'Conheça', micro: 'Umas correm, outras não', ganho: 'Você viu as ondas', telas: [
+      C('Passe 8 pessoas e olhe o desenho de cada luz.', r => r.pulsos >= 8, P(8), 'A luz "vale 1" trocou toda vez. A "vale 8", uma vez só.', { soCena: true, ondas: true, ondeClicar: 'na catraca', mao: r => (r.pulsos < 2 ? 'p' : null) }),
+      E('Qual luz troca toda vez que alguém passa?', ['vale 8', 'vale 4', 'vale 1'], 2, 'Isso! É a mais rápida.', 'Olhe qual linha sobe e desce mais vezes.', { emLinha: true, cenario: comOndas() }),
+      { tipo: 'conceito', nome: 'CADA LUZ DIVIDE POR 2', frase: 'Cada luz pisca na <b>metade</b> da velocidade da luz de cima.', figura: 'cena-catracaOndas' },
     ] },
-    { nome: 'Faça igual', micro: 'Metade da velocidade', ganho: 'Você viu a divisão por 2', telas: [
-      K('Dê 8 pulsos. Conte quantas vezes o "vale 4" acendeu.', r => r.pulsos >= 8, P(8), 'Isso! O "vale 4" acendeu 1 vez em 8 pulsos.', { ondas: true }),
-      E('O "vale 2" pisca ____ que o "vale 1".', ['2 vezes mais devagar', '2 vezes mais rápido', 'igual'], 0, 'Isso! Cada bit vai na metade da velocidade do vizinho.', 'Compare as duas ondas de cima.', { figura: 'cena-ondas4' }),
+    { nome: 'Faça igual', micro: 'Conte os degraus', ganho: 'Você viu a divisão por 2', telas: [
+      C('Passe 8 pessoas e conte as vezes que a luz "vale 2" acende.', r => r.pulsos >= 8, P(8), 'Duas vezes! A "vale 1" acendeu quatro.', { ondas: true }),
+      E('A luz "vale 1" acendeu 8 vezes. E a "vale 2"?', ['8 vezes', '4 vezes', '16 vezes'], 1, 'Isso! A metade.', 'Conte os degraus altos da linha "vale 2".', { emLinha: true, cenario: comOndas() }),
     ] },
-    { nome: 'Varie', micro: 'Clock rápido, LED devagar', ganho: 'Você dividiu a velocidade', telas: [
-      { tipo: 'conceito', titulo: 'Para que serve?', nome: 'DIVISOR DE CLOCK (deixa o clock mais lento)', frase: 'O clock é rápido demais para o olho. Pegando um bit do contador, a luz pisca <b>mais devagar</b>: metade, um quarto, um oitavo...', figura: 'cena-ondas4' },
-      F('O clock pisca 8 vezes por segundo. Deixe a lâmpada na velocidade do "vale 1" (÷2, metade).', 8, 4, 'Isso! 8 ÷ 2 = 4 piscadas por segundo.', 'O "vale 1" é a metade do clock.'),
-      F('O clock pisca 8 vezes por segundo. Agora a velocidade do "vale 2" (÷4).', 8, 2, 'Isso! 8 ÷ 4 = 2 piscadas por segundo.', 'O "vale 2" divide por 4.'),
+    { nome: 'Varie', micro: 'Trocar pessoas por clock', ganho: 'Você dividiu a velocidade', telas: [
+      { tipo: 'conceito', nome: 'DIVISOR DE CLOCK (deixa mais lento)', frase: 'Ligue o clock na catraca: cada luz vira um <b>pisca mais lento</b>.', figura: 'cena-catracaOndas' },
+      F('O clock bate 8 vezes por segundo. A luz "vale 1" pisca na metade.', 8, 4, '8 ÷ 2 = 4 piscadas por segundo.', 'Metade de 8 é...', { nota: 'clock: 8 por segundo', nome: 'luz vale 1' }),
+      F('E a luz "vale 2"? É a metade da metade.', 8, 2, '8 ÷ 2 ÷ 2 = 2 piscadas por segundo.', 'Divida 8 por 2, e depois por 2 de novo.', { nota: 'clock: 8 por segundo', nome: 'luz vale 2' }),
     ] },
-    { nome: 'Sem ajuda', micro: 'Escolha o bit', ganho: 'Você escolhe a velocidade', telas: [
-      F('O clock pisca 8 vezes por segundo. Velocidade do "vale 4" (÷8)?', 8, 1, 'Isso! O "vale 4" divide por 8: 8 ÷ 8 = 1 piscada por segundo.', 'O "vale 4" divide por 8.'),
-      E('O clock pisca 8 vezes por segundo. Qual bit pisca 1 vez a cada 2 segundos?', ['vale 8', 'vale 1', 'vale 2'], 0, 'Isso! 8 ÷ 16 = meia piscada por segundo.', 'Cada bit divide por mais 2: ÷2, ÷4, ÷8, ÷16.'),
+    { nome: 'Sem ajuda', micro: 'Escolha a luz', ganho: 'Você escolhe a velocidade', telas: [
+      F('O clock bate 8 vezes por segundo. Como pisca a luz "vale 4"?', 8, 1, 'Dividiu três vezes: 8, 4, 2, 1.', 'Vale 1: 4. Vale 2: 2. Vale 4: ...', { nota: 'clock: 8 por segundo', nome: 'luz vale 4' }),
+      E('Quero a luz mais lenta de todas. Qual eu uso?', ['vale 8', 'vale 2', 'vale 1'], 0, 'Isso! Ela troca só a cada 8 pulsos.', 'Procure a linha com menos degraus.', { emLinha: true, cenario: comOndas() }),
     ] },
-    { nome: 'Desafio', micro: 'Mais bits, mais devagar', ganho: 'Medalha do divisor', telas: [
-      E('Para dividir o clock por 16, quantos bits o contador precisa?', ['4', '16', '2'], 0, 'Isso! 2 × 2 × 2 × 2 = 16.', 'Cada bit divide por 2. Quantas vezes até 16?', { figura: 'cena-ondas4' }),
-      E('E para dividir por 256?', ['8 bits', '256 bits', '16 bits'], 0, 'Isso! Dividir por 2, oito vezes seguidas, é dividir por 256.', 'Lembre do byte: 8 bits vão até 255.'),
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'CADA BIT DIVIDE POR 2', frase: 'O contador é também um <b>divisor</b>. Quanto mais para baixo no gráfico, mais devagar o bit pisca.', figura: 'cena-ondas4' },
+    { nome: 'Desafio', micro: 'Mais luzes, mais devagar', ganho: 'Medalha do divisor', telas: [
+      E('4 luzes dividem por 2 quatro vezes. O clock fica quantas vezes mais lento?', ['8', '16', '4'], 1, 'Isso! 2 × 2 × 2 × 2 = 16.', 'Faça 2 × 2 × 2 × 2.', { emLinha: true, cenario: comOndas() }),
+      E('Com mais uma luz, a "vale 16", fica quantas vezes mais lento?', ['17 vezes', '20 vezes', '32 vezes'], 2, 'Isso! Mais uma luz, o dobro: 32.', 'Cada luz a mais divide por 2 de novo.', { emLinha: true, cenario: comOndas() }),
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'CONTADOR TAMBÉM É FREIO', frase: 'Quanto mais bits, <b>mais devagar</b> pisca a última luz.', figura: 'cena-catracaOndas' },
     ] },
   ],
 };
 
+const caminho = (op = {}) => ({ visto }) => ['divisor', [], 1, visto ? {} : op];
 export const MODULO_MILHOES = {
   id: 'milhoes', titulo: 'De 27 milhões a 1 piscada', historia: 'O clock da placa', capa: 'contador',
   fases: [
-    { nome: 'Conheça', micro: 'O clock da placa é rápido demais', ganho: 'Você conheceu o 27 MHz', telas: [
-      { tipo: 'historia', cena: 'placaClock', texto: 'O clock da nossa placa bate 27 milhões de vezes por segundo (27 MHz, megahertz).', destaque: 'Se o LED piscasse nessa velocidade, você veria só uma luz parada.' },
-      E('O LED piscando 27 milhões de vezes por segundo parece...', ['Aceso o tempo todo', 'Piscando devagar'], 0, 'Isso! O olho não acompanha.', 'Seu olho vê no máximo umas 20 piscadas por segundo.'),
-      E('Qual velocidade dá para ver o LED piscar?', ['1 vez por segundo', '27 milhões de vezes por segundo'], 0, 'Isso! 1 piscada por segundo é fácil de ver.', 'Rápido demais parece luz parada.', { figura: 'cena-placaClock' }),
+    { nome: 'Conheça', micro: 'Rápido demais', ganho: 'Você entendeu o problema', telas: [
+      { tipo: 'zoom', camadas: [
+        { titulo: 'O clock da placa: 27 milhões de batidas.', cena: 'ritmoPlaca', legenda: 'Em cada segundo! Uma luz nesse ritmo parece parada.' },
+        { titulo: 'O truque: contar antes de trocar.', cena: 'divisorCaminho', legenda: 'O contador enche, troca a luz e começa de novo.' },
+      ] },
+      E('Qual ritmo dá para ver o LED piscando?', ['27 milhões por segundo', '1 por segundo'], 1, 'Isso! Nossos olhos acompanham.', 'Qual dos dois é mais lento?', { cenario: () => ['ritmo', [1], 1, { placa: true, borrao: true, numero: '27', unidade: 'milhões por segundo' }] }),
     ] },
     { nome: 'Faça igual', micro: 'Contar e trocar', ganho: 'Você entendeu o truque', telas: [
-      { tipo: 'zoom', camadas: [
-        { titulo: 'O truque: contar os pulsos.', cena: 'milhoes', legenda: 'O contador conta 13,5 milhões de pulsos (meio segundo). Aí troca o LED e começa de novo.' },
-      ] },
-      E('Por que contar até 13,5 milhões, e não 27 milhões?', ['Porque meio segundo aceso + meio apagado = 1 piscada', 'Porque 27 milhões não cabe no contador'], 0, 'Isso! Acende meio segundo, apaga meio segundo.', 'Uma piscada tem duas partes: aceso e apagado.', { figura: 'cena-milhoes' }),
+      E('Quando o contador enche, o que acontece com o LED?', ['Ele troca: acende ou apaga', 'Ele queima', 'Nada'], 0, 'Isso! Encheu, trocou.', 'Olhe a barra laranja e o LED juntos.', { cenario: caminho() }),
+      E('1 segundo tem 27 milhões de batidas. E meio segundo?', ['27 milhões', '54 milhões', '13,5 milhões'], 2, 'Isso! É a metade de 27.', 'Quanto é 27 dividido por 2?', { cenario: caminho({ esconde: true }) }),
+      { tipo: 'conceito', nome: 'UMA PISCADA TEM DUAS METADES', frase: '<b>Meio segundo</b> aceso, <b>meio segundo</b> apagado.', figura: 'cena-divisorCaminho' },
     ] },
     { nome: 'Varie', micro: 'Ensaio pequeno', ganho: 'Você fez um pisca no contador', telas: [
-      K('Ensaio com números pequenos: conte até 8 e veja o "vale 8" acender.', r => r.n === 8, P(8), 'Isso! Igual ao real: conta até um número, troca o LED e começa de novo.', { ondas: true }),
-      E('No ensaio, o "vale 8" fica aceso por quantos pulsos?', ['8', '1', '2'], 0, 'Isso! Do 8 ao 15: 8 pulsos aceso.', 'Ele acende no 1000 (8) e apaga no 0000 (16).'),
+      K('Ensaio pequeno: dê pulsos até a luz "vale 8" acender.', r => r.n === 8, P(8), 'Contou 8 e trocou a luz. Na placa, conta 13,5 milhões!'),
+      E('A luz "vale 8" acendeu. Depois de quantos pulsos ela apaga?', ['1', '8', '4'], 1, 'Isso! Fica acesa do 8 até o 15.', 'Conte: 8, 9, 10... até o 15.', { emLinha: true, figura: 'c4-1000' }),
     ] },
     { nome: 'Sem ajuda', micro: 'Quantos bits?', ganho: 'Você calculou o divisor', telas: [
-      E('Para contar até 13,5 milhões, precisamos de um contador com...', ['24 bits', '4 bits', '8 bits'], 0, 'Isso! 24 bits contam até uns 16 milhões.', '4 bits vão até 15, 8 bits até 255. Precisa de muito mais!', { figura: 'cena-milhoes' }),
-      E('Se o clock fosse 2 vezes mais rápido, o LED piscaria...', ['2 vezes mais rápido', 'igual', 'mais devagar'], 0, 'Isso! Para ficar igual, teria que contar até o dobro.', 'Mais pulsos por segundo, contagem chega antes.'),
+      E('4 bits contam até 15. Dá para contar 13,5 milhões?', ['Sim, dá', 'Não, precisa de mais bits'], 1, 'Isso! São 24 bits, que vão até quase 17 milhões.', '13,5 milhões é maior que 15?', { figura: 'c4-1111' }),
+      E('E se o contador contasse só até a metade? O LED piscaria...', ['Mais rápido', 'Mais devagar', 'Igual'], 0, 'Isso! Enche antes, troca antes.', 'Um copo menor enche antes ou depois?', { emLinha: true, cenario: caminho() }),
     ] },
-    { nome: 'Desafio', micro: 'O pisca-pisca da placa', ganho: 'Medalha do divisor de clock', telas: [
-      { tipo: 'historia', cena: 'milhoes', texto: 'Este é o primeiro circuito que vamos mandar para a placa.', destaque: 'Clock de 27 MHz → contador → LED piscando 1 vez por segundo.' },
-      E('Qual contador faz o LED piscar 1 vez por segundo?', ['conta até 13,5 milhões', 'conta até 27 milhões', 'conta até 8'], 0, 'Isso! Meio segundo aceso, meio apagado.', 'O clock dá 27 milhões de pulsos em 1 segundo. Meia piscada é meio segundo.', { figura: 'cena-milhoes' }),
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'DIVISOR DE CLOCK', frase: 'Clock rápido + contador = luz devagar. É assim que a Tang Primer 20K faz o LED piscar.', figura: 'cena-milhoes' },
+    { nome: 'Desafio', micro: 'O pisca da placa', ganho: 'Medalha do divisor de clock', telas: [
+      E('Contando 13,5 milhões, o LED pisca 1 vez por segundo. E para piscar 2 vezes?', ['27 milhões', '6,75 milhões', '2 milhões'], 1, 'Isso! Dobro da velocidade, metade da conta.', 'Para piscar mais rápido, o contador tem que encher antes.', { cenario: caminho({ esconde: true }) }),
+      F('Agora mostre o LED piscando 2 vezes por segundo.', 8, 2, '2 piscadas em cada segundo!', 'Entre 0 s e 1 s têm que caber 2 piscadas.', { nome: 'LED da placa' }),
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'O PRIMEIRO CIRCUITO DA PLACA', frase: '<b>Clock</b>, <b>contador</b>, <b>LED</b>: é isso que vamos mandar para a placa.', figura: 'cena-divisorCaminho' },
     ] },
   ],
 };
 
 export const MODULO_DECADA = {
-  id: 'decada', titulo: 'Contar até 9 e voltar', historia: 'O placar de 0 a 9', capa: 'contador',
+  id: 'decada', titulo: 'Contar até 9 e voltar', historia: 'O cronômetro do micro-ondas', capa: 'contador',
   fases: [
-    { nome: 'Conheça', micro: 'Parar no 9', ganho: 'Você usou um contador até 9', telas: [
-      { tipo: 'conceito', titulo: 'Para mostrar no display, 0 a 9 basta.', nome: 'CONTADOR ATÉ 9 (depois do 9 vem o 0)', frase: 'Quando chega no <b>10</b> (1010), o circuito <b>zera</b> sozinho. Assim o número cabe num dígito.', figura: 'seg-9' },
-      K('Conte até 9.', r => r.n === 9, P(9), 'Isso! 1001 é o 9.', { ate: 9 }),
-      K('Agora dê mais um pulso.', r => r.n === 0 && r.pulsos === 1, P(1), 'Viu? Depois do 9 voltou para 0.', { ate: 9, inicio: { q: '1001' }, mao: 'p' }),
+    { nome: 'Conheça', micro: 'Depois do 9', ganho: 'Você usou um contador até 9', telas: [
+      { tipo: 'zoom', camadas: [
+        { titulo: 'O micro-ondas no modo cronômetro: 7, 8, 9...', cena: 'cronometro', legenda: 'Em um espaço só cabem os números de 0 a 9. E depois do 9?' },
+      ] },
+      Z('Está no 7. Dê 3 pulsos e veja o que vem depois do 9.', r => r.n === 0 && r.pulsos >= 3, P(3), 'Voltou para 0!', { inicio: { q: '0111' }, mao: 'p' }),
+      { tipo: 'conceito', nome: 'CONTADOR ATÉ 9', frase: 'Quando chega no 10, ele <b>zera sozinho</b>.', figura: 'c9-1001' },
     ] },
-    { nome: 'Faça igual', micro: 'Quem avisa o 10', ganho: 'Você viu o detector do 10', telas: [
-      E('Qual número o circuito precisa perceber para zerar?', ['1010 (o 10)', '1001 (o 9)', '1111 (o 15)'], 0, 'Isso! Quando aparece o 10, ele zera na hora.', 'Depois do 9 não pode aparecer o 10.', { figura: 'c4-1010' }),
-      E('Para perceber o 1010, basta olhar os bits "vale 8" e "vale 2" com uma...', ['AND (os dois em 1)', 'OR (pelo menos um em 1)', 'NOT (inverte)'], 0, 'Isso! Os dois em 1 ao mesmo tempo só acontece no 10.', 'Os dois precisam estar acesos JUNTOS.', { figura: 'c4-1010' }),
+    { nome: 'Faça igual', micro: 'Quem avisa o 10?', ganho: 'Você achou o detector do 10', telas: [
+      E('O 10 é 1010. Quais luzes vão acender?', ['vale 4 e vale 1', 'vale 8 e vale 2', 'vale 8 e vale 1'], 1, 'Isso! 8 + 2 = 10.', 'Quais valores somam 10?', { figura: 'c4-0000', emLinha: true }),
+      E('Qual porta avisa só quando as duas luzes estão em 1?', [['AND', 'p-and'], ['OR', 'p-or']], 0, 'Isso! A AND só dá 1 quando os dois são 1.', 'O aviso precisa dos dois juntos.', { figura: 'c4-1010', emLinha: true }),
     ] },
-    { nome: 'Varie', micro: 'Começar de qualquer lugar', ganho: 'Você deu a volta', telas: [
-      K('Está no 7. Dê pulsos até chegar no 2.', r => r.n === 2, P(5), 'Isso! 7, 8, 9, 0, 1, 2.', { ate: 9, inicio: { q: '0111' } }),
-      K('Use o ZERAR e depois chegue no 4.', r => r.n === 4 && r.hist.includes('0000'), ['r', ...P(4)], 'Isso! Zerou e contou até 4.', { ate: 9, reset: true, inicio: { q: '0110' } }),
+    { nome: 'Varie', micro: 'Dar a volta', ganho: 'Você deu a volta', telas: [
+      Z('Está no 7. Chegue no 2.', r => r.n === 2, P(5), '8, 9, 0, 1, 2.', { inicio: { q: '0111' } }),
+      Z('Zere e depois chegue no 4.', r => r.n === 4 && r.hist.includes('0000'), ['r', ...P(4)], 'Zerou e contou até 4.', { reset: true, inicio: { q: '0110' } }),
     ] },
-    { nome: 'Sem ajuda', micro: 'Conta de cabeça', ganho: 'Você prevê o contador', telas: [
-      E('O contador até 9 está no 8. Depois de 3 pulsos fica...', ['1', '11', '0'], 0, 'Isso! 9, 0, 1.', 'Depois do 9 vem o 0.', { figura: 'seg-8' }),
-      K('Está no 6. Chegue no 1.', r => r.n === 1, P(5), 'Isso! 7, 8, 9, 0, 1.', { ate: 9, inicio: { q: '0110' } }),
+    { nome: 'Sem ajuda', micro: 'De cabeça', ganho: 'Você prevê o contador', telas: [
+      E('Está no 8. Daqui a 3 segundos, o que ele mostra?', ['11', '0', '1'], 2, 'Isso! 9, 0, 1.', 'Conte: 9, depois...', { emLinha: true, cenario: mostra(8, 1) }),
+      Z('Está no 5. Chegue no 0 só com pulsos.', r => r.n === 0 && r.ultimo === 'p', P(5), 'Deu a volta: 6, 7, 8, 9, 0.', { inicio: { q: '0101' } }),
     ] },
-    { nome: 'Desafio', micro: 'O relógio de dois dígitos', ganho: 'Medalha do contador até 9', telas: [
-      E('Num cronômetro de 00 a 99, quando as unidades voltam de 9 para 0, as dezenas...', ['Somam 1', 'Zeram', 'Não mudam'], 0, 'Isso! É o vai-um (passa 1 para a casa da esquerda) entre dois contadores.', 'Lembre do vai-um da soma.', { figura: 'seg-9' }),
-      K('Última: o placar está no 5. Faça ele mostrar 0 sem usar ZERAR.', r => r.n === 0 && r.ultimo === 'p', P(5), 'Isso! Deu a volta: 6, 7, 8, 9, 0.', { ate: 9, inicio: { q: '0101' } }),
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'CONTADOR + DISPLAY', frase: 'Contador até 9 + decodificador de 7 segmentos (módulo 8) = um placar de verdade.', figura: 'seg-0' },
+    { nome: 'Desafio', micro: 'Dois dígitos', ganho: 'Medalha do contador até 9', telas: [
+      E('O relógio está em 29. Um segundo depois mostra...', ['20', '30', '210'], 1, 'Isso! O 9 vira 0 e o 2 ganha 1: é o vai-um!', 'Lembre da conta da escola: 29 + 1.', { emLinha: true, figura: 'seg-29' }),
+      E('Quais peças formam um relógio de verdade?', ['Contador até 9 e decodificador do display', 'Só uma AND', 'Um MUX e um cadeado'], 0, 'Isso! Um conta, o outro desenha o número.', 'Uma peça conta. Qual acende os risquinhos?', { cenario: mostra(9, 0) }),
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'CONTADOR + DISPLAY', frase: 'Um <b>conta</b>, o outro <b>mostra</b>.', figura: 'cena-cronometro' },
     ] },
   ],
 };
