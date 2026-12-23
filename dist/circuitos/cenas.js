@@ -177,3 +177,88 @@ export function cenaMicro(_, sai, op = {}) {
   const x0 = op.larga ? -140 : 0, W = op.larga ? 940 : 640;
   return `<rect x="${x0}" y="-140" width="${W}" height="620" fill="#ffeede"/><rect x="${x0}" y="286" width="${W}" height="200" fill="#d9b48c"/><rect x="${x0}" y="280" width="${W}" height="12" fill="#c1966a"/><rect x="50" y="44" width="540" height="240" rx="24" fill="#eef2f6" stroke="#9fb0c2" stroke-width="5"/><path d="M86,284 v12 M554,284 v12" stroke="#5d6874" stroke-width="20"/><rect x="74" y="68" width="304" height="192" rx="18" fill="#2b3442"/><rect x="92" y="84" width="268" height="160" rx="12" fill="${op.ligado === false ? '#3a4656' : '#ffdf9a'}"/><ellipse cx="226" cy="222" rx="96" ry="13" fill="#cfe2f3"/><g transform="translate(226,192)"><path d="M-46,-22 h92 l-12,46 h-68z" fill="#e2467f"/><path d="M-46,-22 h92" stroke="#fff" stroke-width="7"/>${[[-26, -34], [-6, -42], [14, -36], [30, -30], [-14, -28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#fff8e0" stroke="#eac877" stroke-width="2"/>`).join('')}</g><rect x="366" y="96" width="12" height="136" rx="6" fill="#9fb0c2"/><rect x="404" y="70" width="166" height="152" rx="14" fill="#1d1414"/><g transform="translate(487,146) scale(.62)">${op.digito || ''}</g>${tx(487, 252, op.legenda || 'segundos', 18, '#52749b')}`;
 }
+
+// ---------- tempo: a onda que se desenha enquanto o aluno mexe ----------
+// amostras: uma foto dos valores a cada toque. linhas: [[nome, campo, cor]]
+export function ondaViva(x, y, W, amostras, linhas, passos = 14) {
+  const hs = amostras.slice(-passos), x1 = x + 118, w = (W - 134) / passos, alt = linhas.length > 2 ? 28 : 40;
+  let c = `<rect x="${x}" y="${y}" width="${W}" height="${linhas.length * alt + 12}" rx="16" fill="#fff" stroke="#c9d6e3" stroke-width="3"/>`;
+  linhas.forEach(([nome, campo, cor], k) => {
+    const yb = y + 6 + (k + 1) * alt - 6, h = alt > 30 ? 25 : 17, Y = v => yb - (v ? h : 0);
+    c += `${k % 2 ? '' : `<rect x="${x + 3}" y="${y + 4 + k * alt}" width="${W - 6}" height="${alt}" rx="10" fill="#eef4fa"/>`}${tx(x1 - 14, yb + 4, '0', 11, '#9fb0c2')}${tx(x1 - 14, yb - h + 6, '1', 11, '#9fb0c2')}`;
+    c += tx(x + 14, yb - 4, nome, nome.length > 9 ? 13 : 16, '#52749b', 'start') + `<path d="M${x1},${yb} H${x + W - 12}" stroke="#e3ebf3" stroke-width="3"/>`;
+    if (!hs.length) return;
+    let d = `M${x1},${Y(hs[0][campo])}`;
+    hs.forEach((a, i) => { d += ` V${Y(a[campo])} H${x1 + (i + 1) * w}`; });
+    c += `<path d="${d}" fill="none" stroke="${cor}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x1 + hs.length * w}" cy="${Y(hs.at(-1)[campo])}" r="7" fill="${cor}" stroke="#fff" stroke-width="2.5"/>`;
+  });
+  return c;
+}
+const maoCena = (x, y) => `<g class="mao-fantasma" style="--x:${x}px;--y:${y}px"><circle r="26" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g>`;
+// parte da cena que o aluno pode pressionar: op.toca[k] traz a classe e o nome que o jogo escuta
+const tocavel = (op, k, x, y, w, h, corpo) => { const t = op.toca && op.toca[k], g = op.guia === k; return `<g ${t || ''}>${g ? `<rect class="vdica" x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="none" stroke="#ff8a00" stroke-width="6" stroke-dasharray="14 8"/>` : ''}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>${corpo}</g>`; };
+
+// quem dança: braço levantado = 1, abaixado = 0, null = escondido
+const dancarino = (x, y, rosto, cor, v, s = 1) => { const c = v ? COR.um : COR.zero; return `<g transform="translate(${x},${y}) scale(${s})"><path d="M-14,96 V138 M14,96 V138" stroke="#3d4754" stroke-width="15" stroke-linecap="round"/><path d="M-28,44 q28,-16 56,0 l8,60 h-72z" fill="${cor}"/><path d="M-28,52 L-46,88" stroke="${cor}" stroke-width="15" stroke-linecap="round"/>${v === null ? '' : `<path d="${v ? 'M28,52 L58,8 V-34' : 'M28,52 L48,90'}" fill="none" stroke="${cor}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${v ? 58 : 50}" cy="${v ? -44 : 98}" r="17" fill="${c}" stroke="#fff" stroke-width="3"/>${tx(v ? 58 : 50, v ? -37 : 105, v, 20, '#fff')}`}${rosto}</g>`; };
+const tambor = (x, y, bate) => `<g transform="translate(${x},${y})">${bate ? '<circle cy="-6" r="66" fill="#ffcc13" opacity=".35"/><path d="M-62,-52 l-14,-14 M62,-52 l14,-14 M0,-70 v-18" stroke="#ff8a00" stroke-width="7" stroke-linecap="round"/>' : ''}<path d="M-50,-18 V34 q50,26 100,0 V-18z" fill="#e2467f"/><path d="M-50,-10 L-25,42 L0,-4 L25,42 L50,-10" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><ellipse cy="-18" rx="50" ry="19" fill="#fff4dc" stroke="#b3305f" stroke-width="5"/><g transform="translate(0,${bate ? 0 : -16}) rotate(${bate ? 0 : -8})"><path d="M8,-26 L58,-66" stroke="#8a5a2e" stroke-width="8" stroke-linecap="round"/><circle cx="6" cy="-24" r="9" fill="#8a5a2e"/></g></g>`;
+const oculos = '<g fill="none" stroke="#263445" stroke-width="3"><circle cx="-12" cy="3" r="9"/><circle cx="12" cy="3" r="9"/></g>';
+
+// ---------- aula de dança: a Bia só copia a professora quando o tambor bate ----------
+// entradas: [braço da professora, braço guardado pela Bia]; op.modo 'copia' | 'contrario' | 'conta'
+export function cenaDanca([dado, q], sai, op = {}) {
+  const x0 = op.larga ? -140 : 0, W = op.larga ? 940 : 640, modo = op.modo || 'copia', onda = op.onda, base = onda ? 230 : 300, esc = sai === null, s = onda ? 0.98 : 1.18, y = onda ? 74 : 100;
+  let c = `<rect x="${x0}" y="-140" width="${W}" height="620" fill="#ffeef6"/><rect x="${x0}" y="${base - 38}" width="${W}" height="520" fill="#d9b48c"/><path d="M${x0},${base - 38} H${x0 + W}" stroke="#c1966a" stroke-width="6"/>`;
+  c += `<rect x="24" y="10" width="592" height="${base - 74}" rx="14" fill="#e3f3fb" stroke="#b9d5e6" stroke-width="5"/><path d="M60,${base - 80} L190,20 M110,${base - 80} L240,20" stroke="#fff" stroke-width="12" opacity=".8"/>`;
+  const nomeBia = (x, v, t) => etiqueta(x, base - 6, t, v, 15), braco = v => (v ? 'levantado' : 'abaixado');
+  if (modo === 'copia') {
+    c += tocavel(op, 'dado', 26, 12, 190, base + 2, dancarino(108, y, `${anaRosto}${oculos}`, '#8b4fd8', dado, s) + etiqueta(118, base - 6, `professora: ${dado}`, dado, 15));
+    c += dancarino(514, y, biaRosto(1), '#0097a7', esc ? null : q, s) + (esc ? `<rect x="452" y="${y + 36 * s}" width="128" height="${106 * s}" rx="24" fill="#fff" stroke="#1fa463" stroke-width="4" stroke-dasharray="10 7"/>${tx(516, y + 36 * s + 82, '?', 74, '#148a32')}${etiqueta(520, base - 6, 'Bia', null, 15)}` : nomeBia(520, q, `Bia: ${q}`));
+  } else if (modo === 'contrario') {
+    if (!op.semBalao) c += `<g transform="translate(30,${onda ? 30 : 56})"><rect width="190" height="104" rx="24" fill="#fff" stroke="#e2467f" stroke-width="4"/><path d="M186,58 l34,14 l-36,8z" fill="#fff" stroke="#e2467f" stroke-width="4"/>${tx(95, 34, 'na próxima batida:', 17, '#6b7c93')}${tx(95, 62, 'o contrário!', 23, '#e2467f')}${tx(95, 90, `${q} vira ${esc ? '?' : 1 - q}`, 21)}</g>`;
+    c += dancarino(514, y, biaRosto(1), '#0097a7', q, s) + nomeBia(520, q, `Bia: ${q}`);
+  } else {
+    const n = q; // duas dançarinas: vale 2 e vale 1
+    c += [[84, anaRosto, '#e07b39', n >> 1, 'Ana: vale 2'], [500, biaRosto(1), '#0097a7', n & 1, 'Bia: vale 1']].map(([x, r, cor, v, t]) => dancarino(x, y, r, cor, esc ? null : v, s) + etiqueta(x + 8, base - 6, t, esc ? null : v, 15)).join('');
+    c += `<g transform="translate(292,${onda ? 20 : 34})"><rect x="-74" width="148" height="54" rx="16" fill="#263445"/>${tx(0, 38, esc ? 'número ?' : `número ${n}`, 24, '#ffcc13')}</g>`;
+  }
+  const xt = modo === 'conta' ? 292 : modo === 'contrario' ? 330 : 312, permite = op.pode !== undefined;
+  c += tocavel(op, 'pulso', xt - 84, base - 142, 168, 152, tambor(xt, base - 62, op.bate) + etiqueta(xt, base - 6, op.auto ? 'toca sozinho' : 'tambor', op.auto ? 1 : null, 15));
+  if (permite) c += tocavel(op, 'pode', xt - 96, 14, 98, 82, `<rect x="${xt - 88}" y="18" width="82" height="58" rx="12" fill="${op.pode ? COR.um : COR.zero}" stroke="#fff" stroke-width="4"/>${tx(xt - 47, 46, op.pode ? 'PODE' : 'NÃO', 21, '#fff')}${tx(xt - 47, 65, 'copiar', 14, '#fff')}`)
+    + tocavel(op, 'zera', xt + 4, 14, 98, 82, `<rect x="${xt + 12}" y="${op.zera ? 21 : 18}" width="82" height="58" rx="24" fill="${op.zera ? '#a82a5b' : '#e2467f'}" stroke="#fff" stroke-width="4"/>${tx(xt + 53, 46, 'APITO', 18, '#fff')}${tx(xt + 53, 65, 'abaixar', 14, '#fff')}${op.zera ? `<path d="M${xt + 100},30 l16,-8 M${xt + 102},46 h18 M${xt + 100},62 l16,8" stroke="#e2467f" stroke-width="5" stroke-linecap="round"/>` : ''}`);
+  if (onda) c += ondaViva(14, 243, 612, onda, op.linhas);
+  if (op.guia) c += op.guia === 'dado' ? maoCena(140, y + 70) : op.guia === 'pode' ? maoCena(xt - 47, 50) : op.guia === 'zera' ? maoCena(xt + 53, 50) : maoCena(xt + 10, base - 60);
+  return c;
+}
+
+// ---------- tambor com velocidade: quantas batidas em 1 segundo ----------
+export function cenaRitmo([hz], sai, op = {}) {
+  const x0 = op.larga ? -140 : 0, W = op.larga ? 940 : 640, dur = 1 / hz, seg = 2, xa = 40, px = 280, passos = seg * hz, t = String(hz).replace('.', ',');
+  const borrao = !!op.borrao; let d = `M${xa},296`;
+  for (let k = 0; k < Math.max(1, passos); k++) { const a = xa + k * dur * px; d += ` V252 H${a + Math.min(dur / 2 * px, 60)} V296 H${Math.min(xa + seg * px, a + dur * px)}`; }
+  let c = `<rect x="${x0}" y="-140" width="${W}" height="620" fill="#ffeef6"/><rect x="${x0}" y="196" width="${W}" height="300" fill="#d9b48c"/>`;
+  const vaivem = `dur="${dur}s" repeatCount="indefinite"`;
+  c += op.placa ? `<rect x="60" y="24" width="280" height="160" rx="14" fill="#1f6b3a" stroke="#14522b" stroke-width="4"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<rect x="${84 + k * 30}" y="172" width="18" height="12" fill="#ffcc13"/>`).join('')}<path d="M136,92 H200" stroke="#ffcc13" stroke-width="6" stroke-dasharray="10 8" class="fluxo"/><rect x="82" y="68" width="58" height="44" rx="10" fill="#dfe6ee" stroke="#9fb0c2" stroke-width="3"/>${tx(111, 98, 'TUM', 16, '#e2467f')}${tx(111, 134, 'clock', 18, '#fff')}<rect x="200" y="48" width="108" height="92" rx="8" fill="#263445"/>${tx(254, 102, 'FPGA', 24, '#fff')}` : op.led ? `<rect x="120" y="30" width="180" height="160" rx="24" fill="#263445"/><g transform="translate(210,118) scale(1.5)"><g class="${borrao ? '' : 'fpisca'}" ${borrao ? 'opacity=".12"' : `style="animation-duration:${dur}s"`}><circle cy="-10" r="34" fill="#ffcc13" opacity=".35"/><path d="M-20,18 V-10 a20,20 0 0 1 40,0 V18z" fill="#ffd83d" stroke="#d9a400" stroke-width="3"/></g><path d="M-20,18 V-10 a20,20 0 0 1 40,0 V18z" fill="none" stroke="#7a8796" stroke-width="3"/><path d="M-10,22 v18 M10,22 v18" stroke="#9fb0c2" stroke-width="5"/>${borrao ? tx(0, 12, '?', 34, '#fff') : ''}</g>`
+    : `<circle cx="210" cy="124" r="74" fill="#ffcc13" opacity="0"><animate attributeName="opacity" values=".55;0;0" keyTimes="0;.3;1" ${vaivem}/></circle><g transform="translate(210,138) scale(1.25)"><path d="M-50,-18 V34 q50,26 100,0 V-18z" fill="#e2467f"/><path d="M-50,-10 L-25,42 L0,-4 L25,42 L50,-10" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><ellipse cy="-18" rx="50" ry="19" fill="#fff4dc" stroke="#b3305f" stroke-width="5"/><g><animateTransform attributeName="transform" type="rotate" values="0 58 -66;-26 58 -66;0 58 -66" keyTimes="0;.5;1" ${vaivem}/><path d="M8,-26 L58,-66" stroke="#8a5a2e" stroke-width="8" stroke-linecap="round"/><circle cx="6" cy="-24" r="9" fill="#8a5a2e"/></g></g>`;
+  c += `<rect x="372" y="34" width="216" height="140" rx="24" fill="#fff" stroke="#c9d6e3" stroke-width="4"/>${tx(480, 108, op.esconde ? '?' : op.numero || t, op.numero && op.numero.length > 3 ? 54 : 72, op.esconde ? '#148a32' : '#d97a00')}${tx(480, 152, op.unidade || (op.led ? 'piscadas por segundo' : 'batidas por segundo'), 17, '#52749b')}`;
+  if (borrao) return c + `<rect x="14" y="212" width="612" height="122" rx="16" fill="#fff" stroke="#c9d6e3" stroke-width="3"/><path d="${Array.from({ length: 70 }, (_, k) => `M${44 + k * 8},232 V296`).join('')}" stroke="#ff8a00" stroke-width="5"/>${tx(320, 322, '1 segundo: tantas batidas que vira um borrão', 17, '#52749b')}`;
+  c += `<rect x="14" y="212" width="612" height="122" rx="16" fill="#fff" stroke="#c9d6e3" stroke-width="3"/>${[0, 1, 2].map(k => `<path d="M${xa + k * px},222 V306" stroke="#9fb0c2" stroke-width="3" stroke-dasharray="6 5"/>${tx(xa + k * px, 326, k + ' s', 16, '#52749b', k === 0 ? 'start' : k === 2 ? 'end' : 'middle')}`).join('')}<path d="${d}" fill="none" stroke="#c9d6e3" stroke-width="5" stroke-linejoin="round"/><svg x="${xa - 4}" y="220" width="${seg * px + 8}" height="86" viewBox="${xa - 4} 220 ${seg * px + 8} 86"><g><clipPath id="cr${op.id || 0}"><rect x="${xa - 4}" y="220" width="0" height="86"><animate attributeName="width" from="0" to="${seg * px + 8}" dur="${seg}s" repeatCount="indefinite"/></rect></clipPath><path d="${d}" clip-path="url(#cr${op.id || 0})" fill="none" stroke="#ff8a00" stroke-width="7" stroke-linejoin="round"/></g></svg>`;
+  return c;
+}
+
+// ---------- ônibus: o botão PARE liga o aviso, a porta desliga ----------
+// entradas: [botão PARE pressionado, porta aberta]; saída: aviso aceso
+export function cenaOnibus([s, r], sai, op = {}) {
+  const x0 = op.larga ? -140 : 0, W = op.larga ? 940 : 640, onda = op.onda, base = onda ? 232 : 316, y = onda ? 92 : 134, esc = sai === null;
+  let c = `<rect x="${x0}" y="-140" width="${W}" height="620" fill="#ffd98a"/><rect x="${x0}" y="${base - 12}" width="${W}" height="500" fill="#5d6874"/><rect x="24" y="84" width="118" height="${base - 150}" rx="14" fill="#bfe3ff" stroke="#fff" stroke-width="6"/><path d="M40,${base - 80} L110,96" stroke="#fff" stroke-width="10" opacity=".7"/><path d="M${x0},70 H${x0 + W}" stroke="#b9c3ce" stroke-width="9"/>`;
+  c += `<rect x="150" y="8" width="300" height="50" rx="12" fill="#1d1414" stroke="#3d4754" stroke-width="4"/>${tx(300, 41, esc ? '?' : 'PARADA SOLICITADA', esc ? 32 : 24, esc ? '#7dff9a' : sai ? '#ff9a1f' : '#5a3d28')}${sai ? '<rect x="144" y="2" width="312" height="62" rx="16" fill="none" stroke="#ff9a1f" stroke-width="4" opacity=".55"/>' : ''}`;
+  if (!esc) c += etiqueta(544, 34, sai ? 'aviso: 1' : 'aviso: 0', sai, 17);
+  // passageira com a mão no botão só enquanto pressiona
+  c += `<path d="M330,66 V${base - 10}" stroke="#e8b400" stroke-width="13"/>`;
+  c += `<g transform="translate(${onda ? 230 : 212},${y + (onda ? 22 : 6)}) scale(${onda ? 0.82 : 1})"><path d="M-14,92 V${onda ? 142 : base - y - 14} M14,92 V${onda ? 142 : base - y - 14}" stroke="#3d4754" stroke-width="15" stroke-linecap="round"/><path d="M-28,42 q28,-16 56,0 l8,56 h-72z" fill="#0097a7"/><path d="${s ? 'M28,52 L76,54 L98,40' : 'M28,52 L48,88'}" fill="none" stroke="#0097a7" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${s ? 102 : 50}" cy="${s ? 38 : 94}" r="11" fill="#a9714b"/>${biaRosto(1)}</g>`;
+  c += tocavel(op, 's', 288, y - 10, 124, 104, `<rect x="304" y="${y + 4}" width="52" height="66" rx="12" fill="#e8b400" stroke="#b38900" stroke-width="3"/><circle cx="330" cy="${y + 38}" r="20" fill="${s ? '#12743f' : '#1fa463'}" stroke="#fff" stroke-width="3"/>${tx(330, y + 43, 'PARE', 12, '#fff')}${etiqueta(382, y + 76, s ? '1' : '0', s, 16)}`);
+  const p = `<rect x="484" y="72" width="132" height="${base - 84}" rx="8" fill="${r ? '#9fe0a8' : '#8fa6bd'}" stroke="#3d4754" stroke-width="6"/>`;
+  c += tocavel(op, 'r', 474, 62, 152, base - 60, p + (r ? `<path d="M487,${base - 40} h126 v26 h-126z" fill="#b9c3ce"/><rect x="487" y="75" width="18" height="${base - 90}" fill="#d9e6f2" stroke="#3d4754" stroke-width="3"/><rect x="595" y="75" width="18" height="${base - 90}" fill="#d9e6f2" stroke="#3d4754" stroke-width="3"/>` : `<path d="M550,72 V${base - 12}" stroke="#3d4754" stroke-width="5"/><rect x="498" y="88" width="42" height="${base - 150}" rx="6" fill="#d9efff"/><rect x="560" y="88" width="42" height="${base - 150}" rx="6" fill="#d9efff"/>`) + etiqueta(550, base - 28, r ? 'porta aberta: 1' : 'porta: 0', r, 14));
+  if (onda) c += ondaViva(14, 243, 612, onda, op.linhas);
+  if (op.guia) c += op.guia === 's' ? maoCena(330, y + 38) : maoCena(550, 150);
+  return c;
+}

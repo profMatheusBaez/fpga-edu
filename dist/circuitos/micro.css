@@ -294,3 +294,11 @@ body.micro{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-
 @media (max-height:820px) and (min-width:761px){.novo .pconceito .pfig svg{max-height:34vh}}
 @media (max-height:820px) and (min-width:761px){.novo .pconceito .pfig>svg:not(.mcirc){max-height:26vh}}
 .pmini>svg.msegfig.dupla{width:min(56vw,420px)}
+/* módulo 9: cena sozinha, legenda embaixo e botões do ritmo */
+.ppalco.comcena.solta{justify-content:center}.comcena.solta>.pcena{flex:0 1 auto;width:min(92vw,calc((100vh - 380px)*1.88));max-width:none}
+.mleg{margin:0 auto;min-height:46px;max-width:1000px;text-align:center;font:800 clamp(17px,1.5vw,26px) var(--ui);color:#fff}.mleg.tem{background:#103765;border-radius:14px;padding:9px 24px;width:fit-content}
+.pcena .memo-dado,.pcena .memo-pulso,.pcena .no-chave{cursor:pointer}.pcena .mao-fantasma{pointer-events:none}.pcena .memo-pulso.bate rect{fill:transparent}
+.ppalco.pritmo{flex-direction:column;gap:22px}.pritmo>.mcenario{width:min(92vw,calc((100vh - 440px)*1.88))}.fbts{display:flex;gap:18px;justify-content:center}.fbts .fbt{border:0;border-radius:18px;padding:16px 30px;color:#fff;font:900 clamp(17px,1.4vw,24px) var(--ui);box-shadow:0 6px 0 rgba(16,55,101,.22)}
+.pmini>svg.ondaseg{width:min(34vw,560px)}.pop svg.ondaseg{width:clamp(220px,20vw,360px)}
+@media (max-width:760px){.comcena.solta>.pcena{width:100%;max-width:none}.pritmo>.mcenario{width:100%}.fbts{gap:10px;width:100%}.fbts .fbt{flex:1;padding:16px 6px}.pmini>svg.ondaseg{width:86vw}.pop svg.ondaseg{width:60vw}.mleg{font-size:16px;min-height:52px;width:94%}.mleg.tem{padding:8px 14px;width:94%}}
+.comcena.solta:has(+.mleg)>.pcena{width:min(92vw,calc((100vh - 440px)*1.88))}@media (max-width:760px){.comcena.solta:has(+.mleg)>.pcena{width:100%}}

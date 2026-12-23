@@ -1,112 +1,124 @@
 // Módulo 9 (blocos 2 a 4): frequência, trava SR e memória com enable e reset.
 const E = (instr, ops, certa, ok, erro, extra = {}) => ({ tipo: 'escolha', instr, ops: ops.map(o => (Array.isArray(o) ? o : [o, 'txt'])), certa, ok, erro, ...extra });
-const F = (instr, ini, alvo, ok, erro) => ({ tipo: 'freq', instr, ini, alvo, ok, erro });
+const F = (instr, ini, alvo, ok, erro, extra = {}) => ({ tipo: 'freq', instr, ini, alvo, ok, erro, ...extra });
 
 // peças
 const bot = (id, y, texto, rotulo, cor) => ({ id, tipo: 'chave', x: 150, y, v: 0, botao: true, texto, rotulo, cor });
 const ch = (id, v, y, rotulo, s = 1) => ({ id, tipo: 'chave', x: 150, y, v, rotulo, s });
 const L = (rotulo = '') => ({ id: 'l', tipo: 'luz', x: 760, y: 190, rotulo });
 // trava SR com dois botões
-const srC = (q = 0, rot = ['S', 'R', 'luz'], cores = ['#1fa463', '#e2467f']) => ({ nos: [bot('s', 110, rot[0], rot[0] === 'S' ? 'liga' : '', cores[0]), bot('r', 270, rot[1], rot[1] === 'R' ? 'desliga' : '', cores[1]), { id: 'm', tipo: 'bloco', bloco: 'sr', x: 470, y: 190, q }, L(rot[2])], fios: [['s', 'm', 0], ['r', 'm', 1], ['m', 'l']] });
+const srC = (q = 0, rot = ['S', 'R', 'aviso'], cores = ['#1fa463', '#e2467f']) => ({ nos: [bot('s', 110, rot[0], rot[0] === 'S' ? 'liga' : '', cores[0]), bot('r', 270, rot[1], rot[1] === 'R' ? 'desliga' : '', cores[1]), { id: 'm', tipo: 'bloco', bloco: 'sr', x: 470, y: 190, q }, L(rot[2])], fios: [['s', 'm', 0], ['r', 'm', 1], ['m', 'l']] });
 // memória com dado, enable, pulso e reset
-const memC = (q = 0, dado = 0, en = 0, rot = 'guardado') => ({ nos: [ch('d', dado, 75, 'dado', 0.6), ch('en', en, 150, 'enable', 0.6), { ...bot('clk', 228, 'pulso', '', '#0097a7'), s: 0.6 }, { ...bot('rst', 306, 'reset', '', '#e2467f'), s: 0.6 }, { id: 'm', tipo: 'bloco', bloco: 'memo', x: 470, y: 190, q, h: 250 }, L(rot)], fios: [['d', 'm', 0], ['en', 'm', 1], ['clk', 'm', 2], ['rst', 'm', 3], ['m', 'l']] });
+const memC = (q = 0, dado = 0, en = 0, rot = 'guardado') => ({ nos: [ch('d', dado, 75, 'dado', 0.6), ch('en', en, 150, 'enable', 0.6), { ...bot('clk', 228, '', 'pulso', '#0097a7'), s: 0.6 }, { ...bot('rst', 306, '', 'reset', '#e2467f'), s: 0.6 }, { id: 'm', tipo: 'bloco', bloco: 'memo', x: 470, y: 190, q, h: 250 }, L(rot)], fios: [['d', 'm', 0], ['en', 'm', 1], ['clk', 'm', 2], ['rst', 'm', 3], ['m', 'l']] });
+
+// ---------- cenas: o tambor (bloco 2), o ônibus (bloco 3) e a aula de dança com permissão (bloco 4) ----------
+const noOnibus = ({ val, e, toca, guia }) => ['onibus', [val.s, val.r], val.l, { toca, guia, onda: e.hist, linhas: [['PARE', 's', '#1fa463'], ['porta', 'r', '#e2467f'], ['aviso', 'l', '#ff8a00']] }];
+const pergOnibus = (ents, sai) => ({ visto }) => ['onibus', ents, visto ? sai : null, {}];
+const BUS = [['PARE', 'porta', 'aviso'], ['#1fa463', '#e2467f']];
+const naDanca = ({ val, e, toca, guia }) => ['danca', [val.d, val.l], 1, { pode: val.en, zera: val.rst, bate: val.clk, toca, guia, onda: e.hist, linhas: [['tambor', 'clk', '#0097a7'], e.hist.some(h => h.rst) || e.t.apito ? ['apito', 'rst', '#e2467f'] : ['placa', 'en', '#8b4fd8'], ['Bia', 'l', '#ff8a00']] }];
+const pergDanca = (antes, depois, op, opDepois = op) => ({ visto }) => ['danca', visto ? depois : antes, visto ? 1 : null, visto ? opDepois : op];
 
 export const MODULO_FREQ = {
-  id: 'freq', titulo: 'Frequência', historia: 'Batidas por segundo', capa: 'tempo',
+  id: 'freq', titulo: 'Frequência', historia: 'O ritmo do tambor', capa: 'tempo',
   fases: [
-    { nome: 'Conheça', micro: 'Uma batida por segundo', ganho: 'Você ajustou a frequência', telas: [
+    { nome: 'Conheça', micro: 'Devagar e rápido', ganho: 'Você mudou o ritmo', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'O relógio faz tic-tac.', cena: 'tique', legenda: 'O ponteiro dos segundos anda uma vez por segundo. É uma batida por segundo.' },
-        { titulo: 'O coração também bate.', cena: 'coracao', legenda: 'Quando você corre, ele bate mais vezes por segundo. Fica mais rápido.' },
+        { titulo: 'Música lenta: tum... tum...', cena: 'ritmo1', legenda: 'Uma batida em cada segundo. Veja o desenho embaixo.' },
+        { titulo: 'Música rápida: tum tum tum tum!', cena: 'ritmo4', legenda: 'Quatro batidas em cada segundo. No desenho, elas ficam mais juntas.' },
       ] },
-      { tipo: 'conceito', nome: 'FREQUÊNCIA (quantas batidas por segundo)', frase: 'Frequência diz <b>quantas vezes</b> algo acontece <b>em um segundo</b>. Mais batidas = mais rápido.', figura: 'onda' },
-      F('Deixe o LED piscando 1 vez por segundo.', 4, 1, 'Isso! 1 piscada por segundo.', 'Conte as piscadas entre 0 s e 1 s. Tem que ser uma só.'),
+      F('Esta música está rápida. Deixe 1 batida por segundo.', 4, 1, 'Entre 0 s e 1 s cabe uma batida só.', 'Conte as batidas entre 0 s e 1 s. Tem que ser uma só.'),
+      { tipo: 'conceito', nome: 'FREQUÊNCIA (batidas em 1 segundo)', frase: 'Mais batidas no mesmo segundo = <b>mais rápido</b>.', figura: 'onda-4' },
     ] },
     { nome: 'Faça igual', micro: 'Hertz', ganho: 'Você usou o hertz', telas: [
-      { tipo: 'conceito', nome: 'HERTZ (Hz: batidas por segundo)', frase: 'A frequência tem uma unidade: o <b>hertz</b>. 2 Hz = 2 piscadas por segundo.', figura: 'onda' },
-      F('Deixe o LED em 2 Hz.', 0.5, 2, 'Isso! 2 piscadas a cada segundo.', 'Veja o número grande: tem que mostrar 2.'),
-      E('4 Hz quer dizer...', ['4 piscadas por segundo', '1 piscada a cada 4 segundos'], 0, 'Isso! Hz é por segundo.', 'Hz = piscadas em um segundo.', { figura: 'onda' }),
+      F('Agora 2 batidas por segundo.', 0.5, 2, 'Duas batidas em cada segundo.', 'O número grande tem que mostrar 2.'),
+      { tipo: 'conceito', nome: 'HERTZ (Hz: vezes por segundo)', frase: '2 batidas por segundo se escreve <b>2 Hz</b>.', figura: 'onda-2' },
+      E('Quantos hertz tem esta batida?', ['5 Hz', '3 Hz', '1 Hz'], 1, 'Isso! 3 batidas em 1 segundo.', 'Conte os degraus altos dentro de 1 segundo.', { emLinha: true, figura: 'onda-3' }),
     ] },
-    { nome: 'Varie', micro: 'Mais rápido', ganho: 'Você acelerou o pisca', telas: [
-      F('Deixe o LED bem rápido: 8 Hz.', 1, 8, 'Isso! 8 piscadas por segundo.', 'Aperte "mais rápido" até chegar no 8.'),
-      E('Qual pisca mais rápido?', ['8 Hz', '1 Hz'], 0, 'Isso! Mais hertz, mais rápido.', 'Mais batidas por segundo = mais rápido.'),
-      E('O dobro de 2 Hz é:', ['4 Hz', '3 Hz', '1 Hz'], 0, 'Isso! Dobrar a frequência deixa duas vezes mais rápido.', '2 + 2 = ?', { figura: 'onda' }),
+    { nome: 'Varie', micro: 'Do tambor para a luz', ganho: 'Você acelerou o pisca', telas: [
+      F('Uma luz também tem ritmo. Faça ela piscar a 8 Hz.', 1, 8, '8 piscadas em cada segundo.', 'Use "mais rápido" até chegar no 8.', { led: true }),
+      E('Qual das duas pisca mais rápido?', [['', 'onda-2'], ['', 'onda-6']], 1, 'Isso! Mais batidas no mesmo segundo.', 'Conte os degraus altos de cada uma.'),
+      E('A luz pisca a 2 Hz. E no dobro da velocidade?', ['4 Hz', '3 Hz', '1 Hz'], 0, 'Isso! Dobro de batidas, dobro da velocidade.', '2 + 2 = ?', { emLinha: true, cenario: () => ['ritmo', [2], 1, { led: true }] }),
     ] },
-    { nome: 'Sem ajuda', micro: 'Bem devagar', ganho: 'Você entendeu Hz, kHz e MHz', telas: [
-      { tipo: 'conceito', nome: 'QUILO E MEGA', frase: '<b>Quilo</b> = mil: 1 kHz = mil piscadas por segundo. <b>Mega</b> = milhão: 1 MHz = um milhão.', figura: 'onda' },
-      F('Deixe o LED piscando 1 vez a cada 2 segundos.', 2, 0.5, 'Isso! 1 piscada a cada 2 segundos = 0,5 Hz.', 'Entre 0 s e 2 s tem que ter uma piscada só.'),
-      E('Mil hertz se escreve...', ['1 kHz (quilohertz)', '1 MHz (megahertz)'], 0, 'Isso! Quilo = mil, como no quilograma.', 'Quilo quer dizer mil.'),
-      E('1 MHz (megahertz) é...', ['1 milhão de batidas por segundo', 'mil batidas por segundo'], 0, 'Isso! Mega = milhão.', 'Mega é maior que quilo.'),
+    { nome: 'Sem ajuda', micro: 'Bem devagar e muito rápido', ganho: 'Você entendeu Hz, kHz e MHz', telas: [
+      F('Faça a luz piscar 1 vez a cada 2 segundos.', 2, 0.5, '1 vez em 2 segundos = 0,5 Hz.', 'Entre 0 s e 2 s tem que caber uma piscada só.', { led: true }),
+      { tipo: 'conceito', nome: 'QUILO E MEGA', frase: '<b>Quilo</b> é mil, como no quilograma. <b>Mega</b> é um milhão.', figura: 'escada-hz' },
+      E('Mil batidas por segundo se escreve...', ['1 MHz', '1 kHz'], 1, 'Isso! k de quilo: mil.', 'Quilo quer dizer mil.', { emLinha: true, cenario: () => ['ritmo', [8], 1, { borrao: true, numero: '1000' }] }),
     ] },
     { nome: 'Desafio', micro: 'O clock da placa', ganho: 'Medalha da frequência', telas: [
-      { tipo: 'historia', cena: 'placaClock', texto: 'A placa Tang Primer 20K tem um clock (relógio de pulsos) de 27 MHz.', destaque: 'São 27 milhões de pulsos por segundo!' },
-      E('Se o LED trocar a cada batida de 27 MHz, nossos olhos veem...', ['O LED parece aceso o tempo todo', 'O LED piscando devagar'], 0, 'Isso! É rápido demais para os olhos.', 'Nossos olhos não conseguem ver 27 milhões de piscadas.'),
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'PRECISAMOS DIMINUIR O CLOCK', frase: 'Para ver o LED piscar, vamos <b>dividir</b> os 27 MHz até chegar em 1 Hz. Isso é o <b>divisor de clock</b> do módulo 11.', figura: 'onda' },
+      { tipo: 'zoom', camadas: [
+        { titulo: 'A placa também tem um tambor: o clock.', cena: 'ritmoPlaca', legenda: 'Ele bate a 27 MHz: 27 milhões de vezes por segundo!' },
+      ] },
+      E('Uma luz piscando a 27 MHz: o que os seus olhos veem?', ['Uma luz sempre acesa', 'Uma luz piscando devagar'], 0, 'Isso! É rápido demais para os olhos.', 'Alguém consegue contar milhões de piscadas num segundo?', { cenario: () => ['ritmo', [8], 1, { led: true, borrao: true, numero: '27', unidade: 'milhões por segundo' }] }),
+      F('Então vamos deixar bem mais lento: 1 Hz.', 8, 1, 'Agora dá para ver! No módulo 11 você faz isso na placa.', 'Use "mais devagar" até chegar no 1.', { led: true }),
     ] },
   ],
 };
 
 export const MODULO_SR = {
-  id: 'travasr', titulo: 'Trava SR', historia: 'Liga e desliga com dois botões', capa: 'tempo',
+  id: 'travasr', titulo: 'Trava SR', historia: 'O botão PARE do ônibus', capa: 'tempo',
   fases: [
-    { nome: 'Conheça', micro: 'O botão PARE', ganho: 'Você usou uma trava', telas: [
+    { nome: 'Conheça', micro: 'Pressionou, ficou aceso', ganho: 'Você usou uma trava', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'No ônibus, você aperta PARE.', cena: 'onibus', legenda: 'Você solta o botão, mas o aviso "parada solicitada" continua aceso.' },
-        { titulo: 'Quem apaga o aviso?', cena: 'onibusPorta', legenda: 'Quando a porta abre, o aviso apaga. São dois botões: um liga, outro desliga.' },
+        { titulo: 'A Bia quer descer: pressiona PARE.', cena: 'onibusPede', legenda: 'O aviso acende lá em cima.' },
+        { titulo: 'Ela já soltou o botão.', cena: 'onibusSolta', legenda: 'O botão voltou para 0. O aviso continua aceso!' },
       ] },
-      { tipo: 'conceito', nome: 'TRAVA SR (S liga, R desliga, e ela lembra)', frase: '<b>S</b> (de set: ligar) acende. <b>R</b> (de reset: desligar) apaga. Quando você solta os dois, a trava <b>lembra</b> o último.', figura: 'x-S liga · R desliga' },
-      { tipo: 'toque', instr: 'Aperte o S (liga) e solte.', circ: srC(0), mao: 's', alvo: e => e.val.l === 1, ok: 'Isso! Você soltou, e a luz continua acesa.' },
+      { tipo: 'toque', soCena: true, instr: 'Sua vez: pressione PARE.', ondeClicar: 'no botão PARE', circ: srC(0, ...BUS), mao: 's', alvo: e => e.val.l === 1, cenario: noOnibus, ok: 'Foi só um toque, mas o aviso ficou em 1.' },
+      { tipo: 'toque', soCena: true, instr: 'O ônibus parou. Abra a porta.', ondeClicar: 'na porta', circ: srC(1, ...BUS), mao: 'r', alvo: e => e.val.l === 0, cenario: noOnibus, ok: 'A porta apagou o aviso.' },
+      { tipo: 'conceito', nome: 'TRAVA SR (dois botões, um bit)', frase: '<b>S</b> liga. <b>R</b> desliga. Soltou os dois? Ela <b>lembra</b>.', figura: srC(1) },
     ] },
-    { nome: 'Faça igual', micro: 'Desligar', ganho: 'Você apagou com o R', telas: [
-      { tipo: 'toque', instr: 'Agora aperte o R (desliga).', circ: srC(1), mao: 'r', alvo: e => e.val.l === 0, ok: 'Isso! O R apagou, e a luz fica apagada.' },
-      E('Apertei o S e soltei. A luz...', ['Continua acesa', 'Apaga sozinha'], 0, 'Isso! A trava lembra.', 'A trava guarda o último botão.'),
+    { nome: 'Faça igual', micro: 'No circuito', ganho: 'Você ligou e desligou a trava', telas: [
+      { tipo: 'toque', instr: 'No circuito, pressione o S (liga).', circ: srC(0, ['S', 'R', 'aviso']), mao: 's', alvo: e => e.val.l === 1, cenario: noOnibus, ok: 'S é o botão PARE: acende e fica.' },
+      { tipo: 'toque', instr: 'Agora o R (desliga).', circ: srC(1, ['S', 'R', 'aviso']), mao: 'r', alvo: e => e.val.l === 0, cenario: noOnibus, ok: 'R é a porta: apaga e fica apagado.' },
+      E('Alguém pressionou PARE e já soltou. Como está o aviso?', ['Apagado', 'Aceso'], 1, 'Isso! A trava lembra.', 'O aviso apaga sozinho no ônibus?', { emLinha: true, cenario: pergOnibus([0, 0], 1) }),
     ] },
     { nome: 'Varie', micro: 'Várias vezes', ganho: 'Você controlou a trava', telas: [
-      { tipo: 'toque', instr: 'Ligue, desligue, ligue de novo e desligue.', circ: srC(0), alvo: e => e.mexeu >= 4 && e.val.l === 0, ok: 'Isso! Cada botão faz sempre a mesma coisa.' },
-      E('A luz já está acesa e você aperta S de novo. A luz...', ['Continua acesa', 'Apaga'], 0, 'Isso! S só liga. Não troca.', 'S quer dizer ligar. Já está ligada.', { circ: srC(1) }),
+      { tipo: 'toque', instr: 'Duas viagens: ligue, desligue, ligue e desligue.', circ: srC(0), alvo: e => e.mexeu >= 4 && e.val.l === 0, sol: ['s', 'r'], cenario: noOnibus, ok: 'Cada botão faz sempre a mesma coisa.' },
+      E('O aviso já está aceso. Outra pessoa pressiona PARE. E agora?', ['Continua aceso', 'Apaga', 'Pisca'], 0, 'Isso! S só liga, nunca troca.', 'O PARE serve só para ligar.', { cenario: pergOnibus([1, 0], 1) }),
     ] },
-    { nome: 'Sem ajuda', micro: 'S, R e a chave', ganho: 'Você comparou trava e chave', telas: [
-      E('Para que serve o R?', ['Para desligar e apagar a memória', 'Para ligar'], 0, 'Isso! R = reset = desligar.', 'R vem de reset.', { circ: srC(1) }),
-      E('Qual é a diferença entre a trava e uma chave comum?', ['A trava lembra depois que você solta o botão', 'Não tem diferença'], 0, 'Isso! Um aperto rápido já basta.', 'Na trava, você aperta e solta. A luz continua.'),
-      { tipo: 'toque', instr: 'Deixe a luz acesa.', circ: srC(0), alvo: e => e.val.l === 1, ok: 'Isso! S acendeu.' },
+    { nome: 'Sem ajuda', micro: 'Quem faz o quê?', ganho: 'Você entendeu a trava', telas: [
+      { tipo: 'toque', instr: 'Deixe o aviso aceso.', circ: srC(0), alvo: e => e.val.l === 1, cenario: noOnibus, ok: 'Um toque no S já basta.' },
+      E('No ônibus, quem faz o papel do R?', ['O botão PARE', 'O motorista', 'A porta abrindo'], 2, 'Isso! R desliga o aviso.', 'O que apaga o aviso?', { cenario: () => ['onibus', [0, 0], 1, {}] }),
+      E('O que a trava tem que uma campainha não tem?', ['Ela lembra depois que você solta', 'Ela faz mais barulho'], 0, 'Isso! A campainha para quando você solta.', 'Pense em quando você tira o dedo do botão.', { figura: srC(1) }),
     ] },
-    { nome: 'Desafio', micro: 'O ônibus', ganho: 'Medalha da trava SR', telas: [
-      { tipo: 'historia', cena: 'onibus', texto: 'O aviso "parada solicitada" do ônibus é uma trava SR.', destaque: 'O botão PARE é o S. A porta abrindo é o R.' },
-      { tipo: 'toque', instr: 'Peça a parada.', circ: srC(0, ['PARE', 'porta', 'aviso'], ['#e2467f', '#2f80ed']), mao: 's', alvo: e => e.val.l === 1, ok: 'Isso! O aviso acendeu e ficou aceso.' },
-      { tipo: 'toque', instr: 'O ônibus parou e a porta abriu. Apague o aviso.', circ: srC(1, ['PARE', 'porta', 'aviso'], ['#e2467f', '#2f80ed']), mao: 'r', alvo: e => e.val.l === 0, ok: 'Isso! A porta apagou o aviso.' },
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'A TRAVA É A MEMÓRIA MAIS SIMPLES', frase: 'Com dois botões, ela guarda 1 bit. No próximo bloco, a memória ganha <b>clock</b>, <b>enable</b> e <b>reset</b>.', figura: 'x-S liga · R desliga' },
+    { nome: 'Desafio', micro: 'A viagem inteira', ganho: 'Medalha da trava SR', telas: [
+      E('A porta está aberta. Como está o aviso?', ['Aceso', 'Apagado'], 1, 'Isso! A porta é o R.', 'O que a porta faz com o aviso?', { emLinha: true, cenario: pergOnibus([0, 1], 0) }),
+      { tipo: 'toque', instr: 'Apague o aviso e depois acenda de novo.', circ: srC(1), alvo: e => e.mexeu >= 2 && e.val.l === 1, sol: ['r', 's'], cenario: noOnibus, ok: 'Desligou e ligou de novo. A última ordem é a que vale.' },
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'A TRAVA É A MEMÓRIA MAIS SIMPLES', frase: 'Dois botões e <b>1 bit</b> guardado.', figura: 'cena-onibusSolta' },
     ] },
   ],
 };
 
 export const MODULO_ENRST = {
-  id: 'enrst', titulo: 'Enable e reset', historia: 'Quando guardar e como apagar', capa: 'tempo',
+  id: 'enrst', titulo: 'Enable e reset', historia: 'Dançar com permissão', capa: 'tempo',
   fases: [
-    { nome: 'Conheça', micro: 'Permissão para guardar', ganho: 'Você usou o enable', telas: [
+    { nome: 'Conheça', micro: 'Pode ou não pode?', ganho: 'Você usou o enable', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Na sala, você copia do quadro.', cena: 'quadro', legenda: 'Mas só copia quando a professora deixa. Essa permissão é o enable.' },
+        { titulo: 'A aula ganhou uma placa: NÃO.', cena: 'dancaPode', legenda: 'O tambor bateu, mas a Bia não copiou. Falta permissão.' },
+        { titulo: 'Agora a placa diz PODE.', cena: 'dancaPode1', legenda: 'O tambor bateu e ela copiou.' },
       ] },
-      { tipo: 'conceito', nome: 'ENABLE (permissão para guardar)', frase: 'A memória só guarda o dado no <b>pulso</b> (o clock) se o <b>enable</b> estiver em 1. Com enable = 0, ela ignora o pulso.', figura: 'onda' },
-      { tipo: 'toque', instr: 'O dado é 1. Ligue o enable e depois aperte o pulso.', circ: memC(0, 1, 0), mao: 'en', alvo: e => e.val.l === 1, ok: 'Isso! Com permissão, o pulso guardou o 1.' },
+      { tipo: 'toque', soCena: true, instr: e => (e.circ.nos.find(n => n.id === 'en').v ? 'Agora bata o tambor.' : 'Vire a placa para PODE.'), ondeClicar: 'na placa e no tambor', circ: memC(0, 1, 0), mao: e => (e.circ.nos.find(n => n.id === 'en').v ? 'clk' : 'en'), alvo: e => e.val.l === 1, sol: ['en', 'clk'], cenario: naDanca, ok: 'Com permissão, a batida vale.' },
+      { tipo: 'conceito', nome: 'ENABLE (permissão para copiar)', frase: '<b>1</b>: a memória copia no pulso. <b>0</b>: ela ignora o pulso.', figura: 'cena-dancaPode' },
     ] },
     { nome: 'Faça igual', micro: 'Sem permissão', ganho: 'Você viu o enable bloquear', telas: [
-      { tipo: 'toque', instr: 'Enable está em 0. Aperte o pulso e veja o que acontece.', circ: memC(1, 0, 0), mao: 'clk', alvo: e => e.ultimo === 'clk' && e.val.en === 0 && e.val.l === 1, ok: 'Isso! Sem permissão, a memória não mudou.' },
-      E('Enable = 0 quer dizer...', ['A memória não pode guardar', 'A memória guarda tudo'], 0, 'Isso! Ela ignora o pulso.', 'Enable é a permissão.'),
+      { tipo: 'toque', instr: 'O enable está em 0. Dê um pulso e observe a Bia.', circ: memC(1, 0, 0), mao: 'clk', alvo: e => e.ultimo === 'clk' && e.val.en === 0 && e.val.l === 1, cenario: naDanca, ok: 'Nada mudou: ela ignorou a batida.' },
+      E('Placa em NÃO. O tambor vai bater. A Bia vai copiar?', ['Sim, vai levantar o braço', 'Não, vai continuar igual'], 1, 'Isso! Sem permissão, nada muda.', 'O que a placa está dizendo?', { cenario: pergDanca([1, 0], [1, 0], { pode: 0 }, { pode: 0, bate: true }) }),
     ] },
-    { nome: 'Varie', micro: 'Apagar tudo', ganho: 'Você usou o reset', telas: [
-      { tipo: 'conceito', nome: 'RESET (apagar: volta para 0)', frase: 'O botão <b>reset</b> apaga a memória na hora: ela volta para 0. É como apagar o quadro.', figura: 'x-reset → 0' },
-      { tipo: 'toque', instr: 'A memória guardou 1. Apague com o reset.', circ: memC(1, 1, 1), mao: 'rst', alvo: e => e.val.l === 0, ok: 'Isso! O reset apagou tudo.' },
-      E('O reset funciona mesmo com enable = 0?', ['Sim, ele apaga sempre', 'Não'], 0, 'Isso! O reset não precisa de permissão.', 'Teste de cabeça: o reset apaga sempre.'),
+    { nome: 'Varie', micro: 'O apito', ganho: 'Você usou o reset', telas: [
+      { tipo: 'zoom', camadas: [
+        { titulo: 'Piiii! O apito faz abaixar o braço.', cena: 'dancaZera', legenda: 'Não importa a placa nem o tambor: ela volta para 0 na hora.' },
+      ] },
+      { tipo: 'toque', soCena: true, apito: true, instr: 'Use o apito.', ondeClicar: 'no apito', circ: memC(1, 1, 0), mao: 'rst', alvo: e => e.val.l === 0, cenario: naDanca, ok: 'Voltou para 0, mesmo com a placa em NÃO.' },
+      { tipo: 'conceito', nome: 'RESET (volta para 0)', frase: 'O <b>reset</b> apaga a memória na hora.', figura: memC(0, 1, 0) },
     ] },
-    { nome: 'Sem ajuda', micro: 'Guarde sozinho', ganho: 'Você guardou sem ajuda', telas: [
-      { tipo: 'toque', instr: 'Guarde o 1 na memória.', circ: memC(0, 0, 0), alvo: e => e.val.l === 1, ok: 'Isso! Dado = 1, enable = 1 e um pulso.' },
-      { tipo: 'toque', instr: 'Agora guarde o 0, sem usar o reset.', circ: memC(1, 1, 1), alvo: e => e.val.l === 0 && e.ultimo === 'clk', ok: 'Isso! Dado = 0 e um pulso.' },
+    { nome: 'Sem ajuda', micro: 'Guarde e apague', ganho: 'Você guardou sem ajuda', telas: [
+      { tipo: 'toque', instr: 'Guarde o 1 na memória.', circ: memC(0, 0, 0), alvo: e => e.val.l === 1, sol: ['d', 'en', 'clk'], cenario: naDanca, ok: 'Dado 1, enable 1 e um pulso.' },
+      { tipo: 'toque', instr: 'Agora guarde o 0 sem usar o reset.', circ: memC(1, 1, 1), alvo: e => e.val.l === 0 && e.ultimo === 'clk', sol: ['d', 'clk'], cenario: naDanca, ok: 'Dado 0 e um pulso.' },
+      E('Qual funciona mesmo com o enable em 0?', ['O pulso', 'O dado', 'O reset'], 2, 'Isso! O reset não pede permissão.', 'Lembre do apito.', { emLinha: true, cenario: () => ['danca', [1, 1], 1, { pode: 0 }] }),
     ] },
-    { nome: 'Desafio', micro: 'O placar do jogo', ganho: 'Medalha do enable e reset', telas: [
-      { tipo: 'historia', cena: 'quadro', texto: 'Como no quadro: o placar só marca ponto com o jogo valendo (enable). Na partida nova, ele zera (reset).', destaque: 'Quase toda memória da placa tem clock, enable e reset.' },
-      { tipo: 'toque', instr: 'Jogo valendo! Guarde o ponto (1).', circ: memC(0, 1, 0, 'ponto'), alvo: e => e.val.l === 1, ok: 'Isso! Ponto marcado.' },
-      { tipo: 'toque', instr: 'Nova partida: zere o placar.', circ: memC(1, 1, 1, 'ponto'), mao: 'rst', alvo: e => e.val.l === 0, ok: 'Isso! Placar zerado.' },
-      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'CLOCK, ENABLE E RESET', frase: '<b>Clock</b> diz quando. <b>Enable</b> diz se pode. <b>Reset</b> apaga. No módulo 10, juntamos várias dessas memórias.', figura: 'onda' },
+    { nome: 'Desafio', micro: 'A aula completa', ganho: 'Medalha do enable e reset', telas: [
+      { tipo: 'toque', instr: 'Faça a Bia levantar o braço.', cenario: naDanca, circ: memC(0, 0, 0), alvo: e => e.val.l === 1, sol: ['d', 'en', 'clk'], ok: 'Dado, permissão e batida: precisou dos três.' },
+      { tipo: 'toque', instr: 'Fim da aula! Abaixe o braço da Bia com um toque só.', apito: true, cenario: naDanca, circ: memC(1, 1, 1), alvo: e => e.val.l === 0 && e.ultimo === 'rst', sol: ['rst'], ok: 'O reset resolve com um toque.' },
+      { tipo: 'conceito', titulo: 'Guarde isso!', nome: 'CLOCK, ENABLE E RESET', frase: '<b>Clock</b>: quando. <b>Enable</b>: se pode. <b>Reset</b>: apaga.', figura: memC(1, 1, 1) },
     ] },
   ],
 };
