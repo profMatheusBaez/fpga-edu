@@ -277,3 +277,12 @@ body.micro{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-
 .ptraduz.comcena .pcena{width:min(44vw,calc((100vh - 680px)*1.88))}
 @media (min-width:761px){.novo .pfig svg{max-height:calc(100vh - 530px)}}
 @media (max-width:760px){.ptraduz.comcena .pcena{width:100%}.novo .comcena:has(>.pops) .mcirc.empe{max-height:27vh}.novo .comcena>.pops:not(.pcol){width:100%;padding:0 12px;gap:10px}.novo .comcena>.pops:not(.pcol) .pop{min-height:66px;min-width:0;flex:1 1 40%}}
+/* cantina e mapa que ensina */
+.vpula{animation:vpop .35s ease-out}
+.pqm{flex:0 0 auto;background:#fff;border:3px solid #d6e2ee;border-radius:20px;padding:14px 20px;display:grid;gap:10px;min-width:250px}.pqm h3{margin:0;font:800 16px var(--ui);color:#6b7c93}.qm{display:grid;grid-template-columns:28px auto;gap:4px 10px;align-items:center}.qm>b{font:900 28px var(--ui);color:#103765}.qmv{display:flex;gap:6px;min-height:32px;align-items:center}.qmv i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;font:900 18px var(--ui);color:#fff}.qmv .b1{background:#ff8a00}.qmv .b0{background:#3b82f6}.qmv em{color:#9fb0c2;font:900 22px var(--ui)}.qm strong{grid-column:1/3;min-height:22px;font:900 18px var(--ui);color:#148a32}.qm.some>b{text-decoration:line-through;opacity:.4}.qm.some strong{color:#8a96a3}.qm.fica>b{color:#148a32}
+.comcena>.pkmapa{flex:1 1 0;min-width:0;display:flex;justify-content:center}.comcena>.pkmapa svg.kmapa{width:100%;max-width:620px}.comcena:has(>.pkmapa) .pcena{flex-basis:min(34vw,620px)}
+@media (max-width:760px){.comcena>.pkmapa{flex:0 0 auto;width:100%}.comcena>.pkmapa svg.kmapa{max-height:29vh}.comcena:has(>.pkmapa) .pcena{flex-basis:auto;max-width:calc(24vh*1.88)}.pqm{width:100%;min-width:0;padding:8px 12px;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.pqm h3{display:none}.qmv{gap:3px;min-height:24px}.qmv i{width:20px;height:24px;font-size:13px;border-radius:6px}.qm>b{font-size:22px}.qm{gap:2px 6px;grid-template-columns:20px auto}.qm strong{font-size:15px;min-height:18px}}
+@media (min-width:761px){.novo .pfig svg.kmapa,.novo .pfig svg.vfig{max-height:calc(100vh - 600px)}}
+.vtab{min-width:0}
+.novo .pinstr:has(.nbar){padding-top:8px}
+@media (max-width:760px){.novo .pfig svg.kmapa,.novo .pmini>svg.kmapa{width:84vw;max-width:none;max-height:38vh}}
