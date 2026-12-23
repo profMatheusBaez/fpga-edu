@@ -183,7 +183,7 @@ function desenharCirc(original, op = {}) {
   }
   for (const n of circ.nos) {
     const s = n.s || 1, esc = op.esconde && op.esconde.includes(n.id);
-    if (n.tipo === 'chave') { const cl = op.clicavel && !n.fixa; c += `<g class="no-chave${cl ? ' clicavel' : ''}" data-id="${n.id}" tabindex="${cl ? 0 : -1}" role="button" aria-label="Chave em ${n.v}" ${n.fixa ? 'opacity=".6"' : ''}>${em(n.x, n.y, 1.25 * s, `<rect x="-52" y="-46" width="104" height="92" rx="20" fill="transparent"/>` + (n.botao ? `<circle r="40" fill="#c9d6e3"/><circle r="32" cy="${n.v ? 2 : -4}" fill="${n.v ? COR.um : n.cor || '#e2467f'}" stroke="#fff" stroke-width="4"/><text y="${n.v ? 9 : 3}" text-anchor="middle" style="font:900 ${(n.texto || '').length > 2 ? 13 : 20}px var(--ui);fill:#fff">${n.texto || ''}</text>` : chaveArte(n.v)))}</g>` + (n.rotulo ? n.soRotulo || n.botao ? `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo}</text>` : n.pe && s < 1 ? `<text x="${n.x}" y="${n.y - 46 * s - 9}" text-anchor="middle" class="mrot" style="font-size:19px">${n.rotulo}</text>` : s < 1 ? `<text x="${n.x - 62 * s - 6}" y="${n.y + 7}" text-anchor="end" class="mrot" style="font-size:17px">${n.rotulo}</text>` : `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo} = ${n.v}</text>` : ''); }
+    if (n.tipo === 'chave') { const cl = op.clicavel && !n.fixa; c += `<g class="no-chave${cl ? ' clicavel' : ''}" data-id="${n.id}" tabindex="${cl ? 0 : -1}" role="button" aria-label="Chave em ${n.v}" ${n.fixa ? 'opacity=".6"' : ''}>${em(n.x, n.y, 1.25 * s, `<rect x="-52" y="-46" width="104" height="92" rx="20" fill="transparent"/>` + (n.botao ? `<circle r="40" fill="#c9d6e3"/><circle r="32" cy="${n.v ? 2 : -4}" fill="${n.v ? COR.um : n.cor || '#e2467f'}" stroke="#fff" stroke-width="4"/><text y="${n.v ? 9 : 3}" text-anchor="middle" style="font:900 ${(n.texto || '').length > 2 ? 13 : 20}px var(--ui);fill:#fff">${n.texto || ''}</text>` : chaveArte(n.v)))}</g>` + (n.rotulo ? n.soRotulo || (n.botao && s >= 1) ? `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo}</text>` : n.pe && s < 1 ? `<text x="${n.x}" y="${n.y - 46 * s - 9}" text-anchor="middle" class="mrot" style="font-size:19px">${n.rotulo}</text>` : s < 1 ? `<text x="${n.x - 62 * s - 6}" y="${n.y + 7}" text-anchor="end" class="mrot" style="font-size:17px">${n.rotulo}</text>` : `<text x="${n.x}" y="${n.y + 70}" text-anchor="middle" class="mrot">${n.rotulo} = ${n.v}</text>` : ''); }
     else if (n.tipo === 'porta') c += em(n.x, n.y, s, `<rect x="-48" y="-44" width="96" height="88" rx="16" fill="#fff" stroke="${COR[n.porta]}" stroke-width="3"/>` + em(-2, 0, 1.5, simbolo(n.porta, COR[n.porta])) + `<text y="64" text-anchor="middle" class="mrot" style="fill:${COR[n.porta]}">${NOME[n.porta]}</text>`);
     else if (n.tipo === 'display') { const v = val[n.id], pn = pinos(n);
       if (n.caixa) { const acesos = SEG[DIG(v)], cx = n.cx || 395; c += `<rect x="${cx}" y="${n.y - 125}" width="150" height="250" rx="18" fill="#263445" stroke="#52749b" stroke-width="4"/><text x="${cx + 75}" y="${n.y + (n.pe ? -134 : 146)}" text-anchor="middle" class="mrot" style="font-size:15px;fill:#52749b">DECODIFICADOR</text>` + [...'abcdefg'].map((k, i) => { const y = n.y - 105 + i * 34, on = acesos.includes(k); return `<path d="M${cx + 150},${y} H${n.x - 80}" stroke="${on ? '#ff3b3b' : '#9fb6cc'}" stroke-width="${on ? 4 : 2.5}"/><text x="${cx + (n.pe ? 155 : 160)}" y="${y - 5}" style="font:800 13px var(--ui);fill:${on ? '#ff3b3b' : '#9fb6cc'}">${k}</text>`; }).join(''); }
@@ -640,32 +640,32 @@ function desenharConta(a, b, n, res, op = {}) {
 
 // ---------- memória e clock ----------
 function desenharMemo(modo, st, op = {}) {
-  let c = faixaZona(10, 290, 10, 350, 'entrada', modo === 'dado' ? 'ENTRADA: recebe' : 'TEMPO: clock') + faixaZona(310, 590, 10, 350, 'regra', 'MEMÓRIA: guarda') + faixaZona(610, 890, 10, 350, 'saida', 'SAÍDA: mostra');
-  const q = modo === 'conta' ? st.n & 1 : st.q;
+  // cx, cm, cs: centro de cada zona. No celular em pé as zonas ficam mais estreitas e as peças, maiores
+  const pe = emPe(), [cx, cm, cs, L] = pe ? [93, 279, 465, 558] : [150, 450, 750, 900], z = pe ? 0.62 : 1, dY = modo === 'dado';
+  const zonas = [['entrada', dY ? ['ENTRADA', ': recebe'] : ['TEMPO', ': clock'], 10], ['regra', ['MEMÓRIA', ': guarda'], 310], ['saida', ['SAÍDA', ': mostra'], 610]];
+  let c = zonas.map(([k, [a, b], x]) => faixaZona(x * z, (x + 280) * z, 10, 350, k, pe ? a : a + b)).join('');
+  const q = modo === 'conta' ? st.n & 1 : st.q, me = cm - 75, md = cm + 75, bw = pe ? 160 : 200;
   // clock / pulso
-  const bt = op.clock ? (st.auto ? 'CLOCK LIGADO' : 'LIGAR CLOCK') : 'PULSO';
-  c += `<g class="memo-pulso${op.clicavel ? ' clicavel' : ''}${st.bate ? ' bate' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}" aria-label="${bt}"><rect x="50" y="${modo === 'dado' ? 268 : 160}" width="200" height="64" rx="18" fill="${st.auto ? COR.tealEsc : COR.teal}"/><path d="M68,${modo === 'dado' ? 312 : 204} h12 v-24 h14 v24 h12" stroke="#fff" stroke-width="4" fill="none"/><text x="${modo === 'dado' ? 175 : 175}" y="${modo === 'dado' ? 308 : 200}" text-anchor="middle" style="font:900 ${bt.length > 6 ? 17 : 22}px var(--ui);fill:#fff">${bt}</text></g>`;
-  const cy = modo === 'dado' ? 300 : 192;
-  c += `<path d="M250,${cy} H340 V280 H450 V262" stroke="${COR.teal}" stroke-width="5" fill="none" stroke-dasharray="${st.bate ? '0' : '8 8'}"/>`;
-  if (modo === 'dado') {
-    c += `<g class="memo-dado${op.clicavel ? ' clicavel' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}" aria-label="Dado em ${st.dado}">${em(150, 120, 1.15, `<rect x="-52" y="-46" width="104" height="92" rx="20" fill="transparent"/>` + chaveArte(st.dado))}</g><text x="150" y="200" text-anchor="middle" class="mrot">dado = ${st.dado}</text>`;
-    c += fioArte('M215,120 C300,120 300,170 375,170', st.dado, 8);
+  const bt = op.clock ? (st.auto ? 'CLOCK LIGADO' : 'LIGAR CLOCK') : 'PULSO', cy = dY ? 300 : 192;
+  c += `<g class="memo-pulso${op.clicavel ? ' clicavel' : ''}${st.bate ? ' bate' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}" aria-label="${bt}"><rect x="${cx - bw / 2}" y="${cy - 32}" width="${bw}" height="64" rx="18" fill="${st.auto ? COR.tealEsc : COR.teal}"/>${pe && op.clock ? '' : `<path d="M${cx - bw / 2 + 14},${cy + 12} h10 v-24 h14 v24 h10" stroke="#fff" stroke-width="4" fill="none"/>`}<text x="${pe && op.clock ? cx : cx + 25}" y="${cy + 8}" text-anchor="middle" style="font:900 ${bt.length > 6 ? 17 : 22}px var(--ui);fill:#fff">${bt}</text></g>`;
+  c += `<path d="M${cx + bw / 2},${cy} H${me - 10} V${cy > 280 ? cy : 286} H${cm} V262" stroke="${COR.teal}" stroke-width="5" fill="none" stroke-dasharray="${st.bate ? '0' : '8 8'}"/>`;
+  if (dY) {
+    c += `<g class="memo-dado${op.clicavel ? ' clicavel' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}" aria-label="Dado em ${st.dado}">${em(cx, 120, 1.15, `<rect x="-52" y="-46" width="104" height="92" rx="20" fill="transparent"/>` + chaveArte(st.dado))}</g><text x="${cx}" y="200" text-anchor="middle" class="mrot">dado = ${st.dado}</text>`;
+    c += fioArte(`M${cx + 65},120 C${me - 24},120 ${me - 24},170 ${me},170`, st.dado, 8);
   }
-  if (modo === 'pisca') {
-    c += fioArte('M525,190 H555 V72 H492', q, 7) + em(450, 72, 0.62, notBox) + fioArte('M408,72 H345 V170 H375', 1 - q, 7);
-  }
+  if (modo === 'pisca') c += fioArte(`M${md},190 H${md + 10} V72 H${cm + 42}`, q, 7) + `<g transform="translate(${cm},72) scale(-.62,.62)">${notBox}</g><text x="${cm}" y="110" text-anchor="middle" style="font:900 14px var(--ui);fill:${COR.not}">NOT</text>` + fioArte(`M${cm - 42},72 H${me - 10} V170 H${me}`, 1 - q, 7);
   // caixa da memória
-  c += `<rect x="375" y="120" width="150" height="142" rx="18" fill="${COR.mem}"/><path d="M438,262 l12,-14 l12,14" fill="none" stroke="${COR.teal}" stroke-width="4"/><text x="450" y="146" text-anchor="middle" style="font:900 15px var(--ui);letter-spacing:.1em;fill:#cfe2f3">${modo === 'conta' ? 'CONTADOR' : 'MEMÓRIA'}</text>`;
-  if (modo === 'conta') c += em(418, 200, 0.8, bitQ(st.n >> 1)) + em(482, 200, 0.8, bitQ(st.n & 1));
-  else c += em(450, 200, 1, bitQ(q));
+  c += `<rect x="${me}" y="120" width="150" height="142" rx="18" fill="${COR.mem}"/><path d="M${cm - 12},262 l12,-14 l12,14" fill="none" stroke="${COR.teal}" stroke-width="4"/><text x="${cm}" y="146" text-anchor="middle" style="font:900 15px var(--ui);letter-spacing:.1em;fill:#cfe2f3">${modo === 'conta' ? 'CONTADOR' : 'MEMÓRIA'}</text>`;
+  c += modo === 'conta' ? em(cm - 32, 200, 0.8, bitQ(st.n >> 1)) + em(cm + 32, 200, 0.8, bitQ(st.n & 1)) : em(cm, 200, 1, bitQ(q));
   // saída
   if (modo === 'conta') {
-    c += fioArte('M525,175 C580,175 600,150 660,150', st.n >> 1, 7) + fioArte('M525,225 C580,225 600,150 790,150', st.n & 1, 7);
-    c += em(680, 140, 1.15, ledArte(st.n >> 1)) + em(810, 140, 1.15, ledArte(st.n & 1)) + `<text x="680" y="212" text-anchor="middle" class="mrot">vale 2</text><text x="810" y="212" text-anchor="middle" class="mrot">vale 1</text><text x="745" y="290" text-anchor="middle" class="mrot" style="font-size:34px">número: <tspan style="fill:#d97a00;font-weight:900">${st.n}</tspan></text>`;
-  } else c += fioArte('M525,190 H704', q, 8) + em(750, 186, 1.3, ledArte(q));
-  if (op.legenda) c += `<g class="legenda-cena"><rect x="40" y="362" width="820" height="50" rx="14" fill="#103765"/><text x="450" y="395" text-anchor="middle" style="font:800 23px var(--ui);fill:#fff">${op.legenda}</text></g>`;
-  if (op.mao) c += op.mao === 'dado' ? maoEm(205, 95) : maoEm(modo === 'dado' ? 150 : 150, modo === 'dado' ? 300 : 192);
-  return `<svg viewBox="0 0 900 ${op.legenda !== undefined ? 420 : 360}" class="mcirc" role="img" aria-label="Memória com clock">${c}</svg>`;
+    const a = cs - (pe ? 44 : 70), b = cs + (pe ? 46 : 60);
+    c += fioArte(`M${md},175 C${md + 30},175 ${a - 50},150 ${a - 18},150`, st.n >> 1, 7) + fioArte(`M${md},228 C${md + 50},232 ${b - 40},220 ${b - 6},172`, st.n & 1, 7);
+    c += em(a, 140, 1.15, ledArte(st.n >> 1)) + em(b, 140, 1.15, ledArte(st.n & 1)) + `<text x="${a}" y="92" text-anchor="middle" class="mrot">vale 2</text><text x="${b}" y="92" text-anchor="middle" class="mrot">vale 1</text><text x="${cs}" y="290" text-anchor="middle" class="mrot" style="font-size:${pe ? 28 : 34}px">número: <tspan style="fill:#d97a00;font-weight:900">${st.n}</tspan></text>`;
+  } else c += fioArte(`M${md},190 H${cs - 46}`, q, 8) + em(cs, 186, 1.3, ledArte(q)) + `<text x="${cs}" y="262" text-anchor="middle" class="mrot">guardado = ${q}</text>`;
+  if (op.legenda) c += `<g class="legenda-cena"><rect x="${pe ? 4 : 40}" y="362" width="${pe ? 550 : 820}" height="50" rx="14" fill="#103765"/><text x="${L / 2}" y="395" text-anchor="middle" style="font:800 ${pe ? 17 : 23}px var(--ui);fill:#fff">${op.legenda}</text></g>`;
+  if (op.mao) c += op.mao === 'dado' ? maoEm(cx + 45, 105) : maoEm(cx + 20, cy + 4);
+  return `<svg viewBox="0 0 ${L} ${op.legenda !== undefined ? 420 : 360}" class="mcirc${pe ? ' empe' : ''}" role="img" aria-label="Memória com clock">${c}</svg>`;
 }
 const ondaFig = () => `<svg viewBox="0 0 560 180"><path d="M20,130 H80 V50 H160 V130 H240 V50 H320 V130 H400 V50 H480 V130 H540" stroke="${COR.teal}" stroke-width="8" fill="none" stroke-linejoin="round"/>${[80, 240, 400].map(x => `<path d="M${x},40 v-22" stroke="#ff8a00" stroke-width="5"/><circle cx="${x}" cy="14" r="8" fill="#ff8a00"/>`).join('')}<text x="280" y="170" text-anchor="middle" class="mrot">cada subida = um pulso</text></svg>`;
 
@@ -1125,6 +1125,9 @@ function figura(nome) {
   const mm = /^m-(dado|pisca|conta)-(\d)-?(\d)?$/.exec(nome);
   if (mm) return desenharMemo(mm[1], mm[1] === 'conta' ? { n: Number(mm[2]) } : mm[1] === 'dado' ? { dado: Number(mm[2]), q: Number(mm[3]) } : { q: Number(mm[2]) });
   if (nome === 'onda') return ondaFig();
+  const lhz = /^onda-(\d)$/.exec(nome); // N batidas dentro de 1 segundo
+  if (lhz) { const k = Number(lhz[1]), p = 440 / k; return `<svg viewBox="0 0 520 190" class="ondaseg"><rect x="6" y="6" width="508" height="178" rx="20" fill="#fff" stroke="#c9d6e3" stroke-width="4"/><path d="M40,24 V140 M480,24 V140" stroke="#9fb0c2" stroke-width="4" stroke-dasharray="8 6"/><path d="M40,120${Array.from({ length: k }, (_, i) => ` V44 H${40 + i * p + p / 2} V120 H${40 + (i + 1) * p}`).join('')}" fill="none" stroke="#ff8a00" stroke-width="9" stroke-linejoin="round"/><path d="M44,152 H476" stroke="#52749b" stroke-width="3"/><text x="260" y="176" text-anchor="middle" style="font:900 20px var(--ui);fill:#52749b">1 segundo</text></svg>`; }
+  if (nome === 'escada-hz') return `<svg viewBox="0 0 560 270">${[['1 Hz', '1 batida', '#2f80ed'], ['1 kHz', '1 mil batidas', '#8b4fd8'], ['1 MHz', '1 milhão de batidas', '#ff8a00']].map(([a, b, cor], i) => `<g transform="translate(0,${184 - i * 86})"><rect x="6" y="0" width="${290 + i * 128}" height="76" rx="18" fill="${cor}"/><text x="26" y="50" style="font:900 34px var(--ui);fill:#fff">${a}</text><text x="${280 + i * 128}" y="47" text-anchor="end" style="font:800 ${i === 2 ? 25 : 20}px var(--ui);fill:#fff">${b}</text></g>`).join('')}</svg>`;
   if (m) return m[2] === undefined ? figPorta(m[1]) : figPorta(m[1], Number(m[2]), Number(m[3]), m[4] === 'q');
   return FIG[nome]();
 }
@@ -1274,6 +1277,21 @@ abre('elevSobe', 'elevador', [], 1, { painel: 'pedido', pedido: 3, andar: 0, par
 abre('elevPara', 'elevador', [], 1, { painel: 'pedido', pedido: 3, andar: 3, parado: true, selo: 'esq' });
 abre('microHora', 'micro', [], 1, { digito: desenharSeg(new Set(SEG[5])), selo: 'esq' });
 abre('microSete', 'micro', [], 1, { digito: desenharSeg(new Set(SEG[8])) + [['a', 0, -79], ['b', 54, -38], ['c', 54, 54], ['d', 0, 105], ['e', -54, 54], ['f', -54, -38], ['g', 0, 7]].map(([l, x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" style="font:900 24px var(--ui);fill:#fff">${l}</text>`).join(''), legenda: '7 risquinhos', selo: 'esq' });
+// ---------- aberturas do módulo 9
+abre('dancaCopia', 'danca', [1, 1], 1, { selo: 'esq', bate: true });
+abre('dancaLembra', 'danca', [0, 1], 1, { selo: 'esq' });
+abre('dancaSozinho', 'danca', [1, 1], 1, { selo: 'esq', auto: true, bate: true });
+abre('dancaContrario', 'danca', [0, 1], 1, { selo: 'esq', modo: 'contrario' });
+abre('dancaConta', 'danca', [0, 2], 1, { selo: 'esq', modo: 'conta' });
+abre('dancaPode', 'danca', [1, 0], 1, { selo: 'esq', pode: 0, bate: true });
+abre('dancaPode1', 'danca', [1, 1], 1, { selo: 'esq', pode: 1, bate: true });
+abre('dancaZera', 'danca', [1, 0], 1, { selo: 'esq', pode: 0, zera: true });
+abre('ritmo1', 'ritmo', [1], 1, { selo: 'esq', id: 1 });
+abre('ritmo4', 'ritmo', [4], 1, { selo: 'esq', id: 4 });
+abre('ritmoPlaca', 'ritmo', [8], 1, { selo: 'esq', placa: true, borrao: true, numero: '27', unidade: 'milhões por segundo' });
+abre('onibusPede', 'onibus', [1, 0], 1, { selo: 'esq' });
+abre('onibusSolta', 'onibus', [0, 0], 1, { selo: 'esq' });
+abre('onibusAbre', 'onibus', [0, 1], 0, { selo: 'esq' });
 CAMADA.caixaPecas = () => CENAS.pecasNotOr().replace(/^<svg[^>]*>|<\/svg>$/g, '');
 
 // ---------- cenas do módulo 6 (simplificar) ----------
@@ -1465,9 +1483,9 @@ function tela() {
   const { f, i } = estado; const t = f.telas[i];
   if (!t) return fimFase();
   estado.t = t; estado.resp = null; estado.mexeu = 0; estado.sel = null; estado.dica = false; estado.primeira = true;
-  estado.circ = t.circ ? JSON.parse(JSON.stringify(t.circ)) : null;
+  estado.circ = t.circ ? JSON.parse(JSON.stringify(t.circ)) : null; estado.hist = []; if (estado.circ && t.cenario) anotar();
   clearInterval(relogio); relogio = null;
-  estado.lamp = t.bits ? Array(t.bits).fill(0) : null; estado.mem = { dado: 0, q: 0, n: 0, pulsos: 0, auto: false, ...(t.inicio && typeof t.inicio === 'object' ? t.inicio : {}) };
+  estado.lamp = t.bits ? Array(t.bits).fill(0) : null; estado.mem = { dado: 0, q: 0, n: 0, pulsos: 0, auto: false, hist: [], ...(t.inicio && typeof t.inicio === 'object' ? t.inicio : {}) };
   if (t.tipo === 'chat') [[600, 'tecla'], [1300, 'tecla'], [1900, 'brilho']].forEach(([ms, som]) => setTimeout(() => { if (estado && estado.t === t && !estado.enviado) tocar(som); }, ms));
   estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); estado.ku = t.tipo === 'mapa' ? (t.modo === 'agrupar' ? t.grupo[0] : [...Array(2 ** t.n).keys()].find(i => !(t.dadas || []).includes(i))) : undefined; if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'reg') { const i = t.inicio || {}; estado.reg = { d: [...(i.d || '0'.repeat(t.n))].map(Number), q: [...(i.q || '0'.repeat(t.n))].map(Number), load: i.load || 0, ent: i.ent || 0, hist: [], pulsos: 0, bate: false }; estado.solK = 0; } if (t.tipo === 'maq') { estado.maq = { estado: (t.inicio || t.maq.inicio), hist: [], passos: 0, nada: null, ultSeta: null }; estado.solK = 0; } if (t.tipo === 'traduz') estado.td = { k: 0, erro: false }; if (t.tipo === 'viva') estado.vv = novaViva(t); if (t.tipo === 'troca') estado.tr = novaTroca(t.a, t.b, t.n); if (t.tipo === 'conta' && t.passo) estado.cp = { j: t.n, vai: [], res: Array(t.bits).fill(null), erroCol: false }; if (t.tipo === 'cpu') { estado.prog = null; reiniciarCpu(); } if (t.tipo === 'codigo') estado.cod = { v: Object.fromEntries(((t.cod.sim && t.cod.sim.ent) || []).map(n => [n, (t.inicio && t.inicio[n]) || 0])), cont: (t.inicio && t.inicio.cont) || 0, pulsos: 0 }; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
   render();
@@ -1496,8 +1514,8 @@ function render() {
   } else if (t.tipo === 'toque') {
     const chs = estado.circ.nos.filter(n => n.tipo === 'chave' && !n.fixa), ch = chs.find(n => n.id === t.mao) || chs[0];
     const mao = (t.mao && estado.mexeu === 0) || estado.dica ? maoEm(naTela(estado.circ).nos.find(n => n.id === ch.id).x + (estiloNovo() ? 38 : 10), naTela(estado.circ).nos.find(n => n.id === ch.id).y + (estiloNovo() ? 2 : 20)) : '';
-    corpo = instr(t.instr) + `<div class="ppalco">${desenharCirc(estado.circ, { clicavel: true, zona: t.zona, mao })}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${chs.every(n => n.botao) ? (toqueTela ? 'Toque nos botões' : 'Clique nos botões') : toqueTela ? (chs.length > 1 ? 'Toque nas chaves' : 'Toque na chave') : chs.length > 1 ? 'Clique nas chaves' : `Clique na chave ou aperte ${kbd('Espaço')}`}</span>`);
+    corpo = instr(typeof t.instr === 'function' ? t.instr(estado) : t.instr) + `<div class="ppalco">${t.soCena ? '' : desenharCirc(estado.circ, { clicavel: true, zona: t.zona, mao })}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${t.soCena ? `${toqueTela ? 'Toque' : 'Clique'} ${t.ondeClicar || 'na cena'}` : chs.some(n => n.botao) && !chs.every(n => n.botao) ? `${toqueTela ? 'Toque' : 'Clique'} nas chaves e nos botões` : chs.every(n => n.botao) ? (toqueTela ? 'Toque nos botões' : 'Clique nos botões') : toqueTela ? (chs.length > 1 ? 'Toque nas chaves' : 'Toque na chave') : chs.length > 1 ? 'Clique nas chaves' : `Clique na chave ou aperte ${kbd('Espaço')}`}</span>`);
   } else if (t.tipo === 'achar') {
     const op = { clicavel: !estado.resp, sel: estado.sel, certo: t.certo, mostra: estado.resp === 'ok', rotulos: t.rotulos, guia: t.guia, ledOn: t.ledOn };
     corpo = instr(t.instr) + `<div class="ppalco">${t.modo === 'pinos' ? desenharPinos(op) : desenharPlaca(op)}</div>`;
@@ -1540,7 +1558,7 @@ function render() {
   } else if (t.tipo === 'memo') {
     const et = t.etapas[estado.etapa] || t.etapas.at(-1);
     const mao = t.semMao || estado.resp || estado.bloqueio ? '' : et.acao === 'dado' ? 'dado' : 'pulso';
-    corpo = instr(estado.resp ? 'Você descobriu!' : et.instr) + `<div class="ppalco">${desenharMemo(t.modo, estado.mem, { clicavel: !estado.resp, clock: t.clock, legenda: estado.legenda || '', mao })}</div>`;
+    corpo = instr(estado.resp ? 'Você descobriu!' : et.instr) + (t.cenario ? `<div class="ppalco">${t.soCena ? '' : desenharMemo(t.modo, estado.mem, { clicavel: !estado.resp, clock: t.clock, mao })}</div><p class="mleg${estado.legenda ? ' tem' : ''}">${estado.legenda || ''}</p>` : `<div class="ppalco">${desenharMemo(t.modo, estado.mem, { clicavel: !estado.resp, clock: t.clock, legenda: estado.legenda || '', mao })}</div>`);
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nas peças' : `Clique nas peças ou aperte ${kbd('Espaço')} para ${t.clock ? 'ligar o clock' : 'dar um pulso'}`}</span><span class="pdica">etapa ${Math.min(estado.etapa + 1, t.etapas.length)} de ${t.etapas.length}</span>`);
   } else if (t.tipo === 'chat') {
     corpo = instr(estado.enviado ? 'Enviado! Mas o que acontece por dentro?' : 'Mande "oi" para o seu amigo.') + `<div class="ppalco">${telaChat(estado.enviado)}</div>`;
@@ -1569,7 +1587,7 @@ function render() {
     corpo = instr(t.instr) + `<div class="ppalco">${desenharReg(t, st, { clicavel: !estado.resp && !estado.bloqueio, mao })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? (t.modo === 'contador' ? 'Toque no PULSO' : 'Toque nos bits e no PULSO') : (t.modo === 'contador' ? `Clique no PULSO ou aperte ${kbd('Espaço')}` : `Clique nos bits e no PULSO, ou aperte ${kbd('Espaço')} para o pulso`)}</span>`);
   } else if (t.tipo === 'freq') {
-    corpo = instr(t.instr) + `<div class="ppalco">${desenharFreq(estado.hz, { clicavel: !estado.resp })}</div>`;
+    corpo = instr(t.instr) + `<div class="ppalco pritmo">${soCena('ritmo', [estado.hz], 1, { led: t.led })}<div class="fbts">${[[-1, 'mais devagar', '#2f80ed', '▼'], [1, 'mais rápido', '#ff8a00', '▲']].map(([d, r, cor, seta]) => `<button class="fbt${estado.resp ? '' : ' clicavel'}" data-d="${d}" style="background:${cor}" ${estado.resp ? 'disabled' : ''}>${seta} ${r}</button>`).join('')}</div></div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque em mais rápido ou mais devagar' : `Clique nos botões ou aperte ${kbd('↑')} ${kbd('↓')}`}</span>` + botaoP('VERIFICAR'));
   } else if (t.tipo === 'seg') {
     const certo = new Set(SEG[t.d]);
@@ -1597,12 +1615,27 @@ function render() {
     rod = rodape(`<div class="pmsg"><span class="pselo">${icone(ok ? 'check' : 'pergunta')}</span><div><b>${ok ? ['Isso!', 'Muito bem!', 'Mandou bem!'][estado.i % 3] : 'Quase!'}</b><span>${ok ? t.ok.replace(/^Isso! /, '') : t.erro}</span></div></div>` + botaoP(ok ? 'CONTINUAR' : 'TENTAR DE NOVO', ok ? 'verde' : 'vermelho'), ok ? 'ok' : 'erro');
   }
   if (t.cenario) { // a cena do dia a dia ao lado do circuito ou da pergunta
-    const [nome, ents, sai, op] = t.cenario({ val: estado.circ ? avaliar(estado.circ) : {}, visto: estado.resp === 'ok', e: estado, digito: segs => desenharSeg(new Set(segs)), numero: n => desenharSeg(new Set(SEG[DIG(n)])) });
-    corpo = corpo.replace(/<div class="ppalco([^"]*)">/, (_, cl) => `<div class="ppalco${cl} comcena"><div class="pcena">${soCena(nome, ents, sai, op)}</div>`);
+    const [nome, ents, sai, op] = t.cenario({ val: estado.circ ? avaliar(estado.circ) : {}, visto: estado.resp === 'ok', e: estado, digito: segs => desenharSeg(new Set(segs)), numero: n => desenharSeg(new Set(SEG[DIG(n)])), toca: tocaCena(t), guia: guiaCena(t) });
+    corpo = corpo.replace(/<div class="ppalco([^"]*)">/, (_, cl) => `<div class="ppalco${cl} comcena${t.soCena ? ' solta' : ''}"><div class="pcena">${soCena(nome, ents, sai, op)}</div>`);
   }
   app.innerHTML = `<div class="pjogo${estiloNovo() ? ' novo' : ''}">${barra()}${corpo}${rod}</div>`;
   ligarTela();
 }
+// as peças da cena também podem ser pressionadas: elas usam as mesmas classes do circuito
+const tocaCena = t => {
+  if (estado.resp) return null;
+  if (t.tipo === 'memo') return { dado: 'class="memo-dado clicavel" role="button" tabindex="0" aria-label="braço da professora"', pulso: 'class="memo-pulso clicavel" role="button" tabindex="0" aria-label="tambor"' };
+  if (t.tipo !== 'toque') return null;
+  const ch = (id, nome) => `class="no-chave clicavel" data-id="${id}" role="button" tabindex="0" aria-label="${nome}"`;
+  return { dado: ch('d', 'braço da professora'), pulso: ch('clk', 'tambor'), pode: ch('en', 'pode copiar'), zera: ch('rst', 'apito'), s: ch('s', 'botão PARE'), r: ch('r', 'porta') };
+};
+// a mão fantasma fica na cena só quando a cena está sozinha
+const guiaCena = t => {
+  if (!t.soCena || estado.resp || estado.bloqueio) return null;
+  if (t.tipo === 'memo') { const et = t.etapas[estado.etapa] || t.etapas.at(-1); return t.semMao ? null : et.acao === 'dado' ? 'dado' : 'pulso'; }
+  const id = typeof t.mao === 'function' ? t.mao(estado) : t.mao && (estado.mexeu === 0 || estado.dica) ? t.mao : null;
+  return { d: 'dado', clk: 'pulso', en: 'pode', rst: 'zera', s: 's', r: 'r' }[id] || null;
+};
 function responder(ok) {
   estado.resp = ok ? 'ok' : 'erro';
   if (ok) { if (estado.primeira) { estado.combo++; estado.acertos++; } tocar('acerto', estado.combo - 1); estado.tentativas++; }
@@ -1638,16 +1671,18 @@ function principal() {
   if (estado.resp === 'erro') { estado.resp = null; estado.sel = null; if (t.tipo === 'tabela') estado.tab = linhasDe(t).map(() => null); if (t.tipo === 'montar' || t.tipo === 'toque') estado.circ = JSON.parse(JSON.stringify(t.circ)); if (t.tipo === 'cpu') reiniciarCpu(); return render(); }
   verificar();
 }
+// cada toque guarda uma foto dos valores: é dela que a onda da cena é desenhada
+const anotar = () => { if (estado.circ) estado.hist.push({ ...avaliar(estado.circ) }); };
 function mexerChave(id) {
   const n = estado.circ.nos.find(x => x.id === id); if (!n || n.fixa || estado.resp || estado.bloqueio) return;
   const combo = () => estado.circ.nos.filter(x => x.tipo === 'chave').map(x => x.v).join('');
-  if (n.botao) { if (n.v) return; n.v = 1; estado.mexeu++; estado.ultimo = id; tocar('clique'); avaliar(estado.circ); render();
-    setTimeout(() => { if (!estado || estado.resp || !estado.circ.nos.includes(n)) return; n.v = 0; const val = avaliar(estado.circ); tocar(val.l ? 'liga' : 'desliga');
+  if (n.botao) { if (n.v) return; n.v = 1; estado.mexeu++; estado.ultimo = id; tocar('clique'); avaliar(estado.circ); anotar(); render();
+    setTimeout(() => { if (!estado || estado.resp || !estado.circ.nos.includes(n)) return; n.v = 0; const val = avaliar(estado.circ); anotar(); tocar(val.l ? 'liga' : 'desliga');
       if (estado.t.alvo({ mexeu: estado.mexeu, val, vistos: estado.vistos.size, ultimo: id })) { estado.bloqueio = true; render(); setTimeout(() => responder(true), 350); } else render(); }, 380);
     return; }
   estado.ultimo = id;
   estado.vistos.add(combo()); n.v = 1 - n.v; if (estado.circ.exclusivas && n.v) estado.circ.nos.forEach(x => { if (x.tipo === 'chave' && x !== n) x.v = 0; }); estado.mexeu++; tocar(n.v ? 'liga' : 'desliga'); estado.vistos.add(combo());
-  const val = avaliar(estado.circ);
+  const val = avaliar(estado.circ); anotar();
   if (estado.t.alvo({ mexeu: estado.mexeu, val, vistos: estado.vistos.size, ultimo: id })) { estado.bloqueio = true; render(); setTimeout(() => responder(true), 350); } else render();
 }
 function enviarChat() {
@@ -1671,15 +1706,16 @@ function mexerLamp(i) {
 }
 function acaoMemo(acao) {
   const t = estado && estado.t; if (!t || t.tipo !== 'memo' || estado.resp || estado.bloqueio) return;
-  const st = estado.mem;
-  if (acao === 'dado') { if (t.modo !== 'dado') return; st.dado = 1 - st.dado; tocar('liga'); }
+  const st = estado.mem, foto = (p = 0) => st.hist.push({ dado: st.dado, p, q: st.q, a: st.n >> 1, b: st.n & 1 });
+  if (!st.hist.length) foto();
+  if (acao === 'dado') { if (t.modo !== 'dado') return; st.dado = 1 - st.dado; foto(); tocar('liga'); }
   else if (acao === 'clock') {
     if (!t.clock) return acaoMemo('pulso');
     if (st.auto) return; st.auto = true; tocar('clique');
     relogio = setInterval(() => acaoMemo('pulso'), 900);
   } else if (acao === 'pulso') {
     if (t.modo === 'dado') st.q = st.dado; else if (t.modo === 'pisca') st.q = 1 - st.q; else st.n = (st.n + 1) % 4;
-    st.pulsos++; st.bate = true; tocar('tique'); setTimeout(() => { st.bate = false; if (estado && estado.mem === st) render(); }, 250);
+    st.pulsos++; st.bate = true; foto(1); tocar('tique'); setTimeout(() => { st.bate = false; foto(); if (estado && estado.mem === st) render(); }, 250);
   }
   const et = t.etapas[estado.etapa];
   if (et && et.acao === acao && (!et.cond || et.cond(st))) {

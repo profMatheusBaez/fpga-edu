@@ -44,71 +44,78 @@ export const MODULO_BIN = {
   ],
 };
 
+// ---------- módulo 9, bloco 1: a aula de dança. A Bia (memória) só copia a professora (dado) quando o tambor (pulso) bate ----------
 const P = (instr, legenda, cond) => ({ acao: 'pulso', instr, legenda, cond });
 const D = (instr, legenda, cond) => ({ acao: 'dado', instr, legenda, cond });
+const E = (instr, ops, certa, ok, erro, extra = {}) => ({ tipo: 'escolha', instr, ops: ops.map(o => (Array.isArray(o) ? o : [o, 'txt'])), certa, ok, erro, ...extra });
+const LINHAS = { dado: [['tambor', 'p', '#0097a7'], ['Bia', 'q', '#ff8a00']], pisca: [['tambor', 'p', '#0097a7'], ['Bia', 'q', '#ff8a00']], conta: [['vale 2', 'a', '#ff8a00'], ['vale 1', 'b', '#ff8a00']] };
+const MODO = { dado: 'copia', pisca: 'contrario', conta: 'conta' };
+// a cena acompanha o circuito: os mesmos valores, a mesma batida
+const naDanca = ({ e, toca, guia }) => { const st = e.mem, m = e.t.modo; return ['danca', [st.dado, m === 'conta' ? st.n : st.q], 1, { modo: MODO[m], bate: st.bate, auto: st.auto, toca, guia, onda: st.hist.length ? st.hist : [{ p: 0, q: st.q, a: st.n >> 1, b: st.n & 1 }], linhas: LINHAS[m] }]; };
+const memo = (modo, etapas, ok, extra = {}) => ({ tipo: 'memo', modo, etapas, ok, cenario: naDanca, ...extra });
+const pergDanca = (antes, depois, op = {}) => ({ visto }) => ['danca', visto ? depois : antes, visto || op.mostra ? 1 : null, { ...op, bate: visto && !op.semBater }];
 
 export const MODULO_MEM = {
-  id: 'mem', titulo: 'Memória e clock', historia: 'A casa que lembra', capa: 'tempo',
+  id: 'mem', titulo: 'Memória e clock', historia: 'A aula de dança', capa: 'tempo',
   fases: [
-    { nome: 'Conheça', micro: 'A memória guarda um bit', ganho: 'Você conheceu a memória', telas: [
+    { nome: 'Conheça', micro: 'Copiar na batida', ganho: 'Você conheceu a memória', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'O elevador lembra.', cena: 'elevador', foco: [705, 140], legenda: 'Você aperta o 5 e solta. O elevador continua sabendo para onde ir.' },
-        { titulo: 'Zoom: dentro do elevador', cena: 'elevMem', legenda: 'O botão já voltou para 0, mas uma memória (peça que guarda um bit) guardou o 1.' },
+        { titulo: 'Aula de dança: a Bia copia a professora.', cena: 'dancaCopia', legenda: 'Mas só no momento em que o tambor bate.' },
+        { titulo: 'A professora abaixou o braço. E a Bia?', cena: 'dancaLembra', legenda: 'O tambor não bateu. A Bia continua igual: ela lembra.' },
       ] },
-      { tipo: 'conceito', nome: 'MEMÓRIA (guarda um bit)', frase: 'A memória <b>copia</b> o dado (o bit que chega) só quando recebe um <b>pulso</b> (um toque rápido). No resto do tempo, ela <b>lembra</b>.', figura: 'm-dado-1-1' },
-      { tipo: 'memo', modo: 'dado', etapas: [
-        D('Coloque o dado (o bit que chega) em 1.', 'O dado mudou, mas a memória ainda guarda 0.', st => st.dado === 1),
-        P('Agora aperte PULSO (um toque rápido).', 'No pulso, a memória copia o dado: guarda 1!'),
-        D('Volte o dado para 0.', 'A luz continua acesa: a memória LEMBRA o 1.', st => st.dado === 0),
-        P('Aperte PULSO de novo.', 'Novo pulso: agora ela copia o 0.'),
-      ], ok: 'A memória só muda no pulso. No resto do tempo, ela lembra.' },
-      { tipo: 'escolha', instr: 'Dado em 1, memória guardando 0. A luz está...', figura: 'm-dado-1-0', ops: [['Acesa', 'luz1'], ['Apagada', 'luz0']], certa: 1,
-        ok: 'Isso! Sem pulso, a memória não copia.', erro: 'A luz mostra o que a MEMÓRIA guarda, não o dado.' },
-      { tipo: 'escolha', instr: 'E depois de um PULSO?', figura: 'm-dado-1-0', ops: [['Acende', 'luz1'], ['Fica apagada', 'luz0']], certa: 0,
-        ok: 'Acende! No pulso ela copia o 1.', erro: 'No pulso, a memória copia o dado.' },
+      memo('dado', [
+        D('Levante o braço da professora.', 'A Bia nem se mexeu. Falta a batida!', st => st.dado === 1),
+        P('Agora bata o tambor.', 'Tum! A Bia copiou: braço levantado, 1.'),
+        D('Abaixe o braço da professora.', 'A Bia continua com o braço levantado: ela lembra!', st => st.dado === 0),
+        P('Bata o tambor de novo.', 'Tum! Agora ela copiou o 0.'),
+      ], 'Ela só muda na batida. No resto do tempo, lembra.', { soCena: true }),
+      E('A professora levantou o braço. O tambor ainda não bateu. E a Bia?', [['Levantado', 'txt'], ['Abaixado', 'txt']], 1, 'Isso! Sem batida, ela não copia.', 'O que faz a Bia copiar?', { emLinha: true, cenario: pergDanca([1, null], [1, 0], { semBater: true }) }),
+      { tipo: 'conceito', nome: 'MEMÓRIA (guarda um bit)', frase: 'No <b>pulso</b> (a batida), ela copia o <b>dado</b> (o bit que chega). Depois, lembra.', figura: 'm-dado-1-1' },
     ] },
-    { nome: 'Faça igual', micro: 'O clock bate sozinho', ganho: 'Você ligou o clock', telas: [
+    { nome: 'Faça igual', micro: 'O tambor que toca sozinho', ganho: 'Você ligou o clock', telas: [
+      memo('dado', [
+        D('No circuito é igual. Ponha o dado em 1.', 'O dado mudou. A memória ainda guarda 0.', st => st.dado === 1),
+        P('Agora dê o PULSO.', 'A memória copiou: guarda 1!'),
+      ], 'Professora = dado. Tambor = pulso. Bia = memória.'),
       { tipo: 'zoom', camadas: [
-        { titulo: 'Numa banda...', cena: 'banda', foco: [450, 90], legenda: 'O baterista marca a batida, e todo mundo toca junto, no mesmo tempo.' },
-        { titulo: 'Zoom: a batida do computador', cena: 'ondaClock', legenda: 'No computador, quem marca a batida é o clock (relógio que marca o passo).' },
+        { titulo: 'E se o tambor tocar sozinho?', cena: 'dancaSozinho', legenda: 'Tum, tum, tum... sempre no mesmo ritmo. Ninguém precisa bater.' },
       ] },
-      { tipo: 'conceito', nome: 'CLOCK (relógio que marca o passo)', frase: 'O <b>clock</b> dá pulsos <b>sozinho</b>, sem parar. A cada pulso, as memórias copiam juntas.', figura: 'onda' },
-      { tipo: 'memo', modo: 'dado', clock: true, etapas: [
-        { acao: 'clock', instr: 'Ligue o clock.', legenda: 'Agora os pulsos chegam sozinhos.' },
-        D('Coloque o dado em 1.', 'Espere o próximo pulso...', st => st.dado === 1),
-        P('Espere o pulso.', 'O clock bateu e a memória copiou o 1!', st => st.q === 1),
-      ], ok: 'O clock dá o ritmo. A memória copia a cada batida.' },
-      { tipo: 'escolha', instr: 'O clock da placa bate quantas vezes por segundo?', ops: [['1 vez', 'txt'], ['100 vezes', 'txt'], ['27 milhões', 'txt']], certa: 2,
-        ok: 'Isso! 27 MHz: 27 milhões de pulsos por segundo.', erro: 'É muito, MUITO rápido. Mais rápido que piscar o olho!' },
+      { tipo: 'conceito', nome: 'CLOCK (o tambor do computador)', frase: 'O <b>clock</b> dá pulsos sozinho, sem parar.', figura: 'onda' },
+      memo('dado', [
+        { acao: 'clock', instr: 'Ligue o clock.', legenda: 'Os pulsos chegam sozinhos.' },
+        D('Ponha o dado em 1.', 'Espere a próxima batida...', st => st.dado === 1),
+        P('Espere o pulso.', 'Bateu! A memória copiou o 1.', st => st.q === 1),
+      ], 'O clock dá o ritmo. A memória copia a cada batida.', { clock: true }),
     ] },
-    { nome: 'Varie', micro: 'NOT na volta faz piscar', ganho: 'Você fez a luz piscar', telas: [
-      { tipo: 'conceito', nome: 'PISCA-PISCA (blink)', frase: 'Se a memória recebe o <b>contrário</b> do que guarda, ela troca a cada pulso.', figura: 'm-pisca-0' },
-      { tipo: 'memo', modo: 'pisca', etapas: [
-        P('Aperte PULSO.', 'Acendeu! A NOT mandou 1.'),
-        P('Aperte de novo.', 'Apagou! Agora a NOT mandou 0.'),
-        P('Mais uma vez.', 'Acendeu de novo: é um pisca-pisca!'),
-      ], ok: 'A memória guarda, a NOT inverte, e a luz troca a cada pulso.' },
-      { tipo: 'escolha', instr: 'Luz acesa. Depois do pulso, ela fica...', figura: 'm-pisca-1', ops: [['Acesa', 'luz1'], ['Apagada', 'luz0']], certa: 1,
-        ok: 'Isso! Ela troca a cada pulso.', erro: 'A NOT manda o contrário de 1 para a memória.' },
+    { nome: 'Varie', micro: 'Sempre o contrário', ganho: 'Você fez a luz piscar', telas: [
+      { tipo: 'zoom', camadas: [
+        { titulo: 'Agora a Bia faz diferente.', cena: 'dancaContrario', legenda: 'Em cada batida, ela faz o contrário do que estava fazendo.' },
+      ] },
+      memo('pisca', [
+        P('Bata o tambor.', 'Levantou! 0 virou 1.'),
+        P('Bata de novo.', 'Abaixou! 1 virou 0.'),
+        P('Mais uma vez.', 'Levantou de novo: sobe, desce, sobe...'),
+      ], 'Trocar a cada batida faz uma luz piscar.', { soCena: true }),
+      { tipo: 'conceito', nome: 'PISCA-PISCA (blink)', frase: 'O <b>NOT</b> entrega à memória o <b>contrário</b> do que ela guarda.', figura: 'm-pisca-1' },
+      E('A luz está acesa. O que acontece no próximo pulso?', [['Continua acesa', 'txt'], ['Apaga', 'txt']], 1, 'Isso! Ela troca a cada pulso.', 'O NOT manda o contrário de 1.', { figura: 'm-pisca-1' }),
     ] },
-    { nome: 'Sem ajuda', micro: 'O blink com clock', ganho: 'Blink funcionando', telas: [
-      { tipo: 'historia', cena: 'lembrar', texto: 'Todo programador começa pelo mesmo projeto: o blink.', destaque: 'Faça a luz piscar sozinha!' },
-      { tipo: 'memo', modo: 'pisca', clock: true, semMao: true, etapas: [
-        { acao: 'clock', instr: 'Ligue o clock.', legenda: 'Olhe a luz...' },
-        P('Veja a luz piscar sozinha.', 'Esse é o blink: o primeiro programa de toda placa!', st => st.pulsos >= 4),
-      ], ok: 'Na placa, o blink usa o clock de 27 MHz.' },
-      { tipo: 'escolha', instr: 'Para piscar, a memória recebe...', ops: [['O contrário do que guarda', 'txt'], ['Sempre 1', 'txt'], ['Sempre 0', 'txt']], certa: 0,
-        ok: 'Isso! A NOT faz a memória trocar a cada pulso.', erro: 'Se recebesse sempre o mesmo, a luz não trocaria.' },
+    { nome: 'Sem ajuda', micro: 'Pisca sozinha', ganho: 'Blink funcionando', telas: [
+      memo('pisca', [
+        { acao: 'clock', instr: 'Faça a luz piscar sozinha.', legenda: 'Olhe a luz e a Bia...' },
+        P('Veja: 4 batidas.', 'Esse é o blink, o primeiro projeto de toda placa!', st => st.pulsos >= 4),
+      ], 'Clock + NOT + memória = luz que pisca.', { clock: true, semMao: true }),
+      E('Para piscar, o que a memória precisa receber?', ['O contrário do que guarda', 'Sempre 1', 'Sempre 0'], 0, 'Isso! É o trabalho do NOT.', 'Se recebesse sempre o mesmo, a luz não trocaria.', { cenario: () => ['danca', [0, 1], 1, { modo: 'contrario', semBalao: true }] }),
+      E('A Bia está em 0. Depois de 2 batidas, ela fica em...', ['0', '1'], 0, 'Isso! 0 vira 1, e 1 vira 0.', 'Faça uma batida de cada vez.', { emLinha: true, cenario: () => ['danca', [0, 0], null, { modo: 'contrario' }] }),
     ] },
-    { nome: 'Desafio', micro: 'Duas memórias contam', ganho: 'Medalha do tempo', telas: [
-      { tipo: 'conceito', nome: 'CONTADOR (conta os pulsos)', frase: 'Duas memórias juntas <b>contam</b>: 00, 01, 10, 11, e voltam ao 00.', figura: 'm-conta-2' },
-      { tipo: 'memo', modo: 'conta', etapas: [
-        P('Aperte PULSO.', '01 = 1'), P('De novo.', '10 = 2'), P('De novo.', '11 = 3'), P('Mais um pulso.', 'Depois do 3, volta para 0!'),
-      ], ok: 'Você contou em binário com o clock!' },
-      { tipo: 'escolha', instr: 'Que número o contador mostra?', figura: 'm-conta-2', ops: [['1', 'txt'], ['2', 'txt'], ['3', 'txt']], certa: 1,
-        ok: 'Isso! A lâmpada que vale 2 está acesa.', erro: 'Some os valores das luzes acesas.' },
-      { tipo: 'escolha', instr: 'O contador mostra 3. Depois do pulso, mostra...', figura: 'm-conta-3', ops: [['0', 'txt'], ['4', 'txt']], certa: 0,
-        ok: 'Isso! Com 2 memórias, depois do 3 volta ao 0.', erro: 'Duas lâmpadas só chegam até 3. Depois disso...' },
+    { nome: 'Desafio', micro: 'Duas dançarinas contam', ganho: 'Medalha do tempo', telas: [
+      { tipo: 'zoom', camadas: [
+        { titulo: 'Duas dançarinas formam um número.', cena: 'dancaConta', legenda: 'A Ana vale 2 e a Bia vale 1. Ana levantada, Bia abaixada: 2.' },
+      ] },
+      memo('conta', [
+        P('Bata o tambor.', 'Ana 0, Bia 1: número 1.'), P('De novo.', 'Ana 1, Bia 0: número 2.'), P('De novo.', 'As duas em 1: número 3.'), P('Mais uma batida.', 'Depois do 3, volta para o 0!'),
+      ], 'Elas contaram as batidas em binário!'),
+      { tipo: 'conceito', nome: 'CONTADOR (conta os pulsos)', frase: 'Duas memórias juntas <b>contam</b>: 0, 1, 2, 3 e de volta ao 0.', figura: 'm-conta-2' },
+      E('Está no 3. Uma batida depois, mostra...', ['4', '0', '2'], 1, 'Isso! Com 2 memórias, depois do 3 volta ao 0.', 'Duas dançarinas só chegam até 3. E depois?', { emLinha: true, cenario: ({ visto }) => ['danca', [0, visto ? 0 : 3], 1, { modo: 'conta', bate: visto }] }),
     ] },
   ],
 };
