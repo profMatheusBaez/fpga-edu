@@ -339,29 +339,32 @@ function desenharContador(t, st, op = {}) {
 }
 function desenharReg(t, st, op = {}) {
   if (t.modo === 'contador') return desenharContador(t, st, op);
-  const n = t.n, W = n > 1 ? 150 : 180, x0 = n > 1 ? 450 - (n - 1) * W / 2 + 60 : 470, xs = Array.from({ length: n }, (_, i) => x0 + i * W), des = t.modo === 'desloca', carga = t.modo === 'carga';
-  // zonas com o rótulo no canto esquerdo, para não cobrir os nomes dos dados
-  const zona = (y0, y1, tipo, txt) => { const z = ZONA[tipo], w = txt.length * 9 + 26; return `<rect x="8" y="${y0}" width="884" height="${y1 - y0}" rx="14" fill="${z.fundo}" stroke="${z.cor}" stroke-opacity=".4" stroke-dasharray="6 5"/><rect x="78" y="${y0 + 6}" width="${w}" height="24" rx="12" fill="${z.cor}"/><text x="${78 + w / 2}" y="${y0 + 23}" text-anchor="middle" class="fzona">${txt}</text>`; };
-  let c = zona(4, 108, 'entrada', 'ENTRADA') + zona(112, 296, 'regra', 'REGRA') + zona(300, 396, 'saida', 'SAÍDA');
-  const bit = (x, y, v, cls, data, rot) => `<g class="${cls}${op.clicavel ? ' clicavel' : ''}" ${data} role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="${x - 34}" y="${y - 28}" width="68" height="56" rx="14" fill="${v ? COR.um : COR.zero}" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y + 12}" text-anchor="middle" class="mbitq" style="font-size:30px">${v}</text>${rot ? `<text x="${x}" y="${y - 34}" text-anchor="middle" style="font:800 15px var(--ui);fill:#52749b">${rot}</text>` : ''}</g>`;
+  // no celular em pé: desenho mais estreito, com o botão PULSO numa linha só dele
+  const pe = emPe(), n = t.n, des = t.modo === 'desloca', carga = t.modo === 'carga', L = pe ? 560 : 900, H = pe ? (n > 1 && !des ? 500 : 470) : 400, dy = pe ? 70 : 0;
+  const W = n > 1 ? (pe ? (carga ? 106 : 128) : 150) : 180, x0 = n > 1 ? (pe ? (carga ? 176 : 88) : 450 - (n - 1) * W / 2 + 60) : pe ? 290 : 470, xs = Array.from({ length: n }, (_, i) => x0 + i * W), mf = pe ? 46 : 50;
+  const xl = pe ? 62 : 130; // chave da carga, à esquerda
+  const zona = (y0, y1, tipo, txt) => { const z = ZONA[tipo], w = txt.length * 9 + 26, xz = !pe ? 78 : tipo === 'saida' ? 14 : tipo === 'regra' ? (n > 1 && !carga ? 117 : 84) : L - w - 16, yz = pe && tipo === 'regra' ? y0 - 10 : y0 + 6; return `<rect x="8" y="${y0}" width="${L - 16}" height="${y1 - y0}" rx="14" fill="${z.fundo}" stroke="${z.cor}" stroke-opacity=".4" stroke-dasharray="6 5"/><rect x="${xz}" y="${yz}" width="${w}" height="24" rx="12" fill="${z.cor}"/><text x="${xz + w / 2}" y="${yz + 17}" text-anchor="middle" class="fzona">${txt}</text>`; };
+  let c = zona(4, 108 + dy, 'entrada', 'ENTRADA') + zona(112 + dy, 296 + dy, 'regra', 'REGRA') + zona(300 + dy, H - 4, 'saida', 'SAÍDA');
+  const bit = (x, y, v, cls, data, rot) => `<g class="${cls}${op.clicavel ? ' clicavel' : ''}" ${data} role="button" tabindex="${op.clicavel ? 0 : -1}" aria-label="${rot || 'bit'}: ${v}"><rect x="${x - 34}" y="${y - 28}" width="68" height="56" rx="14" fill="${v ? COR.um : COR.zero}" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y + 12}" text-anchor="middle" class="mbitq" style="font-size:30px">${v}</text>${rot ? `<text x="${x}" y="${y - 34}" text-anchor="middle" style="font:800 ${pe ? 17 : 15}px var(--ui);fill:#52749b">${rot}</text>` : ''}</g>`;
   // pulso (o clock): botão na ENTRADA, fio desce pela esquerda e corre por baixo dos flip-flops
-  c += `<g class="rpulso${op.clicavel ? ' clicavel' : ''}${st.bate ? ' bate' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="30" y="42" width="150" height="56" rx="18" fill="${COR.teal}"/><path d="M46,82 h10 v-22 h12 v22 h10" stroke="#fff" stroke-width="4" fill="none"/><text x="130" y="77" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">PULSO</text></g>`;
-  c += `<path d="M60,100 V276 H${xs[n - 1] - 30}" stroke="${COR.teal}" stroke-width="5" fill="none" stroke-dasharray="${st.bate ? '0' : '8 8'}"/>`;
-  if (carga) c += bit(130, 200, st.load, 'rload', 'data-i="0"', 'carga') + `<path d="M164,200 H200 V276" stroke="${st.load ? COR.um : '#9fb6cc'}" stroke-width="4" fill="none"/><circle cx="200" cy="276" r="7" fill="${st.load ? COR.um : '#9fb6cc'}"/>`;
-  if (des) c += bit(xs[0] - 140, 175, st.ent, 'rent', 'data-i="0"', '') + `<text x="${xs[0] - 140}" y="226" text-anchor="middle" style="font:800 15px var(--ui);fill:#52749b">entra</text>` + `<path d="M${xs[0] - 106},175 H${xs[0] - 50}" stroke="${st.ent ? COR.um : '#9fb6cc'}" stroke-width="5"/>`;
+  const py = pe ? 14 : 42;
+  c += `<g class="rpulso${op.clicavel ? ' clicavel' : ''}${st.bate ? ' bate' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}" aria-label="PULSO"><rect x="30" y="${py}" width="150" height="56" rx="18" fill="${COR.teal}"/><path d="M46,${py + 40} h10 v-22 h12 v22 h10" stroke="#fff" stroke-width="4" fill="none"/><text x="130" y="${py + 35}" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">PULSO</text></g>`;
+  c += `<path d="M${pe ? 20 : 60},${pe ? py + 28 : py + 58} ${pe ? 'm10,0 h-10' : ''} V${276 + dy} H${xs[n - 1] - 30}" stroke="${COR.teal}" stroke-width="5" fill="none" stroke-dasharray="${st.bate ? '0' : '8 8'}"/>`;
+  if (carga) c += bit(xl + (pe ? 8 : 0), 200 + dy, st.load, 'rload', 'data-i="0"', 'carga') + `<path d="M${xl + (pe ? 8 : 0)},${228 + dy} V${252 + dy} H${xs[n - 1] - 6} ${xs.map(x => `M${x - 6},${252 + dy} V${227 + dy}`).join(' ')}" stroke="${st.load ? COR.um : COR.zero}" stroke-width="5" fill="none"/>`; // fio só da carga, longe do fio do pulso
+  if (des) c += bit(xs[0], 66 + (pe ? 74 : 0), st.ent, 'rent', 'data-i="0"', 'entra') + `<path d="M${xs[0]},${pe ? 168 : 94} V${125 + dy}" stroke="${st.ent ? COR.um : '#9fb6cc'}" stroke-width="5"/>`;
   xs.forEach((x, i) => {
-    const rot = n > 1 ? `dado · vale ${2 ** (n - 1 - i)}` : 'dado (o bit que chega)';
-    if (!des) c += bit(x, 66, st.d[i], 'rd', `data-i="${i}"`, rot) + `<path d="M${x},94 V125" stroke="${st.d[i] ? COR.um : '#9fb6cc'}" stroke-width="5"/>`;
-    else if (i > 0) c += `<path d="M${xs[i - 1] + 50},175 H${x - 50}" stroke="${st.q[i - 1] ? COR.um : '#9fb6cc'}" stroke-width="5"/><path d="M${x - 50},175 l-12,-8 v16z" fill="${st.q[i - 1] ? COR.um : '#9fb6cc'}"/>`;
-    c += `<rect x="${x - 50}" y="125" width="100" height="100" rx="16" fill="#263445"/><text x="${x}" y="152" text-anchor="middle" style="font:900 14px var(--ui);fill:#cfe2f3">FLIP-FLOP</text>${em(x, 192, 0.66, bitQ(st.q[i]))}`;
+    const rot = n > 1 ? (pe ? `vale ${2 ** (n - 1 - i)}` : `dado · vale ${2 ** (n - 1 - i)}`) : 'dado (o bit que chega)', yq = 175 + dy;
+    if (!des) c += bit(x, 66 + (pe ? 74 : 0), st.d[i], 'rd', `data-i="${i}"`, rot) + `<path d="M${x},${pe ? 168 : 94} V${125 + dy}" stroke="${st.d[i] ? COR.um : '#9fb6cc'}" stroke-width="5"/>`;
+    else if (i > 0) c += `<path d="M${xs[i - 1] + mf},${yq} H${x - mf}" stroke="${st.q[i - 1] ? COR.um : '#9fb6cc'}" stroke-width="5"/><path d="M${x - mf},${yq} l-10,-8 v16z" fill="${st.q[i - 1] ? COR.um : '#9fb6cc'}"/>`;
+    c += `<rect x="${x - mf}" y="${125 + dy}" width="${2 * mf}" height="100" rx="16" fill="#263445"/><text x="${x}" y="${152 + dy}" text-anchor="middle" style="font:900 14px var(--ui);fill:#cfe2f3">FLIP-FLOP</text>${em(x, 192 + dy, 0.66, bitQ(st.q[i]))}`;
     // clock entra pela esquerda de baixo (triângulo); a saída desce pela direita até a lâmpada
-    c += `<path d="M${x - 40},225 l10,-12 l10,12" fill="none" stroke="${COR.teal}" stroke-width="4"/><path d="M${x - 30},225 V276" stroke="${COR.teal}" stroke-width="4" stroke-dasharray="${st.bate ? '0' : '6 6'}"/>`;
-    c += `<path d="M${x + 25},225 V318" stroke="${st.q[i] ? COR.um : '#9fb6cc'}" stroke-width="5"/>` + em(x + 25, 346, 0.6, ledArte(st.q[i]));
+    c += `<path d="M${x - 40},${225 + dy} l10,-12 l10,12" fill="none" stroke="${COR.teal}" stroke-width="4"/><path d="M${x - 30},${225 + dy} V${276 + dy}" stroke="${COR.teal}" stroke-width="4" stroke-dasharray="${st.bate ? '0' : '6 6'}"/>`;
+    c += `<path d="M${x + 25},${225 + dy} V${318 + dy}" stroke="${st.q[i] ? COR.um : '#9fb6cc'}" stroke-width="5"/>` + em(x + 25, 346 + dy, 0.6, ledArte(st.q[i])) + (des ? `<text x="${x - 22}" y="${358 + dy}" text-anchor="middle" style="font:800 16px var(--ui);fill:#148a32">casa ${i + 1}</text>` : '');
   });
-  if (n > 1) c += `<text x="${xs[n - 1] + 75}" y="356" style="font:900 24px var(--ui);fill:#148a32">= ${numDe(st.q)}</text>`;
-  else c += `<text x="${xs[0] + 60}" y="352" style="font:800 16px var(--ui);fill:#148a32">o que ficou guardado</text>`;
-  if (op.mao) c += op.mao;
-  return `<svg viewBox="0 0 900 400" class="mcirc" role="img" aria-label="Registrador">${c}</svg>`;
+  if (n > 1 && !des) c += pe ? `<text x="${L / 2}" y="${H - 16}" text-anchor="middle" style="font:900 25px var(--ui);fill:#148a32">número ${numDe(st.q)}</text>` : `<text x="${xs[n - 1] + 75}" y="356" style="font:900 24px var(--ui);fill:#148a32">= ${numDe(st.q)}</text>`;
+  else if (n === 1) c += `<text x="${xs[0] + 60}" y="${352 + dy}" style="font:800 16px var(--ui);fill:#148a32">o que ficou guardado</text>`;
+  if (op.mao) { const [mx, my] = op.mao === 'p' ? [120, py + 28] : op.mao === 'e' ? [xs[0] + 8, pe ? 140 : 66] : op.mao === 'l' ? [xl + 16, 200 + dy] : [xs[Number(op.mao.slice(1))] + 8, pe ? 140 : 66]; c += maoEm(mx, my); }
+  return `<svg viewBox="0 0 ${L} ${H}" class="mcirc${pe ? ' empe' : ''}" role="img" aria-label="Registrador">${c}</svg>`;
 }
 
 // ---------- máquina de estados: bolinhas (estados) e setas (condições) ----------
@@ -1091,6 +1094,9 @@ function figura(nome) {
   if (mq && MAQ[mq[1]]) return desenharMaq({ maq: MAQ[mq[1]] }, { estado: mq[2] || MAQ[mq[1]].inicio });
   const rc = /^c4-([01]{4})$/.exec(nome);
   if (rc) { const b = [...rc[1]].map(Number); return desenharContador({ n: 4, modo: 'contador' }, { d: b, q: b, hist: [], bate: true }); }
+  const r1 = /^r1-([01])-([01])$/.exec(nome), rds = /^rd-([01]{4})$/.exec(nome);
+  if (r1) return desenharReg({ n: 1, modo: 'paralelo' }, { d: [Number(r1[1])], q: [Number(r1[2])] });
+  if (rds) return desenharReg({ n: 4, modo: 'desloca' }, { d: [], q: [...rds[1]].map(Number), ent: 0 });
   const rr = /^r4-([01]{4})$/.exec(nome);
   if (rr) { const b = [...rr[1]].map(Number); return desenharReg({ n: 4, modo: 'paralelo' }, { d: b, q: b, load: 0, ent: 0, bate: true }); }
   if (/^cena-/.test(nome) && CAMADA[nome.slice(5)]) return `<svg viewBox="0 0 900 380" class="mcena">${CAMADA[nome.slice(5)]().replace(/<g opacity="0"><set attributeName="opacity" to="1" begin="[\d.]+s" fill="freeze"\/>/g, '<g>')}</svg>`;
@@ -1292,6 +1298,15 @@ abre('ritmoPlaca', 'ritmo', [8], 1, { selo: 'esq', placa: true, borrao: true, nu
 abre('onibusPede', 'onibus', [1, 0], 1, { selo: 'esq' });
 abre('onibusSolta', 'onibus', [0, 0], 1, { selo: 'esq' });
 abre('onibusAbre', 'onibus', [0, 1], 0, { selo: 'esq' });
+// ---------- aberturas do módulo 10
+abre('fotoClique', 'foto', [1, 1], 1, { selo: 'esq', bate: true });
+abre('fotoMudou', 'foto', [0, 1], 1, { selo: 'esq' });
+abre('gavAntes', 'gavetas', [], 1, { selo: 'esq', d: '1010', q: '0000' });
+abre('gavDepois', 'gavetas', [], 1, { selo: 'esq', d: '1010', q: '1010', bate: true });
+abre('letAntes', 'letreiro', [], 1, { selo: 'esq', q: '1000', ent: 0 });
+abre('letDepois', 'letreiro', [], 1, { selo: 'esq', q: '0100', ent: 0 });
+abre('cadFechado', 'gavetas', [], 1, { selo: 'esq', d: '0110', q: '1001', cad: 0, bate: true });
+abre('cadAberto', 'gavetas', [], 1, { selo: 'esq', d: '0110', q: '0110', cad: 1, bate: true });
 CAMADA.caixaPecas = () => CENAS.pecasNotOr().replace(/^<svg[^>]*>|<\/svg>$/g, '');
 
 // ---------- cenas do módulo 6 (simplificar) ----------
@@ -1487,7 +1502,7 @@ function tela() {
   clearInterval(relogio); relogio = null;
   estado.lamp = t.bits ? Array(t.bits).fill(0) : null; estado.mem = { dado: 0, q: 0, n: 0, pulsos: 0, auto: false, hist: [], ...(t.inicio && typeof t.inicio === 'object' ? t.inicio : {}) };
   if (t.tipo === 'chat') [[600, 'tecla'], [1300, 'tecla'], [1900, 'brilho']].forEach(([ms, som]) => setTimeout(() => { if (estado && estado.t === t && !estado.enviado) tocar(som); }, ms));
-  estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); estado.ku = t.tipo === 'mapa' ? (t.modo === 'agrupar' ? t.grupo[0] : [...Array(2 ** t.n).keys()].find(i => !(t.dadas || []).includes(i))) : undefined; if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'reg') { const i = t.inicio || {}; estado.reg = { d: [...(i.d || '0'.repeat(t.n))].map(Number), q: [...(i.q || '0'.repeat(t.n))].map(Number), load: i.load || 0, ent: i.ent || 0, hist: [], pulsos: 0, bate: false }; estado.solK = 0; } if (t.tipo === 'maq') { estado.maq = { estado: (t.inicio || t.maq.inicio), hist: [], passos: 0, nada: null, ultSeta: null }; estado.solK = 0; } if (t.tipo === 'traduz') estado.td = { k: 0, erro: false }; if (t.tipo === 'viva') estado.vv = novaViva(t); if (t.tipo === 'troca') estado.tr = novaTroca(t.a, t.b, t.n); if (t.tipo === 'conta' && t.passo) estado.cp = { j: t.n, vai: [], res: Array(t.bits).fill(null), erroCol: false }; if (t.tipo === 'cpu') { estado.prog = null; reiniciarCpu(); } if (t.tipo === 'codigo') estado.cod = { v: Object.fromEntries(((t.cod.sim && t.cod.sim.ent) || []).map(n => [n, (t.inicio && t.inicio[n]) || 0])), cont: (t.inicio && t.inicio.cont) || 0, pulsos: 0 }; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
+  estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); estado.ku = t.tipo === 'mapa' ? (t.modo === 'agrupar' ? t.grupo[0] : [...Array(2 ** t.n).keys()].find(i => !(t.dadas || []).includes(i))) : undefined; if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'reg') { const i = t.inicio || {}; estado.reg = { d: [...(i.d || '0'.repeat(t.n))].map(Number), q: [...(i.q || '0'.repeat(t.n))].map(Number), load: i.load || 0, ent: i.ent || 0, hist: [], fotos: [], pulsos: 0, bate: false }; estado.solK = 0; } if (t.tipo === 'maq') { estado.maq = { estado: (t.inicio || t.maq.inicio), hist: [], passos: 0, nada: null, ultSeta: null }; estado.solK = 0; } if (t.tipo === 'traduz') estado.td = { k: 0, erro: false }; if (t.tipo === 'viva') estado.vv = novaViva(t); if (t.tipo === 'troca') estado.tr = novaTroca(t.a, t.b, t.n); if (t.tipo === 'conta' && t.passo) estado.cp = { j: t.n, vai: [], res: Array(t.bits).fill(null), erroCol: false }; if (t.tipo === 'cpu') { estado.prog = null; reiniciarCpu(); } if (t.tipo === 'codigo') estado.cod = { v: Object.fromEntries(((t.cod.sim && t.cod.sim.ent) || []).map(n => [n, (t.inicio && t.inicio[n]) || 0])), cont: (t.inicio && t.inicio.cont) || 0, pulsos: 0 }; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
   render();
 }
 // tabela verdade: 2 ou 3 entradas, linhas na ordem da contagem binária
@@ -1583,9 +1598,9 @@ function render() {
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nos botões da ENTRADA' : 'Clique nos botões da ENTRADA'}</span>`);
   } else if (t.tipo === 'reg') {
     const st = estado.reg, x0 = t.n > 1 ? 450 - (t.n - 1) * 75 + 60 : 470;
-    const mao = t.mao && estado.mexeu === 0 ? (t.mao === 'p' ? maoEm(105, 72) : t.mao === 'r' ? maoEm(275, 72) : t.mao === 'e' ? maoEm(x0 - 140, 175) : t.mao === 'l' ? maoEm(130, 200) : maoEm(x0 + Number(t.mao.slice(1)) * 150 * (t.n > 1 ? 1 : 0), 66)) : '';
-    corpo = instr(t.instr) + `<div class="ppalco">${desenharReg(t, st, { clicavel: !estado.resp && !estado.bloqueio, mao })}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? (t.modo === 'contador' ? 'Toque no PULSO' : 'Toque nos bits e no PULSO') : (t.modo === 'contador' ? `Clique no PULSO ou aperte ${kbd('Espaço')}` : `Clique nos bits e no PULSO, ou aperte ${kbd('Espaço')} para o pulso`)}</span>`);
+    const mao = t.mao && t.modo !== 'contador' ? (typeof t.mao === 'function' ? t.mao(st) : estado.mexeu === 0 ? t.mao : '') : t.mao && estado.mexeu === 0 ? (t.mao === 'p' ? maoEm(105, 72) : t.mao === 'r' ? maoEm(275, 72) : t.mao === 'e' ? maoEm(x0 - 140, 175) : t.mao === 'l' ? maoEm(130, 200) : maoEm(x0 + Number(t.mao.slice(1)) * 150 * (t.n > 1 ? 1 : 0), 66)) : '';
+    corpo = instr(typeof t.instr === 'function' ? t.instr(st) : t.instr) + `<div class="ppalco">${t.soCena ? '' : desenharReg(t, st, { clicavel: !estado.resp && !estado.bloqueio, mao })}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${t.soCena ? `${toqueTela ? 'Toque' : 'Clique'} ${t.ondeClicar || 'na cena'}` : toqueTela ? (t.modo === 'contador' ? (t.reset ? 'Toque no PULSO ou em ZERAR' : 'Toque no PULSO') : t.modo === 'carga' ? 'Toque nos bits, na carga e no PULSO' : t.modo === 'desloca' ? 'Toque em entra e no PULSO' : 'Toque nos bits e no PULSO') : (t.modo === 'contador' ? `Clique no PULSO ou aperte ${kbd('Espaço')}` : `Clique ${t.modo === 'carga' ? 'nos bits, na carga' : t.modo === 'desloca' ? 'em entra' : 'nos bits'} e no PULSO, ou aperte ${kbd('Espaço')} para o pulso`)}</span>`);
   } else if (t.tipo === 'freq') {
     corpo = instr(t.instr) + `<div class="ppalco pritmo">${soCena('ritmo', [estado.hz], 1, { led: t.led })}<div class="fbts">${[[-1, 'mais devagar', '#2f80ed', '▼'], [1, 'mais rápido', '#ff8a00', '▲']].map(([d, r, cor, seta]) => `<button class="fbt${estado.resp ? '' : ' clicavel'}" data-d="${d}" style="background:${cor}" ${estado.resp ? 'disabled' : ''}>${seta} ${r}</button>`).join('')}</div></div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque em mais rápido ou mais devagar' : `Clique nos botões ou aperte ${kbd('↑')} ${kbd('↓')}`}</span>` + botaoP('VERIFICAR'));
@@ -1625,6 +1640,7 @@ function render() {
 const tocaCena = t => {
   if (estado.resp) return null;
   if (t.tipo === 'memo') return { dado: 'class="memo-dado clicavel" role="button" tabindex="0" aria-label="braço da professora"', pulso: 'class="memo-pulso clicavel" role="button" tabindex="0" aria-label="tambor"' };
+  if (t.tipo === 'reg') { const c = (cls, i, nome) => `class="${cls} clicavel" data-i="${i}" role="button" tabindex="0" aria-label="${nome}"`; return { dado: c('rd', 0, 'cachorro'), pulso: c('rpulso', 0, 'guardar'), ent: c('rent', 0, 'luz que entra'), carga: c('rload', 0, 'cadeado'), d0: c('rd', 0, 'bolinha que vale 8'), d1: c('rd', 1, 'bolinha que vale 4'), d2: c('rd', 2, 'bolinha que vale 2'), d3: c('rd', 3, 'bolinha que vale 1') }; }
   if (t.tipo !== 'toque') return null;
   const ch = (id, nome) => `class="no-chave clicavel" data-id="${id}" role="button" tabindex="0" aria-label="${nome}"`;
   return { dado: ch('d', 'braço da professora'), pulso: ch('clk', 'tambor'), pode: ch('en', 'pode copiar'), zera: ch('rst', 'apito'), s: ch('s', 'botão PARE'), r: ch('r', 'porta') };
@@ -1633,6 +1649,7 @@ const tocaCena = t => {
 const guiaCena = t => {
   if (!t.soCena || estado.resp || estado.bloqueio) return null;
   if (t.tipo === 'memo') { const et = t.etapas[estado.etapa] || t.etapas.at(-1); return t.semMao ? null : et.acao === 'dado' ? 'dado' : 'pulso'; }
+  if (t.tipo === 'reg') { const id = typeof t.mao === 'function' ? t.mao(estado.reg) : estado.mexeu === 0 ? t.mao : null; return id ? { p: 'pulso', e: 'ent', l: 'carga' }[id] || (t.n === 1 ? 'dado' : id) : null; }
   const id = typeof t.mao === 'function' ? t.mao(estado) : t.mao && (estado.mexeu === 0 || estado.dica) ? t.mao : null;
   return { d: 'dado', clk: 'pulso', en: 'pode', rst: 'zera', s: 's', r: 'r' }[id] || null;
 };
@@ -1726,15 +1743,16 @@ function acaoMemo(acao) {
 }
 function acaoReg(a) {
   const t = estado.t, st = estado.reg; if (estado.resp || estado.bloqueio) return;
+  const foto = (p = 0) => st.fotos.push({ p, d: st.d.at(-1), q: st.q.at(-1) }); if (!st.fotos.length) foto(); // para a onda da cena
   if (a === 'p') {
     if (t.modo === 'contador') { let v = numDe(st.q) + 1; if (t.ate !== undefined && v > t.ate) v = 0; v %= 2 ** t.n; st.q = Array.from({ length: t.n }, (_, i) => (v >> (t.n - 1 - i)) & 1); }
     else if (t.modo === 'desloca') st.q = [st.ent, ...st.q.slice(0, -1)];
     else if (t.modo !== 'carga' || st.load) st.q = [...st.d];
-    st.pulsos++; st.hist.push(st.q.join('')); st.bate = true; tocar('tique'); setTimeout(() => { st.bate = false; if (estado && estado.reg === st) render(); }, 250);
+    st.pulsos++; st.hist.push(st.q.join('')); st.bate = true; foto(1); tocar('tique'); setTimeout(() => { st.bate = false; foto(); if (estado && estado.reg === st) render(); }, 250);
   } else if (a === 'r') { st.q = st.q.map(() => 0); st.hist.push(st.q.join('')); tocar('desliga'); }
   else if (a === 'e') { st.ent = 1 - st.ent; tocar(st.ent ? 'liga' : 'desliga'); }
   else if (a === 'l') { st.load = 1 - st.load; tocar(st.load ? 'liga' : 'desliga'); }
-  else { const i = Number(a.slice(1)); if (i >= t.n) return; st.d[i] = 1 - st.d[i]; tocar(st.d[i] ? 'liga' : 'desliga'); }
+  else { const i = Number(a.slice(1)); if (i >= t.n) return; st.d[i] = 1 - st.d[i]; tocar(st.d[i] ? 'liga' : 'desliga'); foto(); }
   estado.mexeu++;
   if (t.alvo({ q: st.q.join(''), d: st.d.join(''), load: st.load, ent: st.ent, pulsos: st.pulsos, hist: st.hist, ultimo: a, n: numDe(st.q) })) { estado.bloqueio = true; render(); setTimeout(() => responder(true), 600); } else render();
 }

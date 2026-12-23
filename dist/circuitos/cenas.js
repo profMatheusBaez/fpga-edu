@@ -181,11 +181,11 @@ export function cenaMicro(_, sai, op = {}) {
 // ---------- tempo: a onda que se desenha enquanto o aluno mexe ----------
 // amostras: uma foto dos valores a cada toque. linhas: [[nome, campo, cor]]
 export function ondaViva(x, y, W, amostras, linhas, passos = 14) {
-  const hs = amostras.slice(-passos), x1 = x + 118, w = (W - 134) / passos, alt = linhas.length > 2 ? 28 : 40;
+  const hs = amostras.slice(-passos), x1 = x + 118, w = (W - 134) / passos, alt = linhas.length > 3 ? 23 : linhas.length > 2 ? 28 : 40;
   let c = `<rect x="${x}" y="${y}" width="${W}" height="${linhas.length * alt + 12}" rx="16" fill="#fff" stroke="#c9d6e3" stroke-width="3"/>`;
   linhas.forEach(([nome, campo, cor], k) => {
-    const yb = y + 6 + (k + 1) * alt - 6, h = alt > 30 ? 25 : 17, Y = v => yb - (v ? h : 0);
-    c += `${k % 2 ? '' : `<rect x="${x + 3}" y="${y + 4 + k * alt}" width="${W - 6}" height="${alt}" rx="10" fill="#eef4fa"/>`}${tx(x1 - 14, yb + 4, '0', 11, '#9fb0c2')}${tx(x1 - 14, yb - h + 6, '1', 11, '#9fb0c2')}`;
+    const yb = y + 6 + (k + 1) * alt - 6, h = alt > 30 ? 25 : alt > 25 ? 17 : 14, Y = v => yb - (v ? h : 0);
+    c += `${k % 2 ? '' : `<rect x="${x + 3}" y="${y + 4 + k * alt}" width="${W - 6}" height="${alt}" rx="10" fill="#eef4fa"/>`}${alt > 25 ? tx(x1 - 14, yb + 4, '0', 14, '#52749b') + tx(x1 - 14, yb - h + 6, '1', 14, '#52749b') : ''}`;
     c += tx(x + 14, yb - 4, nome, nome.length > 9 ? 13 : 16, '#52749b', 'start') + `<path d="M${x1},${yb} H${x + W - 12}" stroke="#e3ebf3" stroke-width="3"/>`;
     if (!hs.length) return;
     let d = `M${x1},${Y(hs[0][campo])}`;
@@ -260,5 +260,57 @@ export function cenaOnibus([s, r], sai, op = {}) {
   c += tocavel(op, 'r', 474, 62, 152, base - 60, p + (r ? `<path d="M487,${base - 40} h126 v26 h-126z" fill="#b9c3ce"/><rect x="487" y="75" width="18" height="${base - 90}" fill="#d9e6f2" stroke="#3d4754" stroke-width="3"/><rect x="595" y="75" width="18" height="${base - 90}" fill="#d9e6f2" stroke="#3d4754" stroke-width="3"/>` : `<path d="M550,72 V${base - 12}" stroke="#3d4754" stroke-width="5"/><rect x="498" y="88" width="42" height="${base - 150}" rx="6" fill="#d9efff"/><rect x="560" y="88" width="42" height="${base - 150}" rx="6" fill="#d9efff"/>`) + etiqueta(550, base - 28, r ? 'porta aberta: 1' : 'porta: 0', r, 14));
   if (onda) c += ondaViva(14, 243, 612, onda, op.linhas);
   if (op.guia) c += op.guia === 's' ? maoCena(330, y + 38) : maoCena(550, 150);
+  return c;
+}
+
+// ---------- foto: o celular guarda o que estava na frente no momento do clique ----------
+// entradas: [cachorro acordado, cachorro na foto]
+export function cenaFoto([dado, q], sai, op = {}) {
+  const x0 = op.larga ? -140 : 0, W = op.larga ? 940 : 640, onda = op.onda, chao = onda ? 190 : 246, esc = sai === null, fy = onda ? 18 : 40;
+  let c = `<rect x="${x0}" y="-140" width="${W}" height="620" fill="#cfeeff"/><rect x="${x0}" y="${chao - 30}" width="${W}" height="600" fill="#8fd19a"/><circle cx="${x0 + W - 40}" cy="24" r="26" fill="#ffd83d"/>`;
+  c += tocavel(op, 'dado', 14, onda ? 60 : 112, 190, onda ? 168 : 186, `<ellipse cx="100" cy="${chao + 6}" rx="84" ry="14" fill="#6cb87a"/><g transform="translate(98,${chao}) scale(1.12)">${dado ? cachorro(true) : cachorro(false).replaceAll('fill:#fff', 'fill:#52749b')}</g>${etiqueta(106, chao + 28, dado ? 'acordado: 1' : 'dormindo: 0', dado, 15)}`);
+  // celular com o botão de tirar foto
+  const cy = onda ? 114 : 158;
+  c += tocavel(op, 'pulso', 232, cy - 92, 124, 196, `${op.bate ? `<path d="M226,${cy - 60} L132,${cy - 90} V${cy + 90} L226,${cy + 30}z" fill="#fffbe0" opacity=".85"/><circle cx="246" cy="${cy - 62}" r="30" fill="#fff" opacity=".9"/>` : ''}<rect x="248" y="${cy - 84}" width="92" height="164" rx="16" fill="#263445"/><rect x="256" y="${cy - 68}" width="76" height="92" rx="6" fill="#cfeeff"/><g transform="translate(288,${cy + 10}) scale(.5)">${dado ? cachorro(true) : cachorro(false).replaceAll('fill:#fff', 'fill:#52749b')}</g><circle cx="294" cy="${cy + 52}" r="19" fill="#fff"/><circle cx="294" cy="${cy + 52}" r="14" fill="${op.bate ? '#a82a5b' : '#e2467f'}"/>${etiqueta(294, cy + 94, 'clique', null, 15)}`);
+  // foto guardada
+  c += `<path d="M372,${cy - 10} h22" stroke="#52749b" stroke-width="7" stroke-linecap="round"/><path d="M406,${cy - 10} l-16,-11 v22z" fill="#52749b"/><g transform="translate(424,${fy}) rotate(2)"><rect width="190" height="${onda ? 176 : 204}" rx="8" fill="#fff" stroke="#c9d6e3" stroke-width="3"/><rect x="12" y="12" width="166" height="${onda ? 128 : 150}" fill="${esc ? '#eafff0' : '#cfeeff'}"/>${esc ? tx(95, onda ? 102 : 112, '?', 70, '#148a32') : `<rect x="12" y="${onda ? 104 : 124}" width="166" height="${onda ? 36 : 38}" fill="#8fd19a"/><g transform="translate(${q ? 88 : 72},${onda ? 124 : 146}) scale(${q ? 0.95 : 0.78})">${q ? cachorro(true) : cachorro(false).replaceAll('fill:#fff', 'fill:#52749b')}</g>`}</g>${etiqueta(516, fy + (onda ? 162 : 186), esc ? 'foto' : `foto guardada: ${q}`, esc ? null : q, 16)}`;
+  if (onda) c += ondaViva(14, 243, 612, onda, op.linhas);
+  if (op.guia) c += op.guia === 'dado' ? maoCena(112, chao - 40) : maoCena(296, cy + 52);
+  return c;
+}
+
+const bola = (x, y, v, r = 24) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${v ? COR.um : COR.zero}" stroke="#fff" stroke-width="4"/>${tx(x, y + r * 0.42, v, r * 1.15, '#fff')}`;
+
+// ---------- armário de 4 gavetas: um pulso guarda as quatro bolinhas juntas ----------
+// op.d: bolinhas em cima; op.q: guardadas; op.cad: undefined ou 0/1 (cadeado aberto = carga)
+export function cenaGavetas(_, sai, op = {}) {
+  if (op.oito) return `<rect width="640" height="340" fill="#fff3de"/><rect y="290" width="640" height="60" fill="#d9b48c"/><rect x="12" y="84" width="616" height="212" rx="14" fill="#a9714b" stroke="#7d4f30" stroke-width="5"/>${tx(320, 54, '8 gavetas, todas com 1', 26, '#52749b')}${[128, 64, 32, 16, 8, 4, 2, 1].map((v, i) => `<rect x="${23 + i * 75}" y="100" width="69" height="130" rx="8" fill="#d99f5c" stroke="#7d4f30" stroke-width="4"/><circle cx="${57 + i * 75}" cy="148" r="25" fill="${COR.um}" stroke="#fff" stroke-width="4"/>${tx(57 + i * 75, 158, 1, 28, '#fff')}<rect x="${43 + i * 75}" y="198" width="28" height="9" rx="4" fill="#7d4f30"/>${tx(57 + i * 75, 268, v, 24, '#fff')}`).join('')}`;
+  const x0 = op.larga ? -140 : 0, W = op.larga ? 940 : 640, d = [...op.d].map(Number), q = [...op.q].map(Number), esc = sai === null, n = q.reduce((t, b) => t * 2 + b, 0), tem = op.cad !== undefined;
+  let c = `<rect x="${x0}" y="-140" width="${W}" height="620" fill="#fff3de"/><rect x="${x0}" y="300" width="${W}" height="190" fill="#d9b48c"/>`;
+  c += `<rect x="24" y="132" width="${tem ? 404 : 404}" height="184" rx="14" fill="#a9714b" stroke="#7d4f30" stroke-width="5"/>${tx(226, 24, 'o que vai entrar', 17, '#52749b')}`;
+  d.forEach((v, i) => {
+    const x = 76 + i * 100;
+    c += tocavel(op, 'd' + i, x - 42, 34, 84, 74, bola(x, 70, v, 27)) + `<path d="M${x},${op.bate ? 104 : 102} v${op.bate ? 24 : 16}" stroke="${v ? COR.um : COR.zero}" stroke-width="6" stroke-linecap="round"/><path d="M${x},130 l-9,-13 h18z" fill="${v ? COR.um : COR.zero}"/>`;
+    c += `<rect x="${x - 43}" y="150" width="86" height="116" rx="8" fill="${op.bate && (!tem || op.cad) ? '#ffdf9a' : '#d99f5c'}" stroke="#7d4f30" stroke-width="4"/><rect x="${x - 32}" y="160" width="64" height="62" rx="8" fill="#fff8ec"/>${esc ? tx(x, 206, '?', 40, '#148a32') : bola(x, 191, q[i], 23)}<rect x="${x - 15}" y="236" width="30" height="10" rx="5" fill="#7d4f30"/>${tx(x, 294, `vale ${8 >> i}`, 17, '#fff')}`;
+  });
+  c += tocavel(op, 'pulso', 446, tem ? 118 : 96, 180, tem ? 84 : 106, `<g transform="translate(0,${op.bate ? 4 : 0})"><rect x="458" y="${tem ? 126 : 112}" width="156" height="70" rx="20" fill="#00737f"/><rect x="458" y="${tem ? 120 : 106}" width="156" height="66" rx="20" fill="#0097a7"/>${tx(536, tem ? 151 : 137, 'GUARDAR', 23, '#fff')}${tx(536, tem ? 173 : 159, 'um pulso', 15, '#d8f6fa')}</g>`);
+  if (tem) c += tocavel(op, 'carga', 446, 14, 180, 98, `<g transform="translate(494,66)"><path d="M-20,-8 V-24 a20,20 0 0 1 40,0 ${op.cad ? '' : 'V-8'}" fill="none" stroke="#5d6874" stroke-width="9" ${op.cad ? 'transform="translate(0,-8) rotate(-20 -20 -8)"' : ''}/><rect x="-32" y="-10" width="64" height="46" rx="10" fill="${op.cad ? COR.um : COR.zero}"/>${tx(0, 23, op.cad, 28, '#fff')}</g>${tx(536, 60, op.cad ? 'aberto' : 'trancado', 19, '#52749b', 'start')}`);
+  c += `<rect x="458" y="216" width="156" height="98" rx="18" fill="#263445"/>${tx(536, 246, 'número guardado', 15, '#cfe2f3')}${tx(536, 298, esc || op.semNum ? '?' : n, 48, '#ffcc13')}`;
+  if (op.guia) c += op.guia === 'carga' ? maoCena(500, 70) : op.guia === 'pulso' ? maoCena(560, tem ? 152 : 140) : maoCena(80 + Number(op.guia.slice(1)) * 100, 72);
+  return c;
+}
+
+// ---------- letreiro: as luzes andam uma casa a cada pulso ----------
+// op.q: as 4 luzes; op.ent: quem vai entrar; op.sai: quem acabou de sair
+export function cenaLetreiro(_, sai, op = {}) {
+  const x0 = op.larga ? -140 : 0, W = op.larga ? 940 : 640, q = [...op.q].map(Number), esc = sai === null, X = i => 214 + i * 108;
+  const luz = (v, r = 38) => `<circle r="${r + 12}" fill="#ffcc13" opacity="${v ? 0.28 : 0}"/><circle r="${r}" fill="${v ? COR.um : COR.zero}" stroke="${v ? '#ffe49a' : '#7fa6e8'}" stroke-width="5"/>${tx(0, 13, v, 36, '#fff')}`;
+  let c = `<rect x="${x0}" y="-140" width="${W}" height="620" fill="#1d2b4a"/>${[[40, 30], [600, 26], [320, 16], [-80, 70], [720, 90], [180, 300], [500, 316]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#fff" opacity=".8"/>`).join('')}`;
+  c += `<rect x="152" y="58" width="${4 * 108 + 24}" height="152" rx="26" fill="#0f1a30" stroke="#e2467f" stroke-width="7"/>`;
+  c += [0, 1, 2, 3].map(i => tx(X(i), 88, `casa ${i + 1}`, 16, '#b8c6dd')).join('');
+  c += q.map((v, i) => `<g transform="translate(${X(i)},148)">${esc ? `<circle r="38" fill="#eafff0" stroke="#1fa463" stroke-width="4"/>${tx(0, 14, '?', 40, '#148a32')}` : `<g>${op.bate ? '<animateTransform attributeName="transform" type="translate" from="-108,0" to="0,0" dur=".24s"/>' : ''}${luz(v)}</g>`}</g>${i < 3 ? `<path d="M${X(i) + 48},148 h8 l-4,-6 m4,6 l-4,6" stroke="#b8c6dd" stroke-width="3" fill="none"/>` : ''}`).join('');
+  c += tocavel(op, 'ent', 18, 56, 122, 158, `${tx(78, 88, 'entra', 17, '#cfe2f3')}<g transform="translate(78,148)">${luz(op.ent || 0, 33)}</g>${tx(78, 208, 'a próxima', 13, '#9fb6cc')}<path d="M120,148 h18 M142,148 l-12,-9 v18z" stroke="#ffcc13" fill="#ffcc13" stroke-width="5"/>`);
+  c += tocavel(op, 'pulso', 228, 228, 184, 88, `<g transform="translate(0,${op.bate ? 4 : 0})"><rect x="240" y="246" width="160" height="60" rx="20" fill="#00737f"/><rect x="240" y="240" width="160" height="58" rx="20" fill="#0097a7"/>${tx(320, 277, 'PULSO', 24, '#fff')}</g>`) + tx(424, 276, 'todas andam 1 casa', 16, '#cfe2f3', 'start');
+  if (op.guia) c += op.guia === 'ent' ? maoCena(84, 152) : maoCena(340, 270);
   return c;
 }

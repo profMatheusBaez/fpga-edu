@@ -12,10 +12,10 @@ const srC = (q = 0, rot = ['S', 'R', 'aviso'], cores = ['#1fa463', '#e2467f']) =
 const memC = (q = 0, dado = 0, en = 0, rot = 'guardado') => ({ nos: [ch('d', dado, 75, 'dado', 0.6), ch('en', en, 150, 'enable', 0.6), { ...bot('clk', 228, '', 'pulso', '#0097a7'), s: 0.6 }, { ...bot('rst', 306, '', 'reset', '#e2467f'), s: 0.6 }, { id: 'm', tipo: 'bloco', bloco: 'memo', x: 470, y: 190, q, h: 250 }, L(rot)], fios: [['d', 'm', 0], ['en', 'm', 1], ['clk', 'm', 2], ['rst', 'm', 3], ['m', 'l']] });
 
 // ---------- cenas: o tambor (bloco 2), o ônibus (bloco 3) e a aula de dança com permissão (bloco 4) ----------
-const noOnibus = ({ val, e, toca, guia }) => ['onibus', [val.s, val.r], val.l, { toca, guia, onda: e.hist, linhas: [['PARE', 's', '#1fa463'], ['porta', 'r', '#e2467f'], ['aviso', 'l', '#ff8a00']] }];
+const noOnibus = ({ val, e, toca, guia }) => ['onibus', [val.s, val.r], val.l, { toca, guia, onda: e.hist, linhas: [['PARE', 's', '#1fa463'], ['porta', 'r', '#e2467f'], ['aviso', 'l', '#1fa463']] }];
 const pergOnibus = (ents, sai) => ({ visto }) => ['onibus', ents, visto ? sai : null, {}];
 const BUS = [['PARE', 'porta', 'aviso'], ['#1fa463', '#e2467f']];
-const naDanca = ({ val, e, toca, guia }) => ['danca', [val.d, val.l], 1, { pode: val.en, zera: val.rst, bate: val.clk, toca, guia, onda: e.hist, linhas: [['tambor', 'clk', '#0097a7'], e.hist.some(h => h.rst) || e.t.apito ? ['apito', 'rst', '#e2467f'] : ['placa', 'en', '#8b4fd8'], ['Bia', 'l', '#ff8a00']] }];
+const naDanca = ({ val, e, toca, guia }) => ['danca', [val.d, val.l], 1, { pode: val.en, zera: val.rst, bate: val.clk, toca, guia, onda: e.hist, linhas: [['tambor', 'clk', '#0097a7'], e.hist.some(h => h.rst) || e.t.apito ? ['apito', 'rst', '#e2467f'] : ['placa', 'en', '#8b4fd8'], ['Bia', 'l', '#1fa463']] }];
 const pergDanca = (antes, depois, op, opDepois = op) => ({ visto }) => ['danca', visto ? depois : antes, visto ? 1 : null, visto ? opDepois : op];
 
 export const MODULO_FREQ = {
