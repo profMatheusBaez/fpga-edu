@@ -2,7 +2,6 @@
 const b = v => `<span class="nbar">${v}</span>`; // barra em cima = NOT
 const E = (instr, ops, certa, ok, erro, extra = {}) => ({ tipo: 'escolha', instr, ops: ops.map(o => (Array.isArray(o) ? o : [o, 'txt'])), certa, ok, erro, ...extra });
 const maioria = e => (e[0] + e[1] + e[2] >= 2 ? 1 : 0);
-const T3 = (instr, f, rot, dadas, ok, erro, figura = 'votos') => ({ tipo: 'tabela', n: 3, f, rot, dadas, instr, ok, erro, figura });
 
 // peças de circuito
 const ch = (id, v, y, rotulo, s = 1) => ({ id, tipo: 'chave', x: 150, y, v, rotulo, s });
@@ -19,37 +18,53 @@ const abC = (a = 0, c2 = 0, c = 0, fios = 6) => ({ nos: [ch('a', a, 70, 'A', 0.8
 // NOT (A · B)
 const nAB = (a = 1, c = 1, fios = 4) => ({ nos: [ch('a', a, 110, 'A'), ch('b', c, 270, 'B'), P('and', 'g', 380, 190), N('n', 545, 190), luz()], fios: [['a', 'g', 0], ['b', 'g', 1], ['g', 'n'], ['n', 'l']].slice(0, fios) });
 
+// os três amigos: a mesma cena do começo ao fim; o que muda é a regra
+const AMIGOS = ['Ana', 'Bia', 'Caio'];
+const junta = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l.at(-1));
+const quem = e => { const q = AMIGOS.filter((_, k) => e[k]); return q.length === 3 ? 'Os três querem.' : q.length === 0 ? 'Ninguém quer.' : q.length === 1 ? `Só ${q[0]} quer.` : `${junta(q)} querem.`; };
+const votos = e => e[0] + e[1] + e[2];
+const nVotos = e => `${votos(e)} "quero"`;
+const conte = e => `Conte as plaquinhas laranja: ${votos(e) === 0 ? 'nenhuma' : votos(e)}.`;
+const cine = extra => ({ tipo: 'viva', cena: 'cinema', n: 3, f: maioria, rot: [...AMIGOS, 'vão?'], regra: '2 ou mais', placa: ['HOJE NÃO', 'VÃO!'], pergunta: 'VÃO?', resp: ['Não vão', 'Vão'], conta: nVotos,
+  ondeClicar: 'nos amigos para mudar o voto', instr: e => `${quem(e)} Eles vão?`, porque: e => `${conte(e)} Precisa de 2 ou mais.`, ...extra });
+const todos = extra => cine({ f: e => e[0] & e[1] & e[2], rot: [...AMIGOS, 'ganha?'], regra: 'só com os 3', placa: ['SEM PROMOÇÃO', 'PROMOÇÃO!'], pergunta: 'PROMOÇÃO?', resp: ['Não ganha', 'Ganha'], instr: e => `Promoção: só com os TRÊS. ${quem(e)} Ganha?`, porque: e => `${conte(e)} Precisa das 3.`, ...extra });
+const alguem = extra => cine({ f: e => e[0] | e[1] | e[2], rot: [...AMIGOS, 'compra?'], regra: 'basta 1', placa: ['SEM PIPOCA', 'PIPOCA!'], pergunta: 'PIPOCA?', resp: ['Não compra', 'Compra'], instr: e => `Pipoca: basta UM querer. ${quem(e)} Compram?`, porque: e => `${conte(e)} Basta uma para comprar.`, ...extra });
+const casaAlarme = extra => ({ tipo: 'viva', cena: 'alarme', n: 3, f: e => e[0] & (e[1] | e[2]), rot: ['alarme', 'porta', 'janela', 'sirene'], regra: 'alarme E', conta: () => '(porta OU janela)', resp: ['Não toca', 'Toca'],
+  ondeClicar: 'no alarme, na porta e na janela', instr: e => `Alarme ${e[0] ? 'ligado' : 'desligado'}, porta ${e[1] ? 'aberta' : 'fechada'}, janela ${e[2] ? 'aberta' : 'fechada'}. Toca?`,
+  porque: e => (e[0] ? 'O alarme está ligado. Tem porta OU janela aberta?' : 'O alarme está desligado. Assim a sirene pode tocar?'), ...extra });
+
 export const MODULO_TAB3 = {
   id: 'tab3', titulo: 'Tabela com 3 entradas', historia: 'A votação do cinema', capa: 'tabela',
   fases: [
-    { nome: 'Conheça', micro: 'Três amigos votam', ganho: 'Você montou uma tabela de 8 linhas', telas: [
+    { nome: 'Conheça', micro: 'Três amigos votam', ganho: 'Você descobriu a tabela verdade', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'Três amigos decidem: cinema ou não?', cena: 'votacao', legenda: 'Se 2 ou mais quiserem, eles vão. Isso é a maioria.' },
-        { titulo: 'Quantos jeitos de votar?', cena: 'jeitos', legenda: 'Com 2 chaves são 4 jeitos. Com 3 chaves são 8: é só contar em binário.' },
+        { titulo: 'Três amigos na porta do cinema.', cena: 'cineConvite', legenda: 'Ana, Bia e Caio precisam decidir juntos: entrar ou não?' },
+        { titulo: 'Eles fazem um combinado.', cena: 'cineCombinado', legenda: 'Se 2 ou mais quiserem, eles vão. Isso se chama maioria.' },
       ] },
-      { tipo: 'conceito', nome: 'TABELA VERDADE (lista de todos os jeitos)', frase: 'A tabela verdade mostra <b>todos</b> os jeitos das entradas e o que sai em cada um. Com 3 entradas, são <b>8 linhas</b>.', figura: 'votos' },
-      T3('Complete: eles vão ao cinema?', maioria, ['Ana', 'Bia', 'Caio', 'vão?'], [0, 1, 2, 4], 'Isso! 2 ou mais "quero" = vão.', 'Conte os 1 da linha. 2 ou mais = 1.'),
-      E('Quantas linhas tem uma tabela de 3 entradas?', ['3', '6', '8'], 2, 'Isso! 2 × 2 × 2 = 8.', 'Cada entrada a mais dobra: 2, 4, 8...'),
+      cine({ modo: 'mexer', instr: 'Mude os votos até eles irem ao cinema.', alvo: (e, s) => s === 1, mao: true, ok: 'Isso! Com 2 "quero", a maioria venceu.' }),
+      { tipo: 'escolha', instr: 'Cada voto virou um número. "QUERO" virou qual?', figura: 'votos-110', emLinha: true, ops: [['<span class="bmini b1">1</span>', 'txt'], ['<span class="bmini b0">0</span>', 'txt']], certa: 0, ok: 'Isso! Quero = 1. Não quero = 0. Cada amigo é uma entrada.', erro: 'A plaquinha QUERO é laranja, como o fio com energia.' },
+      cine({ modo: 'descobrir', instr: 'De quantos jeitos eles podem votar? Ache todos!', mao: true, ok: 'São 8 jeitos, e você achou todos!' }),
+      { tipo: 'conceito', titulo: 'Você anotou todos os jeitos de votar!', nome: 'TABELA VERDADE (lista de todos os jeitos)', frase: 'Cada linha é <b>um jeito de votar</b> e o que acontece com ele.', figura: 'tabviva' },
     ] },
-    { nome: 'Faça igual', micro: 'Contar em binário', ganho: 'Você nunca esquece uma linha', telas: [
-      { tipo: 'conceito', nome: 'AS LINHAS CONTAM EM BINÁRIO', frase: 'As linhas da tabela vão de <b>000</b> até <b>111</b>, contando: 0, 1, 2... até 7. Assim nenhuma fica de fora.', figura: 'b-111ps' },
-      E('Que linha vem depois de 011?', ['100', '012', '110'], 0, 'Isso! 3 + 1 = 4 = 100.', 'Conte em binário: 011 é o 3.'),
-      T3('Tabela do "todos querem" (AND de 3).', e => e[0] & e[1] & e[2], ['Ana', 'Bia', 'Caio', 'todos?'], [0, 1, 2, 3], 'Isso! Só a última linha: 111.', 'Só sai 1 quando os TRÊS são 1.'),
-      E('Quantas linhas para 4 entradas?', ['8', '12', '16'], 2, 'Isso! 2 × 2 × 2 × 2 = 16.', 'Dobre o 8.'),
+    { nome: 'Faça igual', micro: 'Uma linha de cada vez', ganho: 'Você completou a tabela da maioria', telas: [
+      cine({ modo: 'linha', dadas: [0, 2, 5, 7], ok: 'Tabela pronta! 4 jeitos dão "vão".' }),
+      { tipo: 'conceito', titulo: 'Como não esquecer nenhum jeito?', nome: 'CONTE EM BINÁRIO', frase: 'As linhas contam: <b>0, 1, 2... até 7</b>. Assim nenhum jeito fica de fora.', figura: 'tabconta' },
+      { tipo: 'escolha', instr: 'Contando em binário: que linha vem depois desta?', figura: 'peso-011', emLinha: true, ops: [['110', 'txt'], ['100', 'txt'], ['101', 'txt']], certa: 1, ok: 'Isso! 011 é o 3. Depois vem o 4, que é 100.', erro: '011 é 2 + 1 = 3. Qual delas é o 4?' },
+      { tipo: 'escolha', instr: 'Entrou mais um amigo na votação. Quantas linhas agora?', figura: 'dobra', emLinha: true, ops: [['9', 'txt'], ['12', 'txt'], ['16', 'txt']], certa: 2, ok: 'Isso! Cada entrada nova dobra as linhas: 8 × 2 = 16.', erro: 'Siga as setas: 2, 4, 8... sempre dobra.' },
     ] },
-    { nome: 'Varie', micro: 'Alguém quer?', ganho: 'Você fez a tabela do OR de 3', telas: [
-      T3('Tabela do "alguém quer" (OR de 3).', e => e[0] | e[1] | e[2], ['Ana', 'Bia', 'Caio', 'alguém?'], [4, 5, 6, 7], 'Isso! Só 000 dá 0.', 'Basta UM 1 para sair 1.'),
-      E('Na maioria, a linha 101 dá:', ['1', '0'], 0, 'Isso! Ana e Caio querem: 2 votos.', 'Conte os 1: 1, 0, 1.'),
-      T3('De novo a maioria, agora com menos ajuda.', maioria, ['Ana', 'Bia', 'Caio', 'vão?'], [0, 7], 'Isso!', 'Conte os 1 de cada linha.'),
+    { nome: 'Varie', micro: 'Os mesmos amigos, outras regras', ganho: 'Você fez as tabelas do "todos" e do "alguém"', telas: [
+      todos({ modo: 'linha', dadas: [0, 1, 2, 4], ok: 'Só uma linha ganha: 111. É a AND com 3 entradas!' }),
+      alguem({ modo: 'linha', dadas: [3, 5, 6, 7], ok: 'Só 000 fica sem pipoca. É a OR com 3 entradas!' }),
+      { tipo: 'escolha', instr: 'Voltando à maioria (2 ou mais): em qual eles vão?', ops: [['100', 'votos-100'], ['010', 'votos-010'], ['101', 'votos-101']], certa: 2, ok: 'Isso! Ana e Caio querem: 2 votos.', erro: 'Procure a cena com 2 plaquinhas laranja.' },
     ] },
     { nome: 'Sem ajuda', micro: 'A tabela inteira', ganho: 'Tabela de 8 linhas sem ajuda', telas: [
-      T3('Maioria, sem nenhuma ajuda.', maioria, ['Ana', 'Bia', 'Caio', 'vão?'], [], 'Isso! 4 linhas dão 1.', '2 ou mais "quero" = 1.'),
-      E('Quantas linhas da maioria dão 1?', ['3', '4', '5'], 1, 'Isso! 011, 101, 110 e 111.', 'Procure as linhas com dois ou três 1: 011, 101...', { figura: 'votos' }),
+      cine({ modo: 'linha', conta: null, ok: 'As 8 linhas, sem ajuda!' }),
+      { tipo: 'escolha', instr: 'Alguém copiou a tabela e errou UMA linha. Qual?', figura: 'taberro', emLinha: true, ops: [['011', 'txt'], ['100', 'txt'], ['101', 'txt']], certa: 2, ok: 'Isso! Em 101, dois querem: tinha que dar 1.', erro: 'Em cada linha, conte os 1. Com 2 ou mais, tem que dar 1.' },
     ] },
-    { nome: 'Desafio', micro: 'O alarme de 3 sensores', ganho: 'Medalha da tabela verdade', telas: [
-      { tipo: 'historia', cena: 'alarme3', texto: 'Um alarme tem 3 sensores: A (chave ligada), B (porta) e C (janela).', destaque: 'Ele toca se A estiver ligado E (a porta OU a janela abrir).' },
-      T3('Alarme: A E (B OU C).', e => e[0] & (e[1] | e[2]), ['A', 'B', 'C', 'toca?'], [0, 1, 2, 3], 'Isso! Só toca com A = 1 e mais um.', 'Se A for 0, não toca. Se A for 1, precisa de B ou C.', 'x-A E (B OU C)'),
-      E('Com A = 1, B = 0 e C = 0, toca?', ['Toca', 'Não toca'], 1, 'Isso! Falta B ou C.', 'A está em 1. B OU C está em 1?'),
+    { nome: 'Desafio', micro: 'O alarme da casa', ganho: 'Medalha da tabela verdade', telas: [
+      casaAlarme({ modo: 'mexer', instr: 'Ligado, o alarme toca se algo abrir. Faça a sirene tocar!', alvo: (e, s) => s === 1, mao: true, ok: 'Tocou! Alarme ligado E alguma coisa aberta.' }),
+      casaAlarme({ modo: 'linha', dadas: [0, 1, 2], ok: 'Tabela do alarme pronta! Ele só toca em 3 linhas.' }),
+      casaAlarme({ modo: 'mexer', inicio: [1, 1, 1], instr: 'Faça silêncio SEM desligar o alarme.', ondeClicar: 'na porta e na janela', alvo: (e, s) => s === 0 && e[0] === 1, ok: 'Isso! Tudo fechado: é a linha 100.' }),
     ] },
   ],
 };
