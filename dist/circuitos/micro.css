@@ -288,3 +288,9 @@ body.micro{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-
 @media (max-width:760px){.novo .pfig svg.kmapa,.novo .pmini>svg.kmapa{width:84vw;max-width:none;max-height:38vh}}
 .comcena>.mcalc{flex:1 1 0;min-width:0;width:auto;max-height:58vh}.comcena:has(>.mcalc) .pcena{flex-basis:min(34vw,640px)}
 @media (max-width:760px){.comcena>.mcalc{flex:0 0 auto;width:100%}.comcena:has(>.mcalc) .pcena{flex-basis:auto}}
+/* micro-ondas: no celular o modelo e o display que o aluno acende ficam lado a lado */
+@media (max-width:700px){.novo .pseg svg.mseg{width:min(44vw,24vh)}}
+@media (max-width:760px){.ppalco.comcena:has(>.pmini+.pseg){flex-direction:row;flex-wrap:wrap;justify-content:center;gap:16px}.comcena:has(>.pseg)>.pcena{flex:0 0 100%}.comcena:has(>.pmini+.pseg)>.pmini{width:auto;flex:0 0 auto}.comcena:has(>.pmini+.pseg)>.pmini svg.msegfig{width:30vw}}
+@media (max-height:820px) and (min-width:761px){.novo .pconceito .pfig svg{max-height:34vh}}
+@media (max-height:820px) and (min-width:761px){.novo .pconceito .pfig>svg:not(.mcirc){max-height:26vh}}
+.pmini>svg.msegfig.dupla{width:min(56vw,420px)}
