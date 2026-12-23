@@ -120,3 +120,60 @@ export function cenaPlacar(_, __, op = {}) {
   c += tx(320, 158, '×', 46, '#cfe2f3') + `<rect x="130" y="198" width="380" height="46" rx="14" fill="${comp ? '#8b4fd8' : '#0097a7'}"/>${tx(320, 230, esconde ? '?' : comp ? (a > b ? 'A GANHOU' : a < b ? 'B GANHOU' : 'EMPATE') : `TOTAL DE GOLS: ${a + b}`, 28, '#fff')}`;
   return c;
 }
+
+// ---------- TV: o videogame e a antena chegam juntos, o controle escolhe quem aparece ----------
+// entradas: [videogame ligado, antena ligada, controle]
+const telaJogo = `<rect x="-120" y="-76" width="240" height="152" fill="#2b2f77"/><path d="M-120,52 h240 v24 h-240z" fill="#4bb35f"/><path d="M-50,52 v-26 h44 v26z M34,14 h60 v12 h-60z" fill="#e07b39"/><g transform="translate(-84,34)"><rect x="-11" y="-20" width="22" height="26" rx="6" fill="#ffcc13"/><circle cx="4" cy="-10" r="3" fill="#263445"/><path d="M-8,6 v10 M8,6 v10" stroke="#263445" stroke-width="6"/><animateTransform attributeName="transform" type="translate" values="-84,34;-28,-12;20,34;64,-6;64,-6;-84,34" dur="3.4s" repeatCount="indefinite"/></g>${[[-28, 4], [48, -8], [78, -8]].map(([x, y]) => `<circle cx="${x}" cy="${y - 22}" r="7" fill="#ffd83d"/>`).join('')}`;
+const telaTv = `<rect x="-120" y="-76" width="240" height="152" fill="#9fe0a8"/><rect x="-120" y="20" width="240" height="56" fill="#5dbb63"/><path d="M-100,20 v-50 h56 v50" fill="none" stroke="#fff" stroke-width="6"/><g><circle r="15" fill="#fff" stroke="#263445" stroke-width="3"/><path d="M0,-6 l6,5 l-3,7 h-6 l-3,-7z" fill="#263445"/><animateTransform attributeName="transform" type="translate" values="80,46;-10,10;-74,-4;-74,-4;80,46" dur="3s" repeatCount="indefinite"/></g>`;
+const semSinal = `<rect x="-120" y="-76" width="240" height="152" fill="#27313d"/>${tx(0, 8, 'sem imagem', 26, '#9fb0c2')}`;
+export function cenaTv([jogo, antena, ctrl], sai, op = {}) {
+  const x0 = op.larga ? -140 : 0, W = op.larga ? 940 : 640, on = ctrl ? antena : jogo;
+  let c = `<rect x="${x0}" y="-140" width="${W}" height="620" fill="#f3e9ff"/><rect x="${x0}" y="292" width="${W}" height="190" fill="#c9a77c"/><rect x="${x0}" y="284" width="${W}" height="12" fill="#b08a5c"/>`;
+  const fio = (y, v, usa) => `<path d="M146,${y} C210,${y} 200,${y < 150 ? 120 : 176} 262,${y < 150 ? 130 : 160}" fill="none" stroke="${v ? COR.um : COR.zero}" stroke-width="${usa ? 11 : 6}" ${usa ? '' : 'stroke-dasharray="10 9" opacity=".6"'} stroke-linecap="round"/>`;
+  c += fio(82, jogo, !ctrl) + fio(208, antena, ctrl);
+  c += parte(op, 0, jogo ? 'videogame ligado' : 'videogame desligado', `${alvo(14, 24, 140, 120, op, 0)}<rect x="28" y="56" width="112" height="46" rx="10" fill="#3b4a78"/><circle cx="120" cy="79" r="7" fill="${jogo ? '#7dff9a' : '#6b7690'}"/><path d="M44,70 h40" stroke="#6f7fb5" stroke-width="5"/>${tx(84, 46, 'videogame', 17)}${etiqueta(84, 122, jogo ? 'ligado' : 'desligado', jogo, 14)}`);
+  c += parte(op, 1, antena ? 'antena ligada' : 'antena desligada', `${alvo(14, 154, 140, 122, op, 1)}<path d="M84,226 V196 M84,196 L54,172 M84,196 L114,172" stroke="#5d6874" stroke-width="7" stroke-linecap="round"/><circle cx="54" cy="172" r="6" fill="#5d6874"/><circle cx="114" cy="172" r="6" fill="#5d6874"/><rect x="52" y="208" width="64" height="24" rx="8" fill="#3b4a78"/>${tx(84, 164, 'antena', 17)}${etiqueta(84, 254, antena ? 'ligada' : 'desligada', antena, 14)}`);
+  c += `<path d="M330,262 h140 l14,24 h-168z" fill="#3d4754"/><rect x="258" y="44" width="284" height="196" rx="20" fill="#263445"/><svg x="280" y="66" width="240" height="152" viewBox="-120 -76 240 152">${sai === null ? `<rect x="-120" y="-76" width="240" height="152" fill="#eafff0"/>${tx(0, 24, '?', 72, '#148a32')}` : !on ? semSinal : ctrl ? telaTv : telaJogo}</svg>${tx(400, 34, 'tela', 17)}`;
+  c += parte(op, 2, `controle em ${ctrl}`, `${alvo(554, 96, 80, 184, op, 2)}<rect x="562" y="112" width="64" height="150" rx="18" fill="#3d4754"/>${[0, 1].map(k => `<circle cx="594" cy="${148 + k * 56}" r="21" fill="${ctrl === k ? '#ffcc13' : '#6b7690'}" stroke="#fff" stroke-width="${ctrl === k ? 4 : 0}"/>${tx(594, 157 + k * 56, k, 24, ctrl === k ? '#263445' : '#fff')}`).join('')}${etiqueta(570, 310, `controle: ${ctrl}`, ctrl, 14)}`);
+  return c;
+}
+
+// ---------- elevador: um número em binário leva a cabine ao andar ----------
+// entradas (tela viva): [vale 2, vale 1]. op.andar/op.de: andar atual e anterior; op.painel: 'luzes' | 'teclas' | 'pedido'
+let ultimoAndar = 0;
+export function cenaElevador(ents, sai, op = {}) {
+  const x0 = op.larga ? -140 : 0, W = op.larga ? 940 : 640, painel = op.painel || 'luzes', bits = ents.length > 1 && ents[0] !== null;
+  const andar = op.andar ?? (bits ? ents[0] * 2 + ents[1] : 0), nA = op.andares || 4, h = 300 / nA, yDe = a => 24 + (nA - 1 - a) * h, de = op.de ?? (op.parado ? andar : ultimoAndar);
+  if (!op.parado) ultimoAndar = andar;
+  const esc = sai === null;
+  let c = `<rect x="${x0}" y="-140" width="${W}" height="620" fill="#e4edf6"/><rect x="${x0}" y="324" width="${W}" height="160" fill="#b9c7d5"/><rect x="24" y="14" width="236" height="312" rx="12" fill="#c98d5f"/><rect x="112" y="24" width="84" height="300" fill="#3d4754"/><path d="M154,24 V324" stroke="#7a8796" stroke-width="3"/>`;
+  for (let a = 0; a < nA; a++) { const y = yDe(a); if (a) c += `<path d="M24,${y + h} H260" stroke="#8a5a33" stroke-width="${nA > 8 ? 1.5 : 5}"/>`; if (nA <= 8 || a % 5 === 0) c += `<circle cx="68" cy="${y + h / 2}" r="${nA > 8 ? 13 : 20}" fill="#fff"/>${tx(68, y + h / 2 + (nA > 8 ? 6 : 9), a, nA > 8 ? 16 : 25)}`; if (nA <= 8) c += `<rect x="212" y="${y + h / 2 - 16}" width="34" height="32" rx="4" fill="#ffe9a8" stroke="#fff" stroke-width="3"/>`; }
+  if (painel === 'pedido') { const y = yDe(op.pedido); c += `<rect x="112" y="${y + 2}" width="84" height="${h - 4}" fill="none" stroke="#ff8a00" stroke-width="4" stroke-dasharray="8 6"/>`; }
+  const hc = Math.max(h - 8, 26), cab = `<rect x="118" y="0" width="72" height="${hc}" rx="8" fill="#cfe2f3" stroke="#fff" stroke-width="4"/>${nA <= 8 ? `<path d="M154,4 V${hc - 4}" stroke="#8fa6bd" stroke-width="3"/><circle cx="154" cy="${hc / 2 - 8}" r="11" fill="#f6c9a0"/><path d="M142,${hc / 2 - 8} q0,-14 12,-14 q12,0 12,14 q-12,-8 -24,0z" fill="#6b3a1e"/><path d="M139,${hc - 5} v-14 q0,-12 15,-12 q15,0 15,12 v14z" fill="#0097a7"/>` : ''}`;
+  const yA = yDe(andar) + (h - hc) / 2, yB = yDe(de) + (h - hc) / 2;
+  c += esc ? `<circle cx="154" cy="172" r="34" fill="#fff"/>${tx(154, 187, '?', 42, '#148a32')}` : `<g transform="translate(0,${yA})">${de !== andar ? `<animateTransform attributeName="transform" type="translate" values="0,${yB};0,${yA}" dur="${(0.35 + 0.25 * Math.min(4, Math.abs(de - andar))).toFixed(2)}s" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1"/>` : ''}${cab}</g>`;
+  if (painel === 'pedido') { // compara o andar pedido com o andar atual
+    const s = Math.sign(op.pedido - andar), cor = s ? '#ff8a00' : '#1fa463';
+    c += `<rect x="296" y="24" width="320" height="292" rx="26" fill="#fff" stroke="#9fb0c2" stroke-width="4"/>${[['A: pedido', op.pedido, 376], ['B: está no', andar, 536]].map(([t, v, x]) => `${tx(x, 62, t, 19, '#52749b')}<rect x="${x - 44}" y="76" width="88" height="68" rx="14" fill="#0b1826"/>${tx(x, 126, v, 46, '#ffd83d')}`).join('')}`;
+    c += esc ? tx(456, 252, '?', 76, '#148a32') : s ? `<g transform="translate(400,226) scale(1,${s})"><path d="M0,-52 L42,2 H18 V46 H-18 V2 H-42z" fill="${cor}"/></g>${tx(520, 238, s > 0 ? 'SOBE' : 'DESCE', 36, cor)}` : `<circle cx="396" cy="222" r="42" fill="${cor}"/><path d="M376,222 l14,16 l28,-32" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${tx(520, 234, 'PARADO', 32, cor)}`;
+    return c;
+  }
+  if (nA > 4) return c + tx(456, 180, op.andares + ' andares', 34, '#52749b');
+  if (!bits && painel !== 'teclas') c += '<g transform="translate(80,0)">';
+  c += `<rect x="296" y="24" width="${painel === 'teclas' ? 320 : 150}" height="292" rx="26" fill="#d6e0ea" stroke="#9fb0c2" stroke-width="4"/>`;
+  if (painel === 'teclas') { // o aluno pressiona uma tecla e sai o número dela
+    const t = op.tecla ?? null;
+    c += tx(376, 60, 'teclas', 20, '#52749b') + [0, 1, 2, 3].map(k => { const x = 338 + (k % 2) * 76, y = 122 + (k < 2 ? 1 : 0) * 84, on = t === k; return `<circle cx="${x}" cy="${y}" r="31" fill="${on ? COR.um : '#fff'}" stroke="${on ? '#b35c00' : '#9fb0c2'}" stroke-width="5"/>${tx(x, y + 11, k, 32, on ? '#fff' : COR.texto)}`; }).join('');
+    c += tx(532, 60, 'número', 20, '#52749b') + [0, 1].map(k => { const v = t === null ? 0 : (t >> (1 - k)) & 1, x = 500 + k * 66; return `<rect x="${x - 28}" y="110" width="56" height="56" rx="14" fill="${esc ? '#fff' : v ? COR.um : COR.zero}"/>${tx(x, 151, esc ? '?' : v, 36, esc ? '#148a32' : '#fff')}${tx(x, 196, k ? 'vale 1' : 'vale 2', 15, '#52749b')}`; }).join('') + (t === null ? '' : etiqueta(532, 246, `tecla ${t}`, 1, 18));
+    return c;
+  }
+  c += tx(371, 56, 'painel', 20, '#52749b') + [3, 2, 1, 0].map((k, i) => { const y = 94 + i * 60, on = !esc && andar === k; return `<circle cx="371" cy="${y}" r="25" fill="${on ? '#ffd83d' : '#fff'}" stroke="${on ? '#d9a400' : '#9fb0c2'}" stroke-width="4"/>${on ? `<circle cx="371" cy="${y}" r="34" fill="none" stroke="#ffd83d" stroke-width="6" opacity=".5"/>` : ''}${tx(371, y + 9, k, 25)}`; }).join('') + (bits ? '' : '</g>');
+  if (bits) c += ents.map((v, k) => parte(op, k, `vale ${k ? 1 : 2}: ${v}`, `${alvo(470, 36 + k * 142, 146, 126, op, k)}<rect x="482" y="${48 + k * 142}" width="122" height="102" rx="20" fill="#fff" stroke="#9fb0c2" stroke-width="4"/><rect x="512" y="${58 + k * 142}" width="62" height="56" rx="14" fill="${v ? COR.um : COR.zero}"/>${tx(543, 99 + k * 142, v, 38, '#fff')}${tx(543, 140 + k * 142, k ? 'vale 1' : 'vale 2', 18)}`)).join('');
+  return c;
+}
+
+// ---------- micro-ondas: o relógio é feito de risquinhos. op.digito é o desenho pronto do número ----------
+export function cenaMicro(_, sai, op = {}) {
+  const x0 = op.larga ? -140 : 0, W = op.larga ? 940 : 640;
+  return `<rect x="${x0}" y="-140" width="${W}" height="620" fill="#ffeede"/><rect x="${x0}" y="286" width="${W}" height="200" fill="#d9b48c"/><rect x="${x0}" y="280" width="${W}" height="12" fill="#c1966a"/><rect x="50" y="44" width="540" height="240" rx="24" fill="#eef2f6" stroke="#9fb0c2" stroke-width="5"/><path d="M86,284 v12 M554,284 v12" stroke="#5d6874" stroke-width="20"/><rect x="74" y="68" width="304" height="192" rx="18" fill="#2b3442"/><rect x="92" y="84" width="268" height="160" rx="12" fill="${op.ligado === false ? '#3a4656' : '#ffdf9a'}"/><ellipse cx="226" cy="222" rx="96" ry="13" fill="#cfe2f3"/><g transform="translate(226,192)"><path d="M-46,-22 h92 l-12,46 h-68z" fill="#e2467f"/><path d="M-46,-22 h92" stroke="#fff" stroke-width="7"/>${[[-26, -34], [-6, -42], [14, -36], [30, -30], [-14, -28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#fff8e0" stroke="#eac877" stroke-width="2"/>`).join('')}</g><rect x="366" y="96" width="12" height="136" rx="6" fill="#9fb0c2"/><rect x="404" y="70" width="166" height="152" rx="14" fill="#1d1414"/><g transform="translate(487,146) scale(.62)">${op.digito || ''}</g>${tx(487, 252, op.legenda || 'segundos', 18, '#52749b')}`;
+}
