@@ -48,7 +48,7 @@ export const MODULO_BIN = {
 const P = (instr, legenda, cond) => ({ acao: 'pulso', instr, legenda, cond });
 const D = (instr, legenda, cond) => ({ acao: 'dado', instr, legenda, cond });
 const E = (instr, ops, certa, ok, erro, extra = {}) => ({ tipo: 'escolha', instr, ops: ops.map(o => (Array.isArray(o) ? o : [o, 'txt'])), certa, ok, erro, ...extra });
-const LINHAS = { dado: [['tambor', 'p', '#0097a7'], ['Bia', 'q', '#ff8a00']], pisca: [['tambor', 'p', '#0097a7'], ['Bia', 'q', '#ff8a00']], conta: [['vale 2', 'a', '#ff8a00'], ['vale 1', 'b', '#ff8a00']] };
+const LINHAS = { dado: [['tambor', 'p', '#0097a7'], ['Bia', 'q', '#1fa463']], pisca: [['tambor', 'p', '#0097a7'], ['Bia', 'q', '#1fa463']], conta: [['vale 2', 'a', '#ff8a00'], ['vale 1', 'b', '#ff8a00']] };
 const MODO = { dado: 'copia', pisca: 'contrario', conta: 'conta' };
 // a cena acompanha o circuito: os mesmos valores, a mesma batida
 const naDanca = ({ e, toca, guia }) => { const st = e.mem, m = e.t.modo; return ['danca', [st.dado, m === 'conta' ? st.n : st.q], 1, { modo: MODO[m], bate: st.bate, auto: st.auto, toca, guia, onda: st.hist.length ? st.hist : [{ p: 0, q: st.q, a: st.n >> 1, b: st.n & 1 }], linhas: LINHAS[m] }]; };

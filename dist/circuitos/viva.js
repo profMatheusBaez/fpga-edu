@@ -6,7 +6,7 @@
 //   'descobrir' → acha todos os jeitos; cada jeito novo vira uma linha da tabela
 //   'linha'     → uma linha por vez: a cena mostra a linha, o aluno diz o que sai
 import { COR, ZONA } from './arte.js';
-import { cenaCasa, cenaCantina, cenaCofre, cenaCofre4, cenaPlacar, cenaTv, cenaElevador, cenaMicro, cenaDanca, cenaRitmo, cenaOnibus } from './cenas.js';
+import { cenaCasa, cenaCantina, cenaCofre, cenaCofre4, cenaPlacar, cenaTv, cenaElevador, cenaMicro, cenaDanca, cenaRitmo, cenaOnibus, cenaFoto, cenaGavetas, cenaLetreiro } from './cenas.js';
 
 export const entsDe = (r, n) => Array.from({ length: n }, (_, k) => (r >> (n - 1 - k)) & 1);
 export const linhaDe = ents => ents.reduce((t, v) => t * 2 + v, 0);
@@ -114,7 +114,7 @@ export function cenaAlarme(ents, sai, op = {}) {
   return c;
 }
 
-const CENA = { cinema: cenaCinema, alarme: cenaAlarme, casa: cenaCasa, cantina: cenaCantina, cofre: cenaCofre, cofre4: cenaCofre4, placar: cenaPlacar, tv: cenaTv, elevador: cenaElevador, micro: cenaMicro, danca: cenaDanca, ritmo: cenaRitmo, onibus: cenaOnibus };
+const CENA = { cinema: cenaCinema, alarme: cenaAlarme, casa: cenaCasa, cantina: cenaCantina, cofre: cenaCofre, cofre4: cenaCofre4, placar: cenaPlacar, tv: cenaTv, elevador: cenaElevador, micro: cenaMicro, danca: cenaDanca, ritmo: cenaRitmo, onibus: cenaOnibus, foto: cenaFoto, gavetas: cenaGavetas, letreiro: cenaLetreiro };
 export const desenhaCena = (nome, ents, sai, op) => CENA[nome](ents, sai, op);
 // só a cena, sem a faixa: acompanha circuitos, perguntas e montagens
 export const soCena = (nome, ents, sai, op = {}) => `<svg viewBox="0 0 640 340" class="mcenario" role="img" aria-label="cena"><defs><clipPath id="sclipe"><rect width="640" height="340" rx="24"/></clipPath></defs><g clip-path="url(#sclipe)">${CENA[nome](ents, sai, op)}</g></svg>`;
