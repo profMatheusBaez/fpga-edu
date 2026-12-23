@@ -93,15 +93,15 @@ function home() {
 function modulo(id) {
   const m = MODULOS.find(x => x.id === id); if (!m || !m.unidades) return home();
   let html = topoApp('#') + `<section class="mcab" style="--cor:${m.cor}"><div class="mcapa">${capaDe(m)}</div><div><span class="mtag" style="background:${m.fundo};color:${m.cor}">${m.tag}</span><h1>${m.titulo}</h1><p>${m.txt}</p></div></section>`;
-  m.unidades.forEach((u, ui) => {
-    const anteriorFeita = ui === 0 || feitasDe(m.unidades[ui - 1]) === m.unidades[ui - 1].fases.length;
-    let prox = u.fases.findIndex((_, i) => !prog.fases[u.id + '/' + i]);
-    if (!anteriorFeita && feitasDe(u) === 0) prox = -2;
+  // Todas as fases ficam abertas. O destaque "Começar" só sugere a primeira que falta no módulo.
+  const uProx = m.unidades.find(u => feitasDe(u) < u.fases.length);
+  m.unidades.forEach(u => {
+    const prox = u === uProx ? u.fases.findIndex((_, i) => !prog.fases[u.id + '/' + i]) : -1;
     html += `<section class="munid"><h2>${u.titulo}: <span>${u.historia}</span></h2><ol class="caminho">${u.fases.map((f, i) => {
-      const feita = prog.fases[u.id + '/' + i], aberta = feita || i === prox || prox === -1, atual = i === prox;
-      return `<li style="--desvio:${[0, 70, 0, -70, 0][i % 5]}px"><a class="no${feita ? ' feita' : ''}${atual ? ' atual' : ''}${aberta ? '' : ' trava'}" ${aberta ? `href="#f/${u.id}/${i}"` : 'aria-disabled="true"'} aria-label="Fase ${i + 1}: ${f.nome}">${feita ? icone('check') : aberta ? icone(i === u.fases.length - 1 ? 'trofeu' : 'estrela') : icone('cadeado')}</a>
-        <div class="noinfo"><b>Fase ${i + 1} · ${f.nome}</b><small>${f.micro}</small>${atual ? `<a class="mbt pequeno" href="#f/${u.id}/${i}" style="background:${m.cor}">${feita ? 'Repetir' : 'Começar'}${icone('dir')}</a>` : ''}</div></li>`;
-    }).join('')}</ol>${prox === -2 ? `<p class="mtrava">${icone('cadeado')} Abre depois de: ${m.unidades[ui - 1].titulo}</p>` : ''}</section>`;
+      const feita = prog.fases[u.id + '/' + i], atual = i === prox;
+      return `<li style="--desvio:${[0, 70, 0, -70, 0][i % 5]}px"><a class="no${feita ? ' feita' : ''}${atual ? ' atual' : ''}" href="#f/${u.id}/${i}" aria-label="Fase ${i + 1}: ${f.nome}">${feita ? icone('check') : icone(i === u.fases.length - 1 ? 'trofeu' : 'estrela')}</a>
+        <div class="noinfo"><b>Fase ${i + 1} · ${f.nome}</b><small>${f.micro}</small>${atual ? `<a class="mbt pequeno" href="#f/${u.id}/${i}" style="background:${m.cor}">Começar${icone('dir')}</a>` : ''}</div></li>`;
+    }).join('')}</ol></section>`;
   });
   app.innerHTML = html; ligarSom();
   $('.no.atual')?.focus();
