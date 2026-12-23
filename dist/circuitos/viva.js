@@ -6,6 +6,7 @@
 //   'descobrir' → acha todos os jeitos; cada jeito novo vira uma linha da tabela
 //   'linha'     → uma linha por vez: a cena mostra a linha, o aluno diz o que sai
 import { COR, ZONA } from './arte.js';
+import { cenaCasa } from './cenas.js';
 
 export const entsDe = (r, n) => Array.from({ length: n }, (_, k) => (r >> (n - 1 - k)) & 1);
 export const linhaDe = ents => ents.reduce((t, v) => t * 2 + v, 0);
@@ -113,20 +114,27 @@ export function cenaAlarme(ents, sai, op = {}) {
   return c;
 }
 
-const CENA = { cinema: cenaCinema, alarme: cenaAlarme };
+const CENA = { cinema: cenaCinema, alarme: cenaAlarme, casa: cenaCasa };
+// só a cena, sem a faixa: acompanha circuitos, perguntas e montagens
+export const soCena = (nome, ents, sai, op = {}) => `<svg viewBox="0 0 640 340" class="mcenario" role="img" aria-label="cena"><defs><clipPath id="sclipe"><rect width="640" height="340" rx="24"/></clipPath></defs><g clip-path="url(#sclipe)">${CENA[nome](ents, sai, op)}</g></svg>`;
+// ~N vira N com barra em cima (no SVG e no HTML)
+export const barraSvg = s => String(s).replace(/~\(([^)]*)\)/g, '<tspan text-decoration="overline">$1</tspan>').replace(/~(\w)/g, '<tspan text-decoration="overline">$1</tspan>');
+export const barraHtml = s => String(s).replace(/~\(([^)]*)\)/g, '<span class="nbar">$1</span>').replace(/~(\w)/g, '<span class="nbar">$1</span>');
+// uma cena pode ter mais entradas do que a tela usa: t.mapa diz em qual entrada da cena cai cada entrada da tela
+const naCena = (t, ents) => { if (!t.mapa) return ents; const c = [null, null, null]; t.mapa.forEach((i, k) => { c[i] = ents[k]; }); return c; };
 // faixa ENTRADA → REGRA → SAÍDA embaixo da cena: a cena vira 0 e 1
 function faixa(t, ents, sai, conta) {
   const cx = (x, w, z, corpo) => `<rect x="${x}" y="352" width="${w}" height="104" rx="14" fill="${ZONA[z].fundo}" stroke="${ZONA[z].cor}" stroke-width="2.5" stroke-dasharray="7 5"/><rect x="${x + w / 2 - 44}" y="342" width="88" height="22" rx="11" fill="${ZONA[z].cor}"/>${tx(x + w / 2, 358, { entrada: 'ENTRADA', regra: 'REGRA', saida: 'SAÍDA' }[z], 14, '#fff')}${corpo}`;
   const seta = x => `<path d="M${x},404 h14" stroke="#52749b" stroke-width="5"/><path d="M${x + 22},404 l-11,-8 v16z" fill="#52749b"/>`;
-  return `<rect y="340" width="640" height="124" fill="#fff"/>` + cx(6, 256, 'entrada', ents.map((v, k) => chip(50 + k * 84, 394, v) + tx(50 + k * 84, 440, t.rot[k], 17)).join('')) + seta(265)
-    + cx(290, 182, 'regra', tx(381, conta ? 398 : 410, t.regra, t.regra.length > 13 ? 18 : 23, '#5b2ea6') + (conta ? tx(381, 432, conta, conta.length > 14 ? 17 : 19, '#5b2ea6') : '')) + seta(475)
+  return `<rect y="340" width="640" height="124" fill="#fff"/>` + cx(6, 256, 'entrada', ents.map((v, k) => { const x = 6 + 256 * (k + 0.5) / t.n; return chip(x, 394, v) + tx(x, 440, t.rot[k], 17); }).join('')) + seta(265)
+    + cx(290, 182, 'regra', tx(381, conta ? 398 : 410, barraSvg(t.regra), t.regra.replace(/~/g, '').length > 13 ? 18 : 23, '#5b2ea6') + (conta ? tx(381, 432, conta, conta.length > 14 ? 17 : 19, '#5b2ea6') : '')) + seta(475)
     + cx(500, 134, 'saida', chip(567, 394, sai) + tx(567, 440, t.rot[t.n], 17));
 }
 // onde a mão-guia aponta em cada cena (por cima de tudo)
-const MAO = { cinema: [[104, 292], [294, 292], [484, 292]], alarme: [[98, 200], [312, 270], [500, 238]] };
+const MAO = { cinema: [[104, 292], [294, 292], [484, 292]], alarme: [[98, 200], [312, 270], [500, 238]], casa: [[300, 250], [84, 80], [430, 232]] };
 export function desenharViva(t, st, op = {}) {
-  const esconde = t.modo === 'linha' && !st.mostra, sai = esconde ? null : t.f(st.ents);
-  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k]}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](st.ents, sai, { ...op, placa: t.placa, pergunta: t.pergunta })}</g>${op.mao && op.dica !== null && op.dica !== undefined ? op.mao(...MAO[t.cena][op.dica]) : ''}${faixa(t, st.ents, sai, t.conta && t.conta(st.ents))}</svg>`;
+  const esconde = t.modo === 'linha' && !st.mostra, sai = esconde ? null : t.f(st.ents), idx = op.dica === null || op.dica === undefined ? null : t.mapa ? t.mapa[op.dica] : op.dica;
+  return `<svg viewBox="0 0 640 464" class="mviva" role="group" aria-label="${t.rot.slice(0, t.n).map((r, k) => `${r}: ${st.ents[k]}`).join(', ')}"><defs><clipPath id="vclipe"><path d="M0,340 V24 a24,24 0 0 1 24,-24 H616 a24,24 0 0 1 24,24 V340z"/></clipPath></defs><g clip-path="url(#vclipe)">${CENA[t.cena](naCena(t, st.ents), sai, { ...op, dica: idx, placa: t.placa, pergunta: t.pergunta, saida: t.saida })}</g>${op.mao && idx !== null ? op.mao(...MAO[t.cena][idx]) : ''}${faixa(t, st.ents, sai, t.conta && t.conta(st.ents))}</svg>`;
 }
 export function tabelaViva(t, st) {
   const bit = v => `<span class="bmini b${v}">${v}</span>`, atual = linhaDe(st.ents);
@@ -144,6 +152,10 @@ export function figViva(nome) {
   if (v) return `<svg viewBox="0 0 560 270" class="vfig" role="img" aria-label="votos ${v[1]}"><rect width="560" height="270" rx="26" fill="#e8f1ff"/>${[...v[1]].map((x, k) => `<g transform="translate(${82 + k * 180},252)">${pessoa(GENTE[k], Number(x))}</g>`).join('')}</svg>`;
   if (nome === 'dobra') return `<svg viewBox="0 0 560 300" class="vfig" role="img" aria-label="1 entrada: 2 linhas. 2 entradas: 4. 3 entradas: 8. 4 entradas: ?"><rect width="560" height="300" rx="26" fill="#fff"/>${[1, 2, 3, 4].map((n, i) => { const y = 42 + i * 72; return tx(24, y + 8, `${n} entrada${n > 1 ? 's' : ''}`, 23, COR.texto, 'start') + `<path d="M170,${y} h26" stroke="#9fb6cc" stroke-width="5"/><path d="M206,${y} l-13,-8 v16z" fill="#9fb6cc"/>` + (n < 4 ? Array.from({ length: 2 ** n }, (_, k) => `<rect x="${218 + k * 24}" y="${y - 14}" width="18" height="28" rx="5" fill="#8b4fd8"/>`).join('') + tx(480, y + 8, `${2 ** n} linhas`, 23, '#5b2ea6') : tx(236, y + 12, '?', 36, '#148a32')) + (n < 4 ? `<path d="M522,${y + 18} q20,18 0,36" fill="none" stroke="#d97a00" stroke-width="4"/><text x="500" y="${y + 43}" text-anchor="middle" style="font:900 17px var(--ui);fill:#d97a00">× 2</text>` : ''); }).join('')}</svg>`;
   if (nome === 'peso-011') return `<svg viewBox="0 0 420 220" class="vfig" role="img" aria-label="linha 011: 2 mais 1 é 3"><rect width="420" height="220" rx="26" fill="#fff3c4" stroke="#ffcc13" stroke-width="4"/>${[0, 1, 1].map((b, k) => tx(90 + k * 120, 62, [4, 2, 1][k], 38, '#d97a00') + chip(90 + k * 120, 134, b, 88)).join('')}</svg>`;
+  if (nome === 'ordem' || nome === 'ordemp') {
+    const p = nome === 'ordemp', cx = p ? 350 : 185, fora = p ? tx(100, 112, 'P', 60) + tx(175, 112, '·', 60, '#148a32') : tx(370, 112, '+', 60, '#148a32') + tx(455, 112, 'B', 60), larg = p ? 270 : 230;
+    return `<svg viewBox="0 0 560 230" class="vfig" role="img" aria-label="${p ? 'primeiro N mais B, depois P vezes' : 'primeiro P ponto N, depois mais B'}"><rect width="560" height="230" rx="26" fill="#f3ebff"/><rect x="${cx - larg / 2}" y="46" width="${larg}" height="92" rx="22" fill="#fff3c4" stroke="#ffcc13" stroke-width="5"/>${tx(cx, 112, p ? '(N + B)' : 'P · N', 60)}${fora}${tx(cx, 180, '1º', 32, '#d97a00')}${tx(p ? 135 : 410, 180, '2º', 32, '#148a32')}</svg>`;
+  }
   const tb = /^tab(viva|conta|erro)$/.exec(nome);
   if (!tb) return null;
   const x0 = tb[1] === 'conta' ? 84 : 40, anda = tb[1] !== 'erro';

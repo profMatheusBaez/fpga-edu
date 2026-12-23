@@ -33,3 +33,12 @@ test('jeito repetido não conta duas vezes', () => {
   mexerViva(t, st, 2); mexerViva(t, st, 2); mexerViva(t, st, 2);
   assert.equal(st.prontas.size, 2); assert.equal(st.repetidos, 2);
 });
+
+test('telas "traduz": todo símbolo certo está entre as opções', async () => {
+  const L = await import('../dist/circuitos/licoes-tabela.js');
+  for (const u of [L.MODULO_EXPR, L.MODULO_C2E, L.MODULO_E2C]) for (const f of u.fases) for (const t of f.telas) {
+    if (t.tipo !== 'traduz') continue;
+    for (const [, s] of t.frase) assert.ok(t.ops.includes(s), `${u.id}: falta ${s}`);
+    assert.equal(new Set(t.ops).size, t.ops.length);
+  }
+});
