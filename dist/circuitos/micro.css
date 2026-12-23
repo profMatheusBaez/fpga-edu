@@ -228,3 +228,10 @@ body.micro{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-
 .cpal.proxima{border-color:#ff8a00;box-shadow:0 5px 0 #ff8a00;background:#fff4e4}
 .cpulsobt{background:#ff8a00;box-shadow:0 5px 0 #c96a00;display:none}
 @media (max-width:760px){.cpulsobt{display:inline-block}}
+/* subtração trocando moedas */
+.mchega{animation:mchega .8s ease-out both}@keyframes mchega{from{transform:translate(-120px,0) scale(1.15)}to{transform:none}}
+.mnovo{animation:vaipula .4s ease-out .6s both}.mtira{animation:vaipula .3s ease-out both}
+.mtrocafig{width:min(30vw,420px)}@media (max-width:760px){.mtrocafig{width:70vw}.mzoom.mzoomcel{width:100%;max-height:60vh}.pops.ptroca{flex-wrap:nowrap;width:100%}.ptroca .pop.pcolbt{flex:1 1 0;min-width:0;padding:10px 6px}.pmini>svg.mconta.mini[aria-label*=" menos "]{width:62vw;max-height:none}}
+.pmini>svg.mmoedafig{width:clamp(120px,14vw,240px)}
+@media (max-width:760px){.pcolrow .mconta.ctroca{max-height:38vh}.pcolwrap .ctroca+.pcbalao{padding:20px 12px 10px;gap:2px}}
+@media (prefers-reduced-motion:reduce){.mchega,.mnovo,.mtira{animation:none}}

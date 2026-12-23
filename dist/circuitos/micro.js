@@ -17,6 +17,7 @@ import { MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA } from './lic
 import { MODULO_FREQ, MODULO_SR, MODULO_ENRST } from './licoes-tempo2.js';
 import { MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP } from './licoes-mux.js';
 import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from './licoes-simplificar.js';
+import { novaTroca, certaTroca, responderTroca, chegou } from './troca.js';
 import { MODULO_NOT } from './licoes-not.js';
 import { MODULO_BIT } from './licoes-bit.js';
 import { MODULO_AND, MODULO_OR, MODULO_XOR } from './licoes-portas.js';
@@ -814,7 +815,14 @@ ${[[365, 'porta de trás'], [440, 'luz'], [515, 'porta da frente']].map(([x, r],
   ondaClock: () => `<path d="M80,260 H180 V120 H320 V260 H460 V120 H600 V260 H740 V120 H820" stroke="${COR.teal}" stroke-width="10" fill="none" stroke-linejoin="round"/>${[180, 460, 740].map(x => `<circle cx="${x}" cy="90" r="16" fill="#ff8a00"/><text x="${x}" y="70" text-anchor="middle" class="mrot" style="font-size:18px">pulso</text>`).join('')}<text x="450" y="330" text-anchor="middle" class="mrot">clock: um pulso atrás do outro, sem parar</text>`,
   letra8: () => [[BITS_O, 'o', 60], [[0, 1, 1, 0, 1, 0, 0, 1], 'i', 200]].map(([bits, l, y]) => bits.map((v, i) => em(90 + i * 62, y, 0.75, bitQ(v))).join('') + `<path d="M600,${y} h50" stroke="#9fb6cc" stroke-width="5"/>` + ladrilho(720, y, l, '#fff', '#2f80ed', 90)).join('') + `<text x="450" y="330" text-anchor="middle" style="font:900 34px var(--ui);fill:#d97a00">2 letras = 16 bits</text>`,
 };
+// no celular, cena em pé (quando existe a versão 'Cel'): desenho e legenda grandes
+function desenharZoomCel(nome, legenda, i, n, cls) {
+  const linhas = []; legenda.split(/\s+/).forEach(p => { const u = linhas.length - 1; if (u >= 0 && (linhas[u] + ' ' + p).length <= 30) linhas[u] += ' ' + p; else linhas.push(p); });
+  const H = 470 + linhas.length * 32 + 24;
+  return `<svg viewBox="0 0 460 ${H + 4}" class="mcirc mzoom mzoomcel" role="img" aria-label="${legenda}"><rect x="2" y="2" width="456" height="450" rx="22" fill="#fff" stroke="#d6e2ee" stroke-width="3"/><g class="zcena ${cls}" style="transform-origin:230px 225px">${CAMADA[nome + 'Cel']()}</g>${n > 1 ? `<text x="440" y="436" text-anchor="end" style="font:800 18px var(--ui);fill:#2f80ed">passo ${i + 1} de ${n}</text>` : ''}<rect x="2" y="466" width="456" height="${H - 466}" rx="14" fill="#103765"/>${linhas.map((l, k) => `<text x="230" y="${500 + k * 32}" text-anchor="middle" style="font:800 24px var(--ui);fill:#fff">${l}</text>`).join('')}</svg>`;
+}
 function desenharZoom(nome, legenda, i, n, foco, cls = '') {
+  if (CAMADA[nome + 'Cel'] && matchMedia('(max-width:760px)').matches) return desenharZoomCel(nome, legenda, i, n, cls);
   let c = `<rect width="900" height="380" rx="26" fill="#ffffff" stroke="#d6e2ee" stroke-width="3"/><clipPath id="zclip"><rect width="900" height="380" rx="26"/></clipPath><g clip-path="url(#zclip)"><g class="zcena ${cls}" style="transform-origin:${(foco || [450, 190])[0]}px ${(foco || [450, 190])[1]}px">${CAMADA[nome]()}</g></g>`;
  if (n > 1) c += `<g transform="translate(812,330)"><rect x="-74" y="0" width="150" height="34" rx="17" fill="#e8f1ff"/><circle cx="-54" cy="15" r="8" fill="none" stroke="#2f80ed" stroke-width="3.5"/><path d="M-48,21 l7,7" stroke="#2f80ed" stroke-width="4" stroke-linecap="round"/><text x="14" y="23" text-anchor="middle" style="font:800 16px var(--ui);fill:#2f80ed">passo ${i + 1} de ${n}</text></g>`;
   let H = 460;
@@ -898,6 +906,58 @@ function botoesConta(t, st) {
   const cls = f => (B === 2 ? `b${f}` : 'bd');
   return `<div class="pops pcol">${ops.map(([f, v]) => `<button class="pop pcolbt" data-f="${f}" data-v="${v}"><span class="pcfica">${B === 2 ? `<i class="${cls(f)}">${f}</i>` : ''}fica ${f}</span>${v ? `<span class="pcvai">${menos ? 'pede 1' : 'vai 1'} ↖</span>` : ''}</button>`).join('')}</div>`;
 }
+// ---------- subtração trocando moedas: "dá para tirar?", troca, "quantas sobram?" ----------
+const moeda = (x, y, v, st = 'ok', cls = '') => `<g transform="translate(${x},${y})"><g class="${cls}">${st === 'foi'
+  ? `<circle r="25" fill="none" stroke="#b8962e" stroke-width="3" stroke-dasharray="6 5"/><text y="9" text-anchor="middle" style="font:900 25px var(--ui);fill:#b8962e">${v}</text>`
+  : `<circle r="25" fill="#ffd83d" stroke="#d9a400" stroke-width="4"/><text y="9" text-anchor="middle" style="font:900 26px var(--ui);fill:#7a5600">${v}</text>`}</g>${st === 'tira' ? '<path class="mtira" d="M-22,-22 L22,22 M22,-22 L-22,22" stroke="#e03131" stroke-width="7" stroke-linecap="round"/>' : ''}</g>`;
+const setaTroca = (x1, x2, y) => `<path d="M${x1},${y} Q${(x1 + x2) / 2},${y - 36} ${x2},${y - 3}" fill="none" stroke="#d9480f" stroke-width="5" stroke-dasharray="9 7"/><path d="M${x2 + 5},${y + 5} l-20,-5 l13,-14z" fill="#d9480f"/>`;
+function balaoTroca(t, st) {
+  const A = '#103765', C = '#52749b', O = '#d9480f', G = '#148a32', j = st.j, vale = k => 2 ** (st.n - 1 - k), aj = st.erro ? 3 : t.ajuda;
+  if (st.fase === 'fim') return [['Pronto!', G, 30], [`${t.a} − ${t.b} = ${t.a - t.b}`, A, 34], [`em binário: ${st.res.join('')}`, C, 22]];
+  if (st.fase === 'pergunta') return [['Precisa tirar 1.', A, 30], ...(aj >= 3 ? [st.topo[j] ? [`Aqui tem ${st.topo[j]}: dá!`, G, 24] : ['Aqui não tem nada!', O, 24]] : [['Dá para tirar?', C, 24]])];
+  if (st.fase === 'trocou') { const k = st.ultima, v = vale(k);
+    return [[`1 moeda de ${v}`, A, 28], [`= 2 moedas de ${v / 2}`, A, 28], ...(chegou(st) ? [['Agora dá para tirar!', G, 24]] : [[`A casa do ${v / 2} estava vazia.`, O, 22], ['Troque de novo.', O, 22]])]; }
+  const x = st.topo[j], b = st.b[j];
+  return [[`${x} − ${b} = ${aj >= 3 && st.erro ? x - b : '?'}`, A, 36], [t.moedas || st.erro ? 'Conte as moedas que sobram.' : 'Quantas sobram?', C, 22]];
+}
+function desenharTroca(t, st) {
+  const n = st.n, P = 120, X = j => 225 + j * P, zx1 = X(n - 1) + 68, W = zx1 + 8, fim = st.fase === 'fim', vale = j => 2 ** (n - 1 - j);
+  const comMoedas = t.moedas || st.erro;
+  const pil = (y, tipo, txt, sub) => `<rect x="34" y="${y - 14}" width="104" height="28" rx="14" fill="${ZONA[tipo].cor}"/><text x="86" y="${y + 6}" text-anchor="middle" style="font:900 16px var(--ui);fill:#fff;letter-spacing:.06em">${txt}</text><text x="86" y="${y + 35}" text-anchor="middle" style="font:800 18px var(--ui);fill:${ZONA[tipo].cor}">${sub}</text>`;
+  let c = `<text x="20" y="24" style="font:900 19px var(--ui);fill:#d97a00">SUBTRAÇÃO</text><text x="20" y="46" style="font:900 19px var(--ui);fill:#d97a00">BINÁRIA</text>` +
+    `<rect x="20" y="58" width="${zx1 - 20}" height="250" rx="16" fill="${ZONA.entrada.fundo}" stroke="${ZONA.entrada.cor}" stroke-opacity=".4" stroke-dasharray="6 5"/><rect x="20" y="320" width="${zx1 - 20}" height="150" rx="16" fill="${ZONA.saida.fundo}" stroke="${ZONA.saida.cor}" stroke-opacity=".4" stroke-dasharray="6 5"/>` +
+    pil(180, 'entrada', 'ENTRADA', 'os números') + pil(385, 'saida', 'SAÍDA', 'o que sobra');
+  if (!fim) c += `<rect x="${X(st.j) - 58}" y="6" width="116" height="468" rx="22" fill="#fff4c2" stroke="#ffcc13" stroke-width="4" stroke-dasharray="10 7" class="colvez"/>`;
+  if (comMoedas) c += `<text x="86" y="112" text-anchor="middle" style="font:800 17px var(--ui);fill:#7a5600">moedas</text>`;
+  for (let j = 0; j < n; j++) {
+    const x = X(j), nova = st.fase === 'trocou' && j === st.ultima + 1;
+    c += `<text x="${x}" y="40" text-anchor="middle" style="font:800 20px var(--ui);fill:#d97a00">${t.pesos || st.erro || (st.fase === 'trocou' && (j === st.ultima || j === st.ultima + 1)) ? `vale ${vale(j)}` : ''}</text>`;
+    if (comMoedas) st.moedas[j].forEach((m, k, l) => { c += moeda(x + (l.length === 1 ? 0 : k ? 27 : -27), 106, vale(j), m, nova ? 'mchega' : ''); });
+    c += `<g opacity="${st.mudou[j] ? 0.45 : 1}">${em(x, 182, 0.8, bitQ(st.a[j]))}</g>` + em(x, 262, 0.8, bitQ(st.b[j]));
+    if (st.mudou[j]) c += `<path d="M${x - 30},206 L${x + 26},158" stroke="#103765" stroke-width="5" stroke-linecap="round"/><g class="${nova || (st.fase === 'trocou' && j === st.ultima) ? 'mnovo' : ''}"><circle cx="${x + 37}" cy="164" r="20" fill="#fff" stroke="#d9480f" stroke-width="4"/><text x="${x + 37}" y="173" text-anchor="middle" style="font:900 26px var(--ui);fill:#d9480f">${st.topo[j]}</text></g>`;
+    if (st.res[j] !== null) c += lampada(x, 372, st.res[j], 0.82) + em(x, 440, 0.55, bitQ(st.res[j]));
+    else if (j === st.j) c += `<text x="${x}" y="418" text-anchor="middle" class="mpergunta colq" style="font-size:72px">?</text>`;
+    else c += `<rect x="${x - 30}" y="360" width="60" height="70" rx="14" fill="none" stroke="#a8cdb2" stroke-width="3" stroke-dasharray="6 6"/>`;
+  }
+  if (st.fase === 'trocou' && comMoedas) c += setaTroca(X(st.ultima) + 20, X(st.ultima + 1) - 30, 84);
+  c += `<text x="${X(0) - 82}" y="279" text-anchor="middle" style="font:900 52px var(--ui);fill:#103765">−</text><path d="M${X(0) - 98},306 H${zx1 - 10}" stroke="#103765" stroke-width="5" stroke-linecap="round"/>`;
+  const balao = `<div class="pcbalao${fim ? ' fim' : ''}"><span class="pcbtag">${fim ? 'RESULTADO' : 'REGRA da coluna'}</span>${balaoTroca(t, st).map(([tx, cor, tam]) => `<b style="color:${cor};font-size:${(tam / 34 * 1.9).toFixed(2)}em">${tx}</b>`).join('')}</div>`;
+  return `<div class="pcolrow"><svg viewBox="0 0 ${W} 480" class="mlamp mconta cpasso ctroca" role="img" aria-label="Subtração ${t.a} menos ${t.b}, uma coluna por vez">${c}</svg>${balao}</div>`;
+}
+function botoesTroca(t, st) {
+  // antes de a troca ser ensinada (soTirar), só existe um caminho
+  const ops = st.fase === 'pergunta' ? (t.soTirar ? [['tirar', 'Tirar 1']] : [['tirar', 'Dá: tirar 1'], ['trocar', 'Não dá: trocar']])
+    : st.fase === 'trocou' ? [chegou(st) ? ['tirar', 'Tirar 1'] : ['trocar', 'Trocar de novo']]
+    : st.fase === 'quanto' ? [['0', '<i class="b0">0</i>'], ['1', '<i class="b1">1</i>']] : [];
+  return ops.length ? `<div class="pops pcol ptroca">${ops.map(([r, tx]) => `<button class="pop pcolbt" data-r="${r}"><span>${tx}</span></button>`).join('')}</div>` : '';
+}
+function escolherTroca(r) {
+  const t = estado.t, st = estado.tr; if (!st || estado.resp || estado.bloqueio) return;
+  if (!responderTroca(st, r)) { tocar('erro'); estado.combo = 0; estado.primeira = false; render(); const p = $('.ppalco'); p && p.classList.add('treme'); return; }
+  tocar(st.fase === 'trocou' ? 'envia' : r === '0' ? 'desliga' : 'liga');
+  if (st.fase === 'fim') { estado.bloqueio = true; render(); setTimeout(() => { if (estado && estado.t === t) responder(true); }, 700); } else render();
+}
+window.__troca = () => certaTroca(estado.tr);
 // ---------- cenas dos módulos novos (contas, hexa, NAND/NOR) ----------
 const digito = (x, y, t, cor = '#103765', tam = 92) => `<text x="${x}" y="${y}" text-anchor="middle" style="font:900 ${tam}px var(--ui);fill:${cor}">${t}</text>`;
 Object.assign(CAMADA, {
@@ -916,12 +976,26 @@ Object.assign(CAMADA, {
   notas: () => `<text x="450" y="44" text-anchor="middle" class="mrot" style="font-size:22px">pagar 13 reais só com notas de 8, 4, 2 e 1</text>` + [8, 4, 2, 1].map((v, i) => { const usa = [1, 1, 0, 1][i]; return aparece(0.3 + i * 0.6, `<g transform="translate(${150 + i * 200},170)"><rect x="-80" y="-48" width="160" height="96" rx="12" fill="${usa ? '#c9f2d4' : '#eef2f6'}" stroke="${usa ? '#1fa463' : '#c9d6e3'}" stroke-width="4"/><text y="20" text-anchor="middle" style="font:900 52px var(--ui);fill:${usa ? '#148a32' : '#a9b6c3'}">${v}</text><text y="88" text-anchor="middle" style="font:800 20px var(--ui);fill:${usa ? '#148a32' : '#a9b6c3'}">${usa ? 'usa' : 'não cabe'}</text></g>`); }).join('') +
     aparece(2.8, `<text x="450" y="330" text-anchor="middle" style="font:900 34px var(--ui);fill:#d97a00">8 + 4 + 1 = 13</text>`),
   notasLuz: () => [8, 4, 2, 1].map((v, i) => { const u = [1, 1, 0, 1][i]; return `<text x="${210 + i * 160}" y="60" text-anchor="middle" class="mrot" style="font-size:26px;fill:#d97a00">${v}</text>` + em(210 + i * 160, 160, 1, lampada(0, 0, u, 1)) + em(210 + i * 160, 255, 0.7, bitQ(u)); }).join('') + `<text x="450" y="340" text-anchor="middle" style="font:900 32px var(--ui);fill:#103765">13 = 1101</text>`,
-  emprestaDec: () => `<text x="170" y="120" text-anchor="middle" class="mrot" style="font-size:22px">conta da escola</text>` + digito(400, 160, '2') + digito(480, 160, '0') + digito(330, 250, '−') + digito(480, 250, '1') + `<path d="M300,275 H540" stroke="#103765" stroke-width="7" stroke-linecap="round"/>` +
-    aparece(0.6, `<path d="M372,125 L428,95" stroke="#103765" stroke-width="5"/>${digito(400, 78, '1', '#ff8a00', 36)}<circle cx="480" cy="74" r="24" fill="#fff1dd" stroke="#ff8a00" stroke-width="4"/>${digito(480, 86, '10', '#ff8a00', 26)}`) + aparece(1.2, digito(480, 360, '9', '#d97a00') + digito(400, 360, '1', '#d97a00')) +
-    aparece(0.6, `<text x="720" y="180" text-anchor="middle" style="font:800 24px var(--ui);fill:#ff8a00">0 − 1 não dá:</text><text x="720" y="215" text-anchor="middle" style="font:800 22px var(--ui);fill:#52749b">pede UM emprestado</text><text x="720" y="248" text-anchor="middle" style="font:800 22px var(--ui);fill:#52749b">para a casa vizinha</text>`),
-  emprestaBin: () => `<text x="450" y="40" text-anchor="middle" class="mrot" style="font-size:22px">no binário: 10 − 1</text>` + em(400, 120, 0.8, bitQ(1)) + em(480, 120, 0.8, bitQ(0)) + `<text x="320" y="230" text-anchor="middle" style="font:900 60px var(--ui);fill:#103765">−</text>` + em(480, 215, 0.8, bitQ(1)) + `<path d="M340,265 H530" stroke="#103765" stroke-width="6" stroke-linecap="round"/>` +
-    aparece(0.6, `<path d="M368,92 L432,148" stroke="#103765" stroke-width="5"/><circle cx="550" cy="90" r="24" fill="#fff1dd" stroke="#ff8a00" stroke-width="4"/>${digito(550, 100, '2', '#ff8a00', 28)}`) + aparece(1.2, em(480, 320, 0.7, bitQ(1)) + em(400, 320, 0.7, bitQ(0))) +
-    aparece(1.6, `<text x="740" y="190" text-anchor="middle" style="font:900 30px var(--ui);fill:#d97a00">10 − 1 = 1</text><text x="740" y="230" text-anchor="middle" style="font:800 20px var(--ui);fill:#52749b">(2 − 1 = 1)</text>`),
+  moedasBits: () => [[2, 330], [1, 570]].map(([v, x], i) => aparece(0.2 + i * 0.6, em(x, 105, 2, moeda(0, 0, v)) + em(x, 235, 1.1, bitQ(1)))).join('') + `<text x="450" y="125" text-anchor="middle" style="font:900 60px var(--ui);fill:#103765">+</text>` + aparece(1.4, `<text x="450" y="340" text-anchor="middle" style="font:900 34px var(--ui);fill:#d97a00">2 + 1 = 3</text>`),
+  trocaDec: () => { const nota = (x, ap) => `<g opacity="${ap ? 0.4 : 1}"><rect x="${x}" y="50" width="120" height="66" rx="10" fill="#c9f2d4" stroke="#1fa463" stroke-width="4" ${ap ? 'stroke-dasharray="8 6"' : ''}/><text x="${x + 60}" y="97" text-anchor="middle" style="font:900 38px var(--ui);fill:#148a32">10</text></g>`;
+    return `<g transform="translate(0,-26)">` + nota(50) + nota(190, 1) + aparece(0.5, `<path d="M325,83 H398" stroke="#d9480f" stroke-width="6"/><path d="M416,83 l-22,-13 v26z" fill="#d9480f"/><text x="368" y="66" text-anchor="middle" style="font:900 20px var(--ui);fill:#d9480f">troca</text>`) +
+      aparece(1, Array.from({ length: 10 }, (_, i) => moeda(462 + (i % 5) * 60, 60 + Math.floor(i / 5) * 58, 1)).join('')) + aparece(1.8, `<path d="M680,96 L724,140 M724,96 L680,140" stroke="#e03131" stroke-width="7" stroke-linecap="round"/>`) +
+      digito(300, 236, '2', '#103765', 70) + digito(360, 236, '0', '#103765', 70) + digito(236, 298, '−', '#103765', 56) + digito(360, 298, '1', '#103765', 70) + `<path d="M210,312 H400" stroke="#103765" stroke-width="5"/>` +
+      aparece(1, `<path d="M278,236 L322,190" stroke="#d9480f" stroke-width="5"/>${digito(300, 180, '1', '#d9480f', 30)}${digito(362, 180, '10', '#d9480f', 30)}`) + aparece(2.4, digito(300, 366, '1', '#148a32', 62) + digito(360, 366, '9', '#148a32', 62)) +
+      aparece(1.8, `<text x="620" y="250" text-anchor="middle" style="font:900 30px var(--ui);fill:#103765">10 − 1 = 9</text><text x="620" y="290" text-anchor="middle" style="font:800 23px var(--ui);fill:#52749b">sobrou 1 nota e 9 moedas</text>`) + '</g>'; },
+  moedasBitsCel: () => [[2, 120], [1, 340]].map(([v, x], i) => aparece(0.2 + i * 0.6, em(x, 110, 2.4, moeda(0, 0, v)) + em(x, 260, 1.3, bitQ(1)))).join('') + `<text x="230" y="132" text-anchor="middle" style="font:900 60px var(--ui);fill:#103765">+</text>` + aparece(1.4, `<text x="230" y="385" text-anchor="middle" style="font:900 46px var(--ui);fill:#d97a00">2 + 1 = 3</text>`),
+  trocaDecCel: () => { const nota = (x, ap) => `<g opacity="${ap ? 0.4 : 1}"><rect x="${x}" y="24" width="120" height="60" rx="10" fill="#c9f2d4" stroke="#1fa463" stroke-width="4" ${ap ? 'stroke-dasharray="8 6"' : ''}/><text x="${x + 60}" y="68" text-anchor="middle" style="font:900 38px var(--ui);fill:#148a32">10</text></g>`;
+    return nota(70) + nota(270, 1) + aparece(0.5, `<path d="M330,90 V112" stroke="#d9480f" stroke-width="6"/><path d="M330,126 l-12,-18 h24z" fill="#d9480f"/><text x="312" y="116" text-anchor="end" style="font:900 22px var(--ui);fill:#d9480f">troca</text>`) +
+      aparece(1, Array.from({ length: 10 }, (_, i) => moeda(102 + (i % 5) * 64, 156 + Math.floor(i / 5) * 58, 1)).join('')) + aparece(1.8, `<path d="M336,192 L380,236 M380,192 L336,236" stroke="#e03131" stroke-width="7" stroke-linecap="round"/>`) +
+      digito(130, 332, '2', '#103765', 66) + digito(186, 332, '0', '#103765', 66) + digito(74, 384, '−', '#103765', 50) + digito(186, 390, '1', '#103765', 60) + `<path d="M50,400 H220" stroke="#103765" stroke-width="5"/>` +
+      aparece(1, `<path d="M108,332 L152,288" stroke="#d9480f" stroke-width="5"/>${digito(130, 278, '1', '#d9480f', 28)}${digito(188, 278, '10', '#d9480f', 28)}`) + aparece(2.4, digito(130, 446, '1', '#148a32', 54) + digito(186, 446, '9', '#148a32', 54)) +
+      aparece(1.8, `<text x="340" y="318" text-anchor="middle" style="font:900 30px var(--ui);fill:#103765">10 − 1 = 9</text><text x="340" y="354" text-anchor="middle" style="font:800 21px var(--ui);fill:#52749b">sobrou 1 nota</text><text x="340" y="380" text-anchor="middle" style="font:800 21px var(--ui);fill:#52749b">e 9 moedas</text>`); },
+  trocaBinCel: () => em(75, 120, 2, moeda(0, 0, 2)) + aparece(0.6, `<path d="M140,120 H198" stroke="#d9480f" stroke-width="7"/><path d="M218,120 l-24,-15 v30z" fill="#d9480f"/><text x="178" y="92" text-anchor="middle" style="font:900 24px var(--ui);fill:#d9480f">troca</text>`) +
+    aparece(1.1, em(280, 120, 1.9, moeda(0, 0, 1)) + em(385, 120, 1.9, moeda(0, 0, 1))) + aparece(1.9, `<path d="M345,80 L425,160 M425,80 L345,160" stroke="#e03131" stroke-width="11" stroke-linecap="round"/>`) +
+    aparece(1.9, `<text x="230" y="280" text-anchor="middle" style="font:900 52px var(--ui);fill:#103765">2 − 1 = 1</text>`) + aparece(2.5, `<text x="230" y="345" text-anchor="middle" style="font:800 27px var(--ui);fill:#52749b">em binário: 10 − 01 = 01</text>`),
+  trocaBin: () => em(200, 110, 2, moeda(0, 0, 2)) + aparece(0.6, `<path d="M290,110 H420" stroke="#d9480f" stroke-width="7"/><path d="M440,110 l-24,-15 v30z" fill="#d9480f"/><text x="358" y="88" text-anchor="middle" style="font:900 24px var(--ui);fill:#d9480f">troca</text>`) +
+    aparece(1.1, em(530, 110, 2, moeda(0, 0, 1)) + em(660, 110, 2, moeda(0, 0, 1))) + aparece(1.9, `<path d="M618,68 L702,152 M702,68 L618,152" stroke="#e03131" stroke-width="11" stroke-linecap="round"/>`) +
+    aparece(1.9, `<text x="450" y="270" text-anchor="middle" style="font:900 44px var(--ui);fill:#103765">2 − 1 = 1</text>`) + aparece(2.5, `<text x="450" y="325" text-anchor="middle" style="font:800 28px var(--ui);fill:#52749b">em binário: 10 − 01 = 01</text>`),
   figurinhas: () => `<text x="450" y="40" text-anchor="middle" class="mrot" style="font-size:22px">pacotes de 16 figurinhas</text>` + Array.from({ length: 10 }, (_, i) => aparece(0.1 + i * 0.12, `<g transform="translate(${90 + (i % 5) * 80},${90 + Math.floor(i / 5) * 110})"><rect x="-32" y="-42" width="64" height="84" rx="10" fill="#8b4fd8"/><text y="10" text-anchor="middle" style="font:900 24px var(--ui);fill:#fff">16</text></g>`)).join('') +
     Array.from({ length: 5 }, (_, i) => aparece(1.5 + i * 0.12, `<rect x="${520 + i * 36}" y="${70 + (i % 2) * 20}" width="30" height="40" rx="5" fill="#ffd83d" stroke="#d9a400" stroke-width="2"/>`)).join('') +
     aparece(2.1, `<text x="610" y="190" text-anchor="middle" style="font:800 22px var(--ui);fill:#52749b">10 pacotes + 5 soltas</text><text x="450" y="320" text-anchor="middle" style="font:900 34px var(--ui);fill:#8b4fd8">A5 = 10 × 16 + 5 = 165</text>`),
@@ -1007,6 +1081,8 @@ function figura(nome) {
   const lg = /^g([34])-([01]+)(p?)(s?)$/.exec(nome);
   if (lg) return desenharLamp([...lg[2]].map(Number), { grupo: Number(lg[1]), pesos: !!lg[3], soma: !!lg[4], mini: true, cor: lg[1] === '3' ? '#148a32' : '#8b4fd8' });
   const ls = /^([sm])-([01]+)-([01]+)(v?)(d?)(r?)(x?)$/.exec(nome);
+  if (nome === 'moeda4') return `<svg viewBox="-60 -60 120 120" class="mmoedafig" role="img" aria-label="moeda de 4">${em(0, 0, 2, moeda(0, 0, 4))}</svg>`;
+  if (nome === 'troca') return `<svg viewBox="0 0 300 150" class="mtrocafig" role="img" aria-label="1 moeda de 2 vira 2 moedas de 1">${em(50, 80, 1.5, moeda(0, 0, 2))}${setaTroca(92, 158, 60)}${em(195, 80, 1.4, moeda(0, 0, 1))}${em(262, 80, 1.4, moeda(0, 0, 1))}</svg>`;
   if (ls) { const men = ls[1] === 'm', n = ls[2].length, a = parseInt(ls[2], 2), b = parseInt(ls[3], 2), r = ls[6] ? (men ? a - b : a + b) : -1; return desenharConta(a, b, n, r < 0 ? null : Array.from({ length: men ? n : n + 1 }, (_, j) => (r >> ((men ? n - 1 : n) - j)) & 1), { sinal: men ? '-' : '+', vaium: !!ls[4], dec: !!ls[5], mini: true, pesos: !ls[7] }); }
   const lc = /^cor-([0-9A-F]{6})$/.exec(nome);
   if (lc) return `<svg viewBox="0 0 220 170"><rect x="10" y="10" width="200" height="110" rx="18" fill="#${lc[1]}" stroke="#c9d6e3" stroke-width="3"/><text x="110" y="156" text-anchor="middle" style="font:900 26px var(--ui);fill:#103765">${lc[1]}</text></svg>`;
@@ -1108,7 +1184,7 @@ ${etiq(122, 290, 'interruptor de BAIXO', '#2f80ed')}${etiq(733, 170, 'interrupto
 
 Object.assign(CENAS, {
   carro: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.carro()}</svg>`,
-  moedas: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#1d2b4a"/><rect x="200" y="50" width="500" height="230" rx="24" fill="#263445" stroke="#52749b" stroke-width="6"/><text x="450" y="100" text-anchor="middle" style="font:900 26px var(--ui);fill:#ffcc13;letter-spacing:.2em">MOEDAS</text>${[1, 1, 0, 1].map((v, i) => em(300 + i * 100, 185, 1, lampada(0, 0, v, 0.9))).join('')}<text x="450" y="340" text-anchor="middle" style="font:900 48px var(--ui);fill:#ffcc13">13 moedas</text></svg>`,
+  moedas: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#1d2b4a"/><rect x="200" y="50" width="500" height="230" rx="24" fill="#263445" stroke="#52749b" stroke-width="6"/><text x="450" y="100" text-anchor="middle" style="font:900 26px var(--ui);fill:#ffcc13;letter-spacing:.2em">MOEDAS</text>${[8, 4, 1].map((v, i) => em(310 + i * 140, 185, 1.9, moeda(0, 0, v)) + (i ? `<text x="${240 + i * 140}" y="200" text-anchor="middle" style="font:900 44px var(--ui);fill:#ffcc13">+</text>` : '')).join('')}<text x="450" y="340" text-anchor="middle" style="font:900 48px var(--ui);fill:#ffcc13">13 moedas</text></svg>`,
   alarme3: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#e8eef6"/><path d="M200,330 V170 L450,60 L700,170 V330 Z" fill="#fff" stroke="#9fb6cc" stroke-width="6"/><rect x="410" y="230" width="80" height="100" rx="8" fill="#2f80ed"/><rect x="260" y="200" width="90" height="70" rx="8" fill="#bfe3ff" stroke="#2f80ed" stroke-width="4"/>${[['A', 140, 120, 'chave'], ['B', 450, 205, 'porta'], ['C', 305, 175, 'janela']].map(([l, x, y, r]) => `<g transform="translate(${x},${y})"><circle r="24" fill="#ff8a00"/><text y="9" text-anchor="middle" style="font:900 24px var(--ui);fill:#fff">${l}</text><text y="48" text-anchor="middle" style="font:800 16px var(--ui);fill:#103765">${r}</text></g>`).join('')}<g transform="translate(600,120)"><path d="M-30,20 h60 l-8,-12 v-22 a22,22 0 0 0 -44,0 v22z" fill="#ffcc13" stroke="#c78f00" stroke-width="4"/><text y="60" text-anchor="middle" class="mrot" style="font-size:18px">sirene</text></g></svg>`,
   votacao: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#fff8ec"/>${CAMADA.votacao()}</svg>`,
   camisa: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#dff1ff"/><path d="M330,80 L390,60 Q450,90 510,60 L570,80 L640,150 L590,190 L570,170 V330 H330 V170 L310,190 L260,150 Z" fill="#2f80ed" stroke="#1d5fc0" stroke-width="5"/><text x="450" y="250" text-anchor="middle" style="font:900 110px var(--ui);fill:#fff">23</text></svg>`,
@@ -1312,7 +1388,7 @@ function tela() {
   clearInterval(relogio); relogio = null;
   estado.lamp = t.bits ? Array(t.bits).fill(0) : null; estado.mem = { dado: 0, q: 0, n: 0, pulsos: 0, auto: false, ...(t.inicio && typeof t.inicio === 'object' ? t.inicio : {}) };
   if (t.tipo === 'chat') [[600, 'tecla'], [1300, 'tecla'], [1900, 'brilho']].forEach(([ms, som]) => setTimeout(() => { if (estado && estado.t === t && !estado.enviado) tocar(som); }, ms));
-  estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'reg') { const i = t.inicio || {}; estado.reg = { d: [...(i.d || '0'.repeat(t.n))].map(Number), q: [...(i.q || '0'.repeat(t.n))].map(Number), load: i.load || 0, ent: i.ent || 0, hist: [], pulsos: 0, bate: false }; estado.solK = 0; } if (t.tipo === 'maq') { estado.maq = { estado: (t.inicio || t.maq.inicio), hist: [], passos: 0, nada: null, ultSeta: null }; estado.solK = 0; } if (t.tipo === 'conta' && t.passo) estado.cp = { j: t.n, vai: [], res: Array(t.bits).fill(null), erroCol: false }; if (t.tipo === 'cpu') { estado.prog = null; reiniciarCpu(); } if (t.tipo === 'codigo') estado.cod = { v: Object.fromEntries(((t.cod.sim && t.cod.sim.ent) || []).map(n => [n, (t.inicio && t.inicio[n]) || 0])), cont: (t.inicio && t.inicio.cont) || 0, pulsos: 0 }; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
+  estado.tab = t.tipo === 'tabela' ? linhasDe(t).map(() => null) : []; estado.kv = t.tipo === 'mapa' ? Array.from({ length: 2 ** t.n }, (_, i) => (t.modo === 'agrupar' || (t.dadas && t.dadas.includes(i)) ? valK(t, i) : null)) : null; estado.ksel = new Set(); if (t.tipo === 'freq') estado.hz = t.ini; if (t.tipo === 'reg') { const i = t.inicio || {}; estado.reg = { d: [...(i.d || '0'.repeat(t.n))].map(Number), q: [...(i.q || '0'.repeat(t.n))].map(Number), load: i.load || 0, ent: i.ent || 0, hist: [], pulsos: 0, bate: false }; estado.solK = 0; } if (t.tipo === 'maq') { estado.maq = { estado: (t.inicio || t.maq.inicio), hist: [], passos: 0, nada: null, ultSeta: null }; estado.solK = 0; } if (t.tipo === 'troca') estado.tr = novaTroca(t.a, t.b, t.n); if (t.tipo === 'conta' && t.passo) estado.cp = { j: t.n, vai: [], res: Array(t.bits).fill(null), erroCol: false }; if (t.tipo === 'cpu') { estado.prog = null; reiniciarCpu(); } if (t.tipo === 'codigo') estado.cod = { v: Object.fromEntries(((t.cod.sim && t.cod.sim.ent) || []).map(n => [n, (t.inicio && t.inicio[n]) || 0])), cont: (t.inicio && t.inicio.cont) || 0, pulsos: 0 }; if (t.tipo === 'seg') estado.seg = new Set(t.inicio || ''); if (t.tipo === 'calc') { estado.ca = [...(t.a || '0'.repeat(t.n))].map(Number); estado.cb = [...(t.b || '0'.repeat(t.n))].map(Number); estado.op = t.op || 0; } estado.enviado = false; estado.festa = false; estado.on = t.inicio || 0; estado.etapa = 0; estado.vistos = new Set(); estado.legenda = ''; estado.bloqueio = false;
   render();
 }
 // tabela verdade: 2 ou 3 entradas, linhas na ordem da contagem binária
@@ -1361,6 +1437,9 @@ function render() {
   } else if (t.tipo === 'lampadas') {
     corpo = instr(t.instr) + `<div class="ppalco">${desenharLamp(estado.lamp, { pesos: t.pesos, soma: t.soma, grupo: t.grupo, cor: t.grupo === 3 ? '#148a32' : undefined, clicavel: !estado.resp })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nas lâmpadas' : 'Clique nas lâmpadas'}</span>` + botaoP('VERIFICAR'));
+  } else if (t.tipo === 'troca') {
+    corpo = instr(estado.tr.erro ? 'Quase! Olhe o balão e tente de novo.' : t.instr) + `<div class="ppalco pcolwrap">${desenharTroca(t, estado.tr)}${estado.resp ? '' : botoesTroca(t, estado.tr)}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} na resposta da coluna amarela</span><span class="pdica">${estado.tr.j === t.n - 1 ? 'comece pela DIREITA' : 'agora, a coluna da esquerda'}</span>`);
   } else if (t.tipo === 'conta' && t.passo) {
     corpo = instr(estado.cp.j < (t.sinal === '-' ? 1 : 0) ? t.instr : estado.cp.erroCol ? 'Quase! Olhe o balão e tente de novo.' : t.instr) + `<div class="ppalco pcolwrap">${desenharContaPasso(t, estado.cp)}${estado.resp ? '' : botoesConta(t, estado.cp)}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} no que fica na coluna amarela</span><span class="pdica">comece pela DIREITA</span>`);
@@ -1591,7 +1670,7 @@ function ligarTela() {
   }));
   app.querySelectorAll('.pino').forEach(c => c.addEventListener('click', () => clicarPino(c.dataset.id, c.dataset.lado, Number(c.dataset.k || 0))));
   app.querySelectorAll('.enviar.clicavel').forEach(g => g.addEventListener('click', enviarChat));
-  app.querySelectorAll('.pcolbt').forEach(b => b.addEventListener('click', () => escolherColuna(Number(b.dataset.f), Number(b.dataset.v))));
+  app.querySelectorAll('.pcolbt').forEach(b => b.addEventListener('click', () => (b.dataset.r !== undefined ? escolherTroca(b.dataset.r) : escolherColuna(Number(b.dataset.f), Number(b.dataset.v)))));
   app.querySelectorAll('.lamp.clicavel').forEach(g => g.addEventListener('click', () => mexerLamp(Number(g.dataset.i))));
   app.querySelectorAll('.memo-dado.clicavel').forEach(g => g.addEventListener('click', () => acaoMemo('dado')));
   app.querySelectorAll('.memo-pulso.clicavel').forEach(g => g.addEventListener('click', () => acaoMemo(estado.t.clock ? 'clock' : 'pulso')));
