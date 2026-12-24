@@ -337,3 +337,20 @@ body.micro{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-
 @media (max-width:760px){.pcartao .pfig .mcpu:not(.corte){width:min(80vw,calc(40vh*.746))}}
 .cpulsobt:disabled{background:#a9b6c3;box-shadow:0 5px 0 #8a9bb0}
 @media (max-width:760px){.mcpu.empe{width:min(96vw,calc((100vh - 352px)*.746))}.pcpu .pcodnota{font-size:16px}}
+
+/* cena da luz do carro (cena-carro.js) */
+.crot{font:800 18px var(--ui);fill:#fff}.crot2{font:800 17px var(--ui);fill:#b9c9ec}.crot2[class$="1"]{fill:#ffcf70}
+.cporta{cursor:pointer;outline:none}.cporta:hover [data-c=chapa],.cporta:focus-visible [data-c=chapa]{stroke:#ffcc13;stroke-width:5}
+.cvidro{fill:#a9cdf5;fill-opacity:.26}
+.cluz{opacity:0;transition:opacity .18s ease-in}.ab-luz .cluz{opacity:var(--o);transition:opacity .3s ease-out .22s}
+.cescuro{opacity:.8;transition:opacity .18s ease-in}.ab-luz .cescuro{opacity:0;transition:opacity .3s ease-out .22s}
+[class*="cse-"]{transition:opacity .15s}.cse-tras1,.cse-frente1,.cse-luz1{opacity:0}
+.ab-tras .cse-tras1,.ab-frente .cse-frente1,.ab-luz .cse-luz1{opacity:1}.ab-tras .cse-tras0,.ab-frente .cse-frente0,.ab-luz .cse-luz0{opacity:0}
+.ab-luz .cse-luz1,.ab-luz .cse-luz0{transition-delay:.22s}
+.cenergia{stroke-dasharray:1 20;animation:cenergia .6s linear infinite}@keyframes cenergia{to{stroke-dashoffset:-21}}
+.crabo{transform-box:fill-box;transform-origin:100% 100%}.ab-luz .crabo{animation:crabo .32s ease-in-out infinite alternate}@keyframes crabo{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+.cpisca{transform-box:fill-box;transform-origin:center;animation:cpisca 3.4s infinite}@keyframes cpisca{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.cestrela{animation:cestrela 3.2s ease-in-out infinite}@keyframes cestrela{50%{opacity:.35}}
+.cmao{pointer-events:none;transition:transform .65s cubic-bezier(.4,0,.2,1),opacity .3s}.cmao-anel{fill:none;stroke:#ffcc13;stroke-width:6;opacity:0}.cmao.aperta .cmao-anel{animation:cmao .5s ease-out}@keyframes cmao{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.crabo,.cpisca,.cestrela,.cenergia,.ab-luz .crabo{animation:none}}
+.cmao-pele{fill:#ffe1c4;stroke:#103765;stroke-width:3.5;stroke-linejoin:round;opacity:.92}

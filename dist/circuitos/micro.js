@@ -20,6 +20,7 @@ import { MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP } from './licoes-mu
 import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from './licoes-simplificar.js';
 import { novaViva, mexerViva, venceuViva, responderViva, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
 import { cenaCasa } from './cenas.js';
+import { cenaCarro, cenaCarroCel, ligarCarro, iconePorta, iconeLuz } from './cena-carro.js';
 import { novaTroca, certaTroca, responderTroca, chegou } from './troca.js';
 import { MODULO_NOT } from './licoes-not.js';
 import { MODULO_BIT } from './licoes-bit.js';
@@ -809,36 +810,20 @@ ${casa(40, 150, 120, '#c98f6b', 50)}${casa(600, 120, 100, '#8fa7c4', 40)}${casa(
 ${etiq(450, 345, 'só liga com as DUAS coisas', '#8b4fd8')}</g>`,
   microEnt: () => cadeia([['porta fechada', null, 'porta', 1], ['botão LIGA', null, 'botao', 1]], ['', '#8b4fd8'], ['micro-ondas', null, 'micro']),
   microAnd: () => cadeia([['porta fechada', 1, 'chave', 1], ['botão pressionado', 1, 'chave', 1]], ['AND', COR.and, 'and'], ['LED = micro-ondas ligado', 1]),
-  carro: () => {
-    // carro de lado, de frente para a direita. Ciclo de 8 s: fechado → abre a da frente → fecha → abre a de trás → fecha.
-    const porta = (x0, x1, cls) => `<g class="${cls}"><path d="M${x0},208 H${x1} V292 Q${x1},300 ${x1 - 8},300 H${x0 + 8} Q${x0},300 ${x0},292Z" fill="#2f80ed" stroke="#1d5fc0" stroke-width="3"/><rect x="${x1 - 46}" y="230" width="30" height="8" rx="4" fill="#1d5fc0"/></g>`;
-    const bit = (x, y, cls, v) => `<g class="${cls}"><rect x="${x - 22}" y="${y - 22}" width="44" height="44" rx="11" fill="${v ? COR.um : COR.zero}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y + 10}" text-anchor="middle" style="font:900 28px var(--ui);fill:#fff">${v}</text></g>`;
-    return `<style>
-.car1{animation:car1 8s infinite}.car2{animation:car2 8s infinite}.carL{animation:carL 8s infinite}.carL0{animation:carL0 8s infinite}
-.pf{transform-origin:590px 250px;animation:pf 8s infinite}.pt{transform-origin:440px 250px;animation:pt 8s infinite}
-@keyframes pf{0%,14%{transform:scaleX(1)}20%,40%{transform:scaleX(.18)}46%,100%{transform:scaleX(1)}}
-@keyframes pt{0%,58%{transform:scaleX(1)}64%,84%{transform:scaleX(.18)}90%,100%{transform:scaleX(1)}}
-@keyframes car1{0%,17%{opacity:0}19%,43%{opacity:1}45%,100%{opacity:0}}
-@keyframes car2{0%,61%{opacity:0}63%,87%{opacity:1}89%,100%{opacity:0}}
-@keyframes carL{0%,17%{opacity:0}19%,43%{opacity:1}45%,61%{opacity:0}63%,87%{opacity:1}89%,100%{opacity:0}}
-@keyframes carL0{0%,17%{opacity:1}19%,43%{opacity:0}45%,61%{opacity:1}63%,87%{opacity:0}89%,100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.pf,.pt,.car1,.car2,.carL,.carL0{animation:none}.pf{transform:scaleX(.18)}.car1,.carL{opacity:1}.carL0,.car2{opacity:0}}
-</style>
-<rect x="2" y="2" width="896" height="376" rx="24" fill="#dff1ff"/><path d="M2,330 H898 V354 Q898,378 874,378 H26 Q2,378 2,354Z" fill="#5d6b7a"/>
-<path d="M120,300 Q110,300 110,285 V240 Q110,212 140,208 L250,200 L322,124 Q332,112 350,112 H560 Q584,112 598,126 L672,200 L760,212 Q792,218 792,250 V285 Q792,300 778,300Z" fill="#2f80ed"/>
-<path d="M300,198 L346,134 Q350,128 360,128 H432 V198Z" class="carL0" fill="#7fa9d4"/><path d="M448,198 V128 H556 Q568,128 574,136 L630,198Z" class="carL0" fill="#7fa9d4"/>
-<path d="M300,198 L346,134 Q350,128 360,128 H432 V198Z" class="carL" fill="#fff4b8"/><path d="M448,198 V128 H556 Q568,128 574,136 L630,198Z" class="carL" fill="#fff4b8"/>
-<g class="carL"><path d="M440,132 L330,198 H560Z" fill="#ffe680" opacity=".55"/></g>
-
-<rect x="290" y="208" width="300" height="92" fill="#16324f"/><rect x="300" y="226" width="60" height="70" rx="10" fill="#33506f"/><rect x="455" y="226" width="60" height="70" rx="10" fill="#33506f"/>
-${porta(440, 590, 'pf')}${porta(290, 440, 'pt')}
-<rect x="768" y="226" width="24" height="18" rx="6" fill="#ffe680"/><rect x="110" y="226" width="16" height="18" rx="5" fill="#ff5a5a"/>
-${[230, 670].map(x => `<circle cx="${x}" cy="302" r="40" fill="#2b3644"/><circle cx="${x}" cy="302" r="17" fill="#c9d3de"/>`).join('')}
-<circle cx="440" cy="132" r="11" fill="#c9d3de" class="carL0"/><g class="carL"><circle cx="440" cy="132" r="34" fill="#ffd83d" opacity=".4"/><circle cx="440" cy="132" r="13" fill="#ffd83d"/></g>
-
-<g transform="translate(0,0)">${bit(555, 50, '', 0)}${bit(555, 50, 'car1', 1)}${bit(325, 50, '', 0)}${bit(325, 50, 'car2', 1)}${bit(440, 50, 'carL0', 0)}${bit(440, 50, 'carL', 1)}</g>
-${[[365, 'porta de trás'], [440, 'luz'], [515, 'porta da frente']].map(([x, r], k) => `<text x="${x + (k - 1) * 40}" y="96" text-anchor="middle" style="font:800 14px var(--ui);fill:#52749b">${r}</text>`).join('')}
-<text x="450" y="362" text-anchor="middle" class="mrot carL0" style="font-size:24px;fill:#fff">portas fechadas: luz apagada</text><text x="450" y="362" text-anchor="middle" class="mrot car1" style="font-size:24px;fill:#ffd83d">abriu a porta da FRENTE: acende!</text><text x="450" y="362" text-anchor="middle" class="mrot car2" style="font-size:24px;fill:#ffd83d">abriu a porta de TRÁS: acende!</text>`;
+  carro: cenaCarro, carroCel: cenaCarroCel,
+  carroRegra: () => {
+    // a porta de trás e a da frente na mesma ordem da cena do carro; cada fio chega num ponto próprio da peça
+    const pilula = (x, txt, cor) => `<rect x="${x - 100}" y="22" width="200" height="36" rx="18" fill="${cor}"/><text x="${x}" y="46" text-anchor="middle" style="font:900 16px var(--ui);fill:#fff;letter-spacing:.04em">${txt}</text>`;
+    const cartao = (y, v, nome) => `<rect x="36" y="${y - 54}" width="250" height="108" rx="16" fill="#e8f1ff" stroke="#2f80ed" stroke-width="3"/>${em(84, y, 0.95, iconePorta(v))}<text x="200" y="${y - 20}" text-anchor="middle" class="mrot" style="font-size:19px">${nome}</text>${em(200, y + 20, 0.72, bitQ(v))}`;
+    return pilula(161, 'ENTRADA: recebe', '#2f80ed') + pilula(450, 'REGRA: transforma', '#8b4fd8') + pilula(745, 'SAÍDA: mostra', '#148a32') +
+      fioArte('M286,130 C330,130 325,175 370,175', 0, 8) + fioArte('M286,258 C330,258 325,213 370,213', 1, 8) + fioArte('M530,194 H672', 1, 8) + cartao(130, 0, 'porta de trás') + cartao(258, 1, 'porta da frente') +
+      `<rect x="370" y="126" width="160" height="136" rx="18" fill="#fff" stroke="#8b4fd8" stroke-width="4"/>${em(450, 182, 1.4, simbolo('or', COR.or))}<text x="450" y="246" text-anchor="middle" class="mrot" style="font-size:22px;fill:${COR.or}">OR</text>${em(740, 180, 1, iconeLuz(1))}${em(836, 180, 0.72, bitQ(1))}<text x="740" y="284" text-anchor="middle" class="mrot" style="font-size:20px">luz do carro</text>`;
+  },
+  carroRegraCel: () => {
+    const cartao = (x, v, nome) => `<rect x="${x - 98}" y="46" width="196" height="100" rx="16" fill="#e8f1ff" stroke="#2f80ed" stroke-width="3"/>${em(x - 54, 82, 0.72, iconePorta(v))}${em(x + 40, 82, 0.7, bitQ(v))}<text x="${x}" y="137" text-anchor="middle" class="mrot" style="font-size:20px">${nome}</text>`;
+    const zona = (x, y, txt, cor) => `<text x="${x}" y="${y}" text-anchor="middle" style="font:900 19px var(--ui);fill:${cor};letter-spacing:.05em">${txt}</text>`;
+    return fioArte('M120,146 C120,186 205,166 205,206', 0, 8) + fioArte('M340,146 C340,186 255,166 255,206', 1, 8) + fioArte('M230,300 V344', 1, 8) + zona(230, 33, 'ENTRADA', '#2f80ed') + zona(76, 256, 'REGRA', '#8b4fd8') + zona(76, 362, 'SAÍDA', '#148a32') + cartao(120, 0, 'porta de trás') + cartao(340, 1, 'porta da frente') +
+      `<rect x="140" y="202" width="180" height="100" rx="18" fill="#fff" stroke="#8b4fd8" stroke-width="4"/>${em(230, 240, 1.2, simbolo('or', COR.or))}<text x="230" y="292" text-anchor="middle" class="mrot" style="font-size:20px;fill:${COR.or}">OR</text>${em(230, 376, 0.78, iconeLuz(1))}<text x="76" y="388" text-anchor="middle" class="mrot" style="font-size:20px">luz do carro</text>${em(344, 372, 0.7, bitQ(1))}`;
   },
   carroOr: () => cadeia([['porta do motorista', 1], ['porta do passageiro', 0]], ['OR', COR.or, 'or'], ['luz acesa', 1]),
   escadaXor: () => cadeia([['interruptor de baixo', 1], ['interruptor de cima', 0]], ['XOR', COR.xor, 'xor'], ['luz da escada', 1]),
@@ -1231,7 +1216,6 @@ ${etiq(122, 290, 'interruptor de BAIXO', '#2f80ed')}${etiq(733, 170, 'interrupto
 };
 
 Object.assign(CENAS, {
-  carro: () => `<svg viewBox="0 0 900 380" class="mcena">${CAMADA.carro()}</svg>`,
   moedas: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#1d2b4a"/><rect x="200" y="50" width="500" height="230" rx="24" fill="#263445" stroke="#52749b" stroke-width="6"/><text x="450" y="100" text-anchor="middle" style="font:900 26px var(--ui);fill:#ffcc13;letter-spacing:.2em">MOEDAS</text>${[8, 4, 1].map((v, i) => em(310 + i * 140, 185, 1.9, moeda(0, 0, v)) + (i ? `<text x="${240 + i * 140}" y="200" text-anchor="middle" style="font:900 44px var(--ui);fill:#ffcc13">+</text>` : '')).join('')}<text x="450" y="340" text-anchor="middle" style="font:900 48px var(--ui);fill:#ffcc13">13 moedas</text></svg>`,
   alarme3: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#e8eef6"/><path d="M200,330 V170 L450,60 L700,170 V330 Z" fill="#fff" stroke="#9fb6cc" stroke-width="6"/><rect x="410" y="230" width="80" height="100" rx="8" fill="#2f80ed"/><rect x="260" y="200" width="90" height="70" rx="8" fill="#bfe3ff" stroke="#2f80ed" stroke-width="4"/>${[['A', 140, 120, 'chave'], ['B', 450, 205, 'porta'], ['C', 305, 175, 'janela']].map(([l, x, y, r]) => `<g transform="translate(${x},${y})"><circle r="24" fill="#ff8a00"/><text y="9" text-anchor="middle" style="font:900 24px var(--ui);fill:#fff">${l}</text><text y="48" text-anchor="middle" style="font:800 16px var(--ui);fill:#103765">${r}</text></g>`).join('')}<g transform="translate(600,120)"><path d="M-30,20 h60 l-8,-12 v-22 a22,22 0 0 0 -44,0 v22z" fill="#ffcc13" stroke="#c78f00" stroke-width="4"/><text y="60" text-anchor="middle" class="mrot" style="font-size:18px">sirene</text></g></svg>`,
   votacao: () => `<svg viewBox="0 0 900 380" class="mcena"><rect width="900" height="380" rx="30" fill="#fff8ec"/>${CAMADA.votacao()}</svg>`,
@@ -1646,7 +1630,7 @@ function render() {
     const k = estado.etapa, cam = t.camadas[k], ultima = k === t.camadas.length - 1;
     corpo = instr(cam.titulo) + `<div class="ppalco">${desenharZoom(cam.cena, cam.legenda, k, t.camadas.length, cam.foco, estado.zchega ? 'zchega' : '')}</div>`;
     estado.zchega = false;
-    rod = rodape(`<span class="pdica">${toqueTela ? '' : `Aperte ${kbd('→')} para ${ultima ? 'continuar' : cam.foco ? 'dar zoom' : 'ver o próximo passo'}`}</span>` + botaoP(ultima ? 'CONTINUAR' : cam.foco ? 'ZOOM 🔍' : 'PRÓXIMO PASSO', 'chama'));
+    rod = rodape((cam.dica ? `<span class="pdica" style="margin-right:1.2em">${toqueTela ? 'Toque' : 'Clique'} ${cam.dica}</span>` : '') + `<span class="pdica">${toqueTela ? '' : `Aperte ${kbd('→')} para ${ultima ? 'continuar' : cam.foco ? 'dar zoom' : 'ver o próximo passo'}`}</span>` + botaoP(ultima ? 'CONTINUAR' : cam.foco ? 'ZOOM 🔍' : 'PRÓXIMO PASSO', 'chama'));
   } else if (t.tipo === 'tabela') {
     const linhas = linhasDe(t), sai = saidaDe(t), n = linhas[0].length, cor = COR[t.porta] || '#8b4fd8';
     const rot = t.rot || [...'ABC'.slice(0, n), 'sai'];
@@ -1920,6 +1904,7 @@ function clicarPino(id, lado, k = 0) {
 }
 function ligarTela() {
   $('#pbt')?.addEventListener('click', principal);
+  ligarCarro(app, tocar);
   app.querySelectorAll('.interruptor.clicavel').forEach(g => g.addEventListener('click', mexerInterruptor));
   app.querySelectorAll('.no-chave.clicavel').forEach(g => g.addEventListener('click', () => mexerChave(g.dataset.id)));
   app.querySelectorAll('.pop').forEach(b => b.addEventListener('click', () => {
