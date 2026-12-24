@@ -20,7 +20,7 @@ import { MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP } from './licoes-mu
 import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from './licoes-simplificar.js';
 import { novaViva, mexerViva, venceuViva, responderViva, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
 import { cenaCasa } from './cenas.js';
-import { cenaCarro, cenaCarroCel, ligarCarro, iconePorta, iconeLuz } from './cena-carro.js';
+import { cenaCarro, cenaCarroCel, ligarCarro, moldura3D, iconePorta, iconeLuz } from './cena-carro.js';
 import { novaTroca, certaTroca, responderTroca, chegou } from './troca.js';
 import { MODULO_NOT } from './licoes-not.js';
 import { MODULO_BIT } from './licoes-bit.js';
@@ -1628,7 +1628,7 @@ function render() {
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque no botão verde de enviar' : `Clique no botão de enviar ou aperte ${kbd('Enter')}`}</span>`);
   } else if (t.tipo === 'zoom') {
     const k = estado.etapa, cam = t.camadas[k], ultima = k === t.camadas.length - 1;
-    corpo = instr(cam.titulo) + `<div class="ppalco">${desenharZoom(cam.cena, cam.legenda, k, t.camadas.length, cam.foco, estado.zchega ? 'zchega' : '')}</div>`;
+    corpo = instr(cam.titulo) + `<div class="ppalco">${cam.tresD ? moldura3D(cam.legenda, k, t.camadas.length) : desenharZoom(cam.cena, cam.legenda, k, t.camadas.length, cam.foco, estado.zchega ? 'zchega' : '')}</div>`;
     estado.zchega = false;
     rod = rodape((cam.dica ? `<span class="pdica" style="margin-right:1.2em">${toqueTela ? 'Toque' : 'Clique'} ${cam.dica}</span>` : '') + `<span class="pdica">${toqueTela ? '' : `Aperte ${kbd('→')} para ${ultima ? 'continuar' : cam.foco ? 'dar zoom' : 'ver o próximo passo'}`}</span>` + botaoP(ultima ? 'CONTINUAR' : cam.foco ? 'ZOOM 🔍' : 'PRÓXIMO PASSO', 'chama'));
   } else if (t.tipo === 'tabela') {
@@ -1905,6 +1905,11 @@ function clicarPino(id, lado, k = 0) {
 function ligarTela() {
   $('#pbt')?.addEventListener('click', principal);
   ligarCarro(app, tocar);
+  const c3 = app.querySelector('.c3d');
+  if (c3) import('./carro3d.js').then(m => { if (c3.isConnected) m.montarCarro3D(c3, tocar); }).catch(() => {
+    if (!c3.isConnected) return; // aparelho sem 3D: entra a cena desenhada
+    const cam = estado.t.camadas[estado.etapa]; c3.outerHTML = desenharZoom(cam.cena, cam.legenda, estado.etapa, estado.t.camadas.length, cam.foco); ligarCarro(app, tocar);
+  });
   app.querySelectorAll('.interruptor.clicavel').forEach(g => g.addEventListener('click', mexerInterruptor));
   app.querySelectorAll('.no-chave.clicavel').forEach(g => g.addEventListener('click', () => mexerChave(g.dataset.id)));
   app.querySelectorAll('.pop').forEach(b => b.addEventListener('click', () => {
