@@ -310,32 +310,25 @@ function desenharFreq(hz, op = {}) {
 
 // ---------- registradores: flip-flops lado a lado com o mesmo clock ----------
 function desenharContador(t, st, op = {}) {
-  const n = t.n, xs = Array.from({ length: n }, (_, i) => 450 - (n - 1) * 75 + 60 + i * 150), H = t.ondas ? 560 : 400;
-  const zona = (y0, y1, tipo, txt) => { const z = ZONA[tipo], w = txt.length * 9 + 26; return `<rect x="8" y="${y0}" width="884" height="${y1 - y0}" rx="14" fill="${z.fundo}" stroke="${z.cor}" stroke-opacity=".4" stroke-dasharray="6 5"/><rect x="78" y="${y0 + 6}" width="${w}" height="24" rx="12" fill="${z.cor}"/><text x="${78 + w / 2}" y="${y0 + 23}" text-anchor="middle" class="fzona">${txt}</text>`; };
-  let c = zona(4, 108, 'entrada', 'ENTRADA') + zona(112, 296, 'regra', 'REGRA') + zona(300, H - 4, 'saida', 'SAÍDA');
-  c += `<g class="rpulso${op.clicavel ? ' clicavel' : ''}${st.bate ? ' bate' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="30" y="42" width="150" height="56" rx="18" fill="${COR.teal}"/><path d="M46,82 h10 v-22 h12 v22 h10" stroke="#fff" stroke-width="4" fill="none"/><text x="130" y="77" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">PULSO</text></g>`;
-  if (t.reset) c += `<g class="rreset${op.clicavel ? ' clicavel' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="200" y="42" width="150" height="56" rx="18" fill="#e0475a"/><text x="275" y="77" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">ZERAR</text></g>`;
-  c += `<text x="${t.reset ? 380 : 210}" y="76" style="font:800 18px var(--ui);fill:#2f80ed">cada pulso soma 1${t.ate !== undefined ? ` · conta de 0 até ${t.ate}` : ''}</text>`;
-  c += `<path d="M60,98 V276 H${xs[n - 1] - 30}" stroke="${COR.teal}" stroke-width="5" fill="none" stroke-dasharray="${st.bate ? '0' : '8 8'}"/>`;
-  c += `<rect x="${xs[0] - 70}" y="122" width="${xs[n - 1] - xs[0] + 140}" height="22" rx="8" fill="none"/><text x="${(xs[0] + xs[n - 1]) / 2}" y="138" text-anchor="middle" style="font:900 15px var(--ui);fill:#8b4fd8;letter-spacing:.1em">CONTADOR (soma 1 a cada pulso)</text>`;
+  // no celular em pé: colunas mais juntas; o aviso do 10 ganha uma linha embaixo dos flip-flops
+  const pe = emPe(), n = t.n, dez = t.ate === 9, L = pe ? 560 : 900, dy = pe && dez ? 50 : 0, H = pe ? 440 + dy : 400, xs = Array.from({ length: n }, (_, i) => (pe ? 88 + i * 128 : 285 + i * 150)), lig = v => (v ? COR.um : COR.zero);
+  const zona = (y0, y1, tipo, txt) => { const z = ZONA[tipo], w = txt.length * 9 + 26, x = pe ? (tipo === 'saida' ? 14 : L - w - 16) : 78; return `<rect x="8" y="${y0}" width="${L - 16}" height="${y1 - y0}" rx="14" fill="${z.fundo}" stroke="${z.cor}" stroke-opacity=".4" stroke-dasharray="6 5"/><rect x="${x}" y="${y0 + 6}" width="${w}" height="24" rx="12" fill="${z.cor}"/><text x="${x + w / 2}" y="${y0 + 23}" text-anchor="middle" class="fzona">${txt}</text>`; };
+  let c = zona(4, 108, 'entrada', 'ENTRADA') + zona(112, 296 + dy, 'regra', 'REGRA') + zona(300 + dy, H - 4, 'saida', 'SAÍDA');
+  c += `<g class="rpulso${op.clicavel ? ' clicavel' : ''}${st.bate ? ' bate' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}" aria-label="PULSO"><rect x="30" y="42" width="150" height="56" rx="18" fill="${COR.teal}"/><path d="M46,82 h10 v-22 h12 v22 h10" stroke="#fff" stroke-width="4" fill="none"/><text x="130" y="77" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">PULSO</text></g>`;
+  if (t.reset) c += `<g class="rreset${op.clicavel ? ' clicavel' : ''}" role="button" tabindex="${op.clicavel ? 0 : -1}" aria-label="ZERAR"><rect x="200" y="42" width="150" height="56" rx="18" fill="#e0475a"/><text x="275" y="77" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">ZERAR</text></g>`;
+  if (!pe || !t.reset) c += `<text x="${t.reset ? 380 : 204}" y="76" style="font:800 ${pe ? 17 : 18}px var(--ui);fill:#2f80ed">cada pulso soma 1${t.ate !== undefined ? ` · conta de 0 até ${t.ate}` : ''}</text>`;
+  c += `<path d="${pe ? 'M30,70 H18' : 'M60,98'} V276 H${xs[n - 1] - 30}" stroke="${COR.teal}" stroke-width="5" fill="none" stroke-dasharray="${st.bate ? '0' : '8 8'}"/><text x="${pe ? 230 : (xs[0] + xs[n - 1]) / 2}" y="138" text-anchor="middle" style="font:900 16px var(--ui);fill:#8b4fd8;letter-spacing:.1em">CONTADOR</text>`;
+  if (dez) c += pe // a AND olha o "vale 8" e o "vale 2" e zera quando os dois ficam em 1
+    ? `<rect x="24" y="300" width="${L - 48}" height="38" rx="12" fill="#fff" stroke="#8b4fd8" stroke-width="3"/><text x="${L / 2}" y="325" text-anchor="middle" style="font:900 17px var(--ui);fill:#5b2ea6">vale 8 E vale 2 em 1? Chegou no 10: <tspan fill="#e0475a">ZERA</tspan></text>`
+    : `<rect x="78" y="150" width="130" height="96" rx="14" fill="#fff" stroke="#8b4fd8" stroke-width="3"/><text x="143" y="174" text-anchor="middle" style="font:900 15px var(--ui);fill:#8b4fd8">chegou no 10?</text><text x="143" y="196" text-anchor="middle" style="font:800 14px var(--ui);fill:#52749b">vale 8 E vale 2</text><text x="143" y="228" text-anchor="middle" style="font:900 19px var(--ui);fill:#e0475a">ZERA</text>`;
   xs.forEach((x, i) => {
     c += `<rect x="${x - 50}" y="150" width="100" height="90" rx="16" fill="#263445"/><text x="${x}" y="172" text-anchor="middle" style="font:900 13px var(--ui);fill:#cfe2f3">FLIP-FLOP</text>${em(x, 206, 0.62, bitQ(st.q[i]))}`;
     c += `<path d="M${x - 40},240 l10,-12 l10,12" fill="none" stroke="${COR.teal}" stroke-width="4"/><path d="M${x - 30},240 V276" stroke="${COR.teal}" stroke-width="4" stroke-dasharray="${st.bate ? '0' : '6 6'}"/>`;
-    c += `<path d="M${x + 25},240 V318" stroke="${st.q[i] ? COR.um : '#9fb6cc'}" stroke-width="5"/>` + em(x + 25, 346, 0.6, ledArte(st.q[i])) + `<text x="${x - 20}" y="360" text-anchor="middle" style="font:800 15px var(--ui);fill:#d97a00">vale ${2 ** (n - 1 - i)}</text>`;
+    c += `<path d="M${x + 25},240 V${dy ? 298 : 318}" stroke="${lig(st.q[i])}" stroke-width="5"/>${dy ? `<path d="M${x + 25},340 V${318 + dy}" stroke="${lig(st.q[i])}" stroke-width="5"/>` : ''}` + em(x + 25, 346 + dy, 0.6, ledArte(st.q[i])) + `<text x="${x - 20}" y="${360 + dy}" text-anchor="middle" style="font:800 16px var(--ui);fill:#148a32">vale ${2 ** (n - 1 - i)}</text>`;
   });
-  c += `<text x="${xs[n - 1] + 75}" y="356" style="font:900 26px var(--ui);fill:#148a32">= ${numDe(st.q)}</text>`;
-  if (t.ate === 9) c += `<rect x="20" y="150" width="${xs[0] - 90}" height="90" rx="14" fill="#fff" stroke="#8b4fd8" stroke-width="3"/><text x="${(xs[0] - 50) / 2 + 10}" y="182" text-anchor="middle" style="font:900 15px var(--ui);fill:#8b4fd8">chegou no 10?</text><text x="${(xs[0] - 50) / 2 + 10}" y="206" text-anchor="middle" style="font:800 13px var(--ui);fill:#52749b">AND: vale 8 e vale 2</text><text x="${(xs[0] - 50) / 2 + 10}" y="228" text-anchor="middle" style="font:900 15px var(--ui);fill:#e0475a">→ ZERA</text>`;
-  if (t.ondas) {
-    // linha do tempo: um degrau por pulso, um bit por linha (o "vale 1" muda mais)
-    const hist = ['0'.repeat(n), ...st.hist].slice(-17), dx = 38;
-    for (let k = 0; k < n; k++) {
-      const y = 396 + k * 38, i = n - 1 - k; let d = '';
-      hist.forEach((h, p) => { const v = Number(h[i]), x = 170 + p * dx, yy = v ? y : y + 24; d += p === 0 ? `M${x},${yy}` : ` V${yy}`; d += ` H${x + dx}`; });
-      c += `<text x="160" y="${y + 20}" text-anchor="end" style="font:900 15px var(--ui);fill:#d97a00">vale ${2 ** k} (÷${2 ** (k + 1)})</text><path d="${d}" fill="none" stroke="${COR.teal}" stroke-width="4"/>`;
-    }
-  }
-  if (op.mao) c += op.mao;
-  return `<svg viewBox="0 0 900 ${H}" class="mcirc" role="img" aria-label="Contador">${c}</svg>`;
+  c += pe ? `<text x="${L / 2}" y="${H - 18}" text-anchor="middle" style="font:900 26px var(--ui);fill:#148a32">número ${numDe(st.q)}</text>` : `<text x="${xs[n - 1] + 75}" y="356" style="font:900 26px var(--ui);fill:#148a32">= ${numDe(st.q)}</text>`;
+  if (op.mao) c += maoEm(op.mao === 'r' ? 290 : 110, 72);
+  return `<svg viewBox="0 0 ${L} ${H}" class="mcirc${pe ? ' empe' : ''}" role="img" aria-label="Contador">${c}</svg>`;
 }
 function desenharReg(t, st, op = {}) {
   if (t.modo === 'contador') return desenharContador(t, st, op);
@@ -1094,6 +1087,7 @@ function figura(nome) {
   if (mq && MAQ[mq[1]]) return desenharMaq({ maq: MAQ[mq[1]] }, { estado: mq[2] || MAQ[mq[1]].inicio });
   const rc = /^c4-([01]{4})$/.exec(nome);
   if (rc) { const b = [...rc[1]].map(Number); return desenharContador({ n: 4, modo: 'contador' }, { d: b, q: b, hist: [], bate: true }); }
+  const c9 = /^c9-([01]{4})$/.exec(nome); if (c9) return desenharContador({ n: 4, ate: 9 }, { q: [...c9[1]].map(Number), hist: [] });
   const r1 = /^r1-([01])-([01])$/.exec(nome), rds = /^rd-([01]{4})$/.exec(nome);
   if (r1) return desenharReg({ n: 1, modo: 'paralelo' }, { d: [Number(r1[1])], q: [Number(r1[2])] });
   if (rds) return desenharReg({ n: 4, modo: 'desloca' }, { d: [], q: [...rds[1]].map(Number), ent: 0 });
@@ -1307,6 +1301,13 @@ abre('letAntes', 'letreiro', [], 1, { selo: 'esq', q: '1000', ent: 0 });
 abre('letDepois', 'letreiro', [], 1, { selo: 'esq', q: '0100', ent: 0 });
 abre('cadFechado', 'gavetas', [], 1, { selo: 'esq', d: '0110', q: '1001', cad: 0, bate: true });
 abre('cadAberto', 'gavetas', [], 1, { selo: 'esq', d: '0110', q: '0110', cad: 1, bate: true });
+// ---------- aberturas do módulo 11
+abre('catracaAntes', 'catraca', [], 1, { selo: 'esq', q: '0011' });
+abre('catracaDepois', 'catraca', [], 1, { selo: 'esq', q: '0100', bate: true });
+const historia = k => Array.from({ length: k + 1 }, (_, v) => ({ b0: v & 1, b1: (v >> 1) & 1, b2: (v >> 2) & 1, b3: (v >> 3) & 1 }));
+abre('catracaOndas', 'catraca', [], 1, { selo: 'esq', q: '1111', onda: historia(15) });
+abre('divisorCaminho', 'divisor', [], 1, { selo: 'esq' });
+abre('cronometro', 'micro', [], 1, { selo: 'esq', digito: desenharSeg(new Set(SEG[9])) });
 CAMADA.caixaPecas = () => CENAS.pecasNotOr().replace(/^<svg[^>]*>|<\/svg>$/g, '');
 
 // ---------- cenas do módulo 6 (simplificar) ----------
@@ -1598,11 +1599,11 @@ function render() {
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nos botões da ENTRADA' : 'Clique nos botões da ENTRADA'}</span>`);
   } else if (t.tipo === 'reg') {
     const st = estado.reg, x0 = t.n > 1 ? 450 - (t.n - 1) * 75 + 60 : 470;
-    const mao = t.mao && t.modo !== 'contador' ? (typeof t.mao === 'function' ? t.mao(st) : estado.mexeu === 0 ? t.mao : '') : t.mao && estado.mexeu === 0 ? (t.mao === 'p' ? maoEm(105, 72) : t.mao === 'r' ? maoEm(275, 72) : t.mao === 'e' ? maoEm(x0 - 140, 175) : t.mao === 'l' ? maoEm(130, 200) : maoEm(x0 + Number(t.mao.slice(1)) * 150 * (t.n > 1 ? 1 : 0), 66)) : '';
+    const mao = t.mao ? (typeof t.mao === 'function' ? t.mao(st) : estado.mexeu === 0 ? t.mao : '') : '';
     corpo = instr(typeof t.instr === 'function' ? t.instr(st) : t.instr) + `<div class="ppalco">${t.soCena ? '' : desenharReg(t, st, { clicavel: !estado.resp && !estado.bloqueio, mao })}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${t.soCena ? `${toqueTela ? 'Toque' : 'Clique'} ${t.ondeClicar || 'na cena'}` : toqueTela ? (t.modo === 'contador' ? (t.reset ? 'Toque no PULSO ou em ZERAR' : 'Toque no PULSO') : t.modo === 'carga' ? 'Toque nos bits, na carga e no PULSO' : t.modo === 'desloca' ? 'Toque em entra e no PULSO' : 'Toque nos bits e no PULSO') : (t.modo === 'contador' ? `Clique no PULSO ou aperte ${kbd('Espaço')}` : `Clique ${t.modo === 'carga' ? 'nos bits, na carga' : t.modo === 'desloca' ? 'em entra' : 'nos bits'} e no PULSO, ou aperte ${kbd('Espaço')} para o pulso`)}</span>`);
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${t.soCena ? `${toqueTela ? 'Toque' : 'Clique'} ${t.ondeClicar || 'na cena'}` : toqueTela ? (t.modo === 'contador' ? (t.reset ? 'Toque no PULSO ou em ZERAR' : 'Toque no PULSO') : t.modo === 'carga' ? 'Toque nos bits, na carga e no PULSO' : t.modo === 'desloca' ? 'Toque em entra e no PULSO' : 'Toque nos bits e no PULSO') : (t.modo === 'contador' ? (t.reset ? 'Clique no PULSO ou em ZERAR' : `Clique no PULSO ou aperte ${kbd('Espaço')}`) : `Clique ${t.modo === 'carga' ? 'nos bits, na carga' : t.modo === 'desloca' ? 'em entra' : 'nos bits'} e no PULSO, ou aperte ${kbd('Espaço')} para o pulso`)}</span>`);
   } else if (t.tipo === 'freq') {
-    corpo = instr(t.instr) + `<div class="ppalco pritmo">${soCena('ritmo', [estado.hz], 1, { led: t.led })}<div class="fbts">${[[-1, 'mais devagar', '#2f80ed', '▼'], [1, 'mais rápido', '#ff8a00', '▲']].map(([d, r, cor, seta]) => `<button class="fbt${estado.resp ? '' : ' clicavel'}" data-d="${d}" style="background:${cor}" ${estado.resp ? 'disabled' : ''}>${seta} ${r}</button>`).join('')}</div></div>`;
+    corpo = instr(t.instr) + `<div class="ppalco pritmo">${soCena('ritmo', [estado.hz], 1, { led: t.led, nota: t.nota, nome: t.nome })}<div class="fbts">${[[-1, 'mais devagar', '#2f80ed', '▼'], [1, 'mais rápido', '#ff8a00', '▲']].map(([d, r, cor, seta]) => `<button class="fbt${estado.resp ? '' : ' clicavel'}" data-d="${d}" style="background:${cor}" ${estado.resp ? 'disabled' : ''}>${seta} ${r}</button>`).join('')}</div></div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque em mais rápido ou mais devagar' : `Clique nos botões ou aperte ${kbd('↑')} ${kbd('↓')}`}</span>` + botaoP('VERIFICAR'));
   } else if (t.tipo === 'seg') {
     const certo = new Set(SEG[t.d]);
@@ -1640,7 +1641,7 @@ function render() {
 const tocaCena = t => {
   if (estado.resp) return null;
   if (t.tipo === 'memo') return { dado: 'class="memo-dado clicavel" role="button" tabindex="0" aria-label="braço da professora"', pulso: 'class="memo-pulso clicavel" role="button" tabindex="0" aria-label="tambor"' };
-  if (t.tipo === 'reg') { const c = (cls, i, nome) => `class="${cls} clicavel" data-i="${i}" role="button" tabindex="0" aria-label="${nome}"`; return { dado: c('rd', 0, 'cachorro'), pulso: c('rpulso', 0, 'guardar'), ent: c('rent', 0, 'luz que entra'), carga: c('rload', 0, 'cadeado'), d0: c('rd', 0, 'bolinha que vale 8'), d1: c('rd', 1, 'bolinha que vale 4'), d2: c('rd', 2, 'bolinha que vale 2'), d3: c('rd', 3, 'bolinha que vale 1') }; }
+  if (t.tipo === 'reg') { const c = (cls, i, nome) => `class="${cls} clicavel" data-i="${i}" role="button" tabindex="0" aria-label="${nome}"`; return { dado: c('rd', 0, 'cachorro'), pulso: c('rpulso', 0, 'pulso'), zera: c('rreset', 0, 'zerar'), ent: c('rent', 0, 'luz que entra'), carga: c('rload', 0, 'cadeado'), d0: c('rd', 0, 'bolinha que vale 8'), d1: c('rd', 1, 'bolinha que vale 4'), d2: c('rd', 2, 'bolinha que vale 2'), d3: c('rd', 3, 'bolinha que vale 1') }; }
   if (t.tipo !== 'toque') return null;
   const ch = (id, nome) => `class="no-chave clicavel" data-id="${id}" role="button" tabindex="0" aria-label="${nome}"`;
   return { dado: ch('d', 'braço da professora'), pulso: ch('clk', 'tambor'), pode: ch('en', 'pode copiar'), zera: ch('rst', 'apito'), s: ch('s', 'botão PARE'), r: ch('r', 'porta') };
@@ -1649,7 +1650,7 @@ const tocaCena = t => {
 const guiaCena = t => {
   if (!t.soCena || estado.resp || estado.bloqueio) return null;
   if (t.tipo === 'memo') { const et = t.etapas[estado.etapa] || t.etapas.at(-1); return t.semMao ? null : et.acao === 'dado' ? 'dado' : 'pulso'; }
-  if (t.tipo === 'reg') { const id = typeof t.mao === 'function' ? t.mao(estado.reg) : estado.mexeu === 0 ? t.mao : null; return id ? { p: 'pulso', e: 'ent', l: 'carga' }[id] || (t.n === 1 ? 'dado' : id) : null; }
+  if (t.tipo === 'reg') { const id = typeof t.mao === 'function' ? t.mao(estado.reg) : estado.mexeu === 0 ? t.mao : null; return id ? { p: 'pulso', e: 'ent', l: 'carga', r: 'zera' }[id] || (t.n === 1 ? 'dado' : id) : null; }
   const id = typeof t.mao === 'function' ? t.mao(estado) : t.mao && (estado.mexeu === 0 || estado.dica) ? t.mao : null;
   return { d: 'dado', clk: 'pulso', en: 'pode', rst: 'zera', s: 's', r: 'r' }[id] || null;
 };
