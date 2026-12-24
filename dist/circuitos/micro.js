@@ -9,6 +9,7 @@ import { MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C } from './licoes-tabel
 import { MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA } from './licoes-somador.js';
 import { MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA } from './licoes-registro.js';
 import { MAQ } from './maquinas.js';
+import { desenharPlaca, desenharPinos } from './cenas-placa.js';
 import { CPUFIG, MODULO_PECAS, MODULO_INSTR, MODULO_CICLO, MODULO_PROGR } from './licoes-cpu.js';
 import { COD, MODULO_VMOD, MODULO_VASSIGN, MODULO_VALWAYS, MODULO_VPISCA } from './licoes-verilog.js';
 import { MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA } from './licoes-placa.js';
@@ -429,38 +430,6 @@ function acaoMaq(e) {
 }
 window.__maq = () => estado.t.sol;
 // ---------- a placa Tang Primer 20K e a grade de pinos (tela "achar": clique na peça certa) ----------
-const PECAS = {
-  fpga: 'chip FPGA', usb: 'entrada USB', leds: 'LEDs', botoes: 'botões', cristal: 'cristal do clock', hdmi: 'saída HDMI (vai para a TV)',
-};
-function desenharPlaca(op = {}) {
-  const area = (id, corpo, rx, ry, rw, rh) => { const sel = op.sel === id, ok = op.certo === id && op.mostra; return `<g class="area${op.clicavel ? ' clicavel' : ''}" data-r="${id}" role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="${rx - 8}" y="${ry - 8}" width="${rw + 16}" height="${rh + 16}" rx="14" fill="${sel || ok ? '#fff4c2' : 'transparent'}" stroke="${sel || ok ? '#ff8a00' : 'transparent'}" stroke-width="5" ${op.clicavel && !sel ? 'class="arealvo"' : ''}/>${corpo}${op.rotulos ? `<text x="${id === 'usb' ? rx + 8 : id === 'hdmi' ? rx + rw + 16 : rx + rw / 2}" y="${id === 'cristal' ? ry - 14 : id === 'hdmi' ? ry + 34 : ry + rh + 30}" text-anchor="${id === 'usb' || id === 'hdmi' ? 'start' : 'middle'}" style="font:900 17px var(--ui);fill:#fff;paint-order:stroke;stroke:#103765;stroke-width:5px">${PECAS[id]}</text>` : ''}</g>`; };
-  let c = `<rect x="10" y="10" width="880" height="470" rx="26" fill="#1f6b3a"/><rect x="10" y="10" width="880" height="470" rx="26" fill="none" stroke="#14502b" stroke-width="6"/>` + [30, 870].flatMap(x => [30, 460].map(y => `<circle cx="${x}" cy="${y}" r="9" fill="#c9d3de"/>`)).join('');
-  // trilhas decorativas
-  c += [0, 1, 2, 3, 4, 5].map(k => `<path d="M${120 + k * 22},300 V360 H${600 + k * 22} V420" fill="none" stroke="#2b8a4f" stroke-width="3"/>`).join('');
-  c += area('usb', `<rect x="10" y="200" width="70" height="56" rx="10" fill="#a9b6c3" stroke="#52749b" stroke-width="4"/><rect x="26" y="218" width="40" height="20" rx="8" fill="#263445"/>`, 10, 200, 70, 56);
-  c += area('hdmi', `<rect x="140" y="20" width="130" height="56" rx="8" fill="#a9b6c3" stroke="#52749b" stroke-width="4"/><path d="M158,34 H252 L240,62 H170Z" fill="#263445"/>`, 140, 20, 130, 56);
-  c += `<rect x="300" y="100" width="320" height="230" rx="12" fill="#14502b" stroke="#0e3d20" stroke-width="4"/><text x="460" y="320" text-anchor="middle" style="font:800 14px var(--ui);fill:#9fd9b4">placa do núcleo (a plaquinha com o chip)</text>`;
-  c += area('fpga', `<rect x="400" y="150" width="130" height="130" rx="10" fill="#263445"/><text x="465" y="212" text-anchor="middle" style="font:900 22px var(--ui);fill:#cfe2f3">GOWIN</text><text x="465" y="238" text-anchor="middle" style="font:800 14px var(--ui);fill:#9fb6cc">GW2A</text>`, 400, 150, 130, 120);
-  c += area('cristal', `<rect x="322" y="150" width="54" height="30" rx="15" fill="#dfe6ee" stroke="#8a9bb0" stroke-width="3"/><text x="349" y="170" text-anchor="middle" style="font:800 11px var(--ui);fill:#52749b">27M</text>`, 322, 150, 54, 30);
-  c += area('botoes', `${[0, 1, 2, 3, 4].map(k => `<rect x="${110 + k * 56}" y="392" width="40" height="40" rx="8" fill="#c9d3de"/><circle cx="${130 + k * 56}" cy="412" r="12" fill="#263445"/>`).join('')}`, 110, 392, 264, 40);
-  c += area('leds', `${[0, 1, 2, 3, 4, 5].map(k => `<rect x="${640 + k * 34}" y="400" width="18" height="26" rx="5" fill="${op.ledOn ? '#ffd83d' : '#e9eef3'}" stroke="#8a9bb0" stroke-width="2"/>`).join('')}`, 640, 400, 188, 26);
-  return `<svg viewBox="0 0 900 490" class="mcirc mplaca" role="img" aria-label="Placa Tang Primer 20K">${c}</svg>`;
-}
-const LINHAS_BGA = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K', 'L', 'M', 'N', 'P', 'R', 'T'];
-function desenharPinos(op = {}) {
-  const x0 = 170, y0 = 62, dx = 38, dy = 25;
-  let c = `<rect x="110" y="10" width="680" height="480" rx="22" fill="#263445"/>`;
-  for (let col = 1; col <= 16; col++) c += `<text x="${x0 + (col - 1) * dx}" y="40" text-anchor="middle" style="font:900 15px var(--ui);fill:#ffd83d">${col}</text>`;
-  LINHAS_BGA.forEach((L, r) => {
-    c += `<text x="${x0 - 30}" y="${y0 + r * dy + 6}" text-anchor="middle" style="font:900 16px var(--ui);fill:#ffd83d">${L}</text>`;
-    for (let col = 1; col <= 16; col++) {
-      const id = L + col, sel = op.sel === id, ok = op.mostra && op.certo === id, guia = op.guia && (L === op.guia[0] || String(col) === op.guia.slice(1));
-      c += `<g class="area${op.clicavel ? ' clicavel' : ''}" data-r="${id}"><circle cx="${x0 + (col - 1) * dx}" cy="${y0 + r * dy}" r="${sel || ok ? 11 : 8}" fill="${sel || ok ? '#ff8a00' : guia ? '#7fb3ff' : '#a9b6c3'}"/></g>`;
-    }
-  });
-  if (op.sel && /^[A-Z]\d+$/.test(op.sel)) c += `<text x="450" y="486" text-anchor="middle" style="font:900 18px var(--ui);fill:#fff">você escolheu: ${op.sel}</text>`;
-  return `<svg viewBox="0 0 900 500" class="mcirc mpinos" role="img" aria-label="Pinos do chip">${c}</svg>`;
-}
 window.__achar = () => estado.t.certo;
 // ---------- tela "cpu": o processador inteiro (módulo 15) ----------
 // Instruções (valor imediato, 4 bits): LDA n, LDB n, ADD, OUT, JMP n. Cada uma leva 3 pulsos: BUSCA, DECODIFICA, EXECUTA.
@@ -1090,13 +1059,13 @@ function figPorta(tipo, a, b, oculta) {
 function figura(nome) {
   if (typeof nome === 'object') return desenharCirc(nome, {});
   const fv = figViva(nome); if (fv) return fv;
-  if (nome === 'placa') return desenharPlaca({ rotulos: true });
-  if (nome === 'placa-led') return desenharPlaca({ rotulos: false, ledOn: true });
-  if (nome === 'bga') return desenharPinos({});
+  if (nome === 'placa') return desenharPlaca({ rotulos: true, pe: emPe() });
+  if (nome === 'placa-zonas') return desenharPlaca({ zonas: true, led: true, pe: emPe() });
+  if (nome === 'bga') return desenharPinos({ pe: emPe() });
   if (/^cpu-/.test(nome) && CPUFIG[nome.slice(4)]) { const f = CPUFIG[nome.slice(4)], st = novoCpu(f.st); return desenharCpu(f.prog || [], st, { estatico: true, foco: f.foco }); }
   const cf = /^cod(circ)?-([a-z0-9]+)$/.exec(nome); if (cf && COD[cf[2]]) { const cd = COD[cf[2]]; return `<div class="pcodwrap pcodfig">${cartaoCodigo(cd, { zonas: true, notas: !cf[1] })}${cf[1] && cd.sim ? `<div class="pcodsim">${simCodigo(cd.sim, { v: Object.fromEntries((cd.sim.ent || []).map(n => [n, 1])), cont: 5, pulsos: 5 }, cd.sim.lacFig ?? null)}</div>` : ''}</div>`; }
   if (nome === 'simbolos') return `<div class="pcodsimb">${Object.entries(NOME_OP).map(([s, n]) => `<div><code>${escHtml(s)}</code><span>${n}</span></div>`).join('')}</div>`;
-  const pn = /^pino-([A-Z]\d+)$/.exec(nome); if (pn) return desenharPinos({ sel: pn[1], mostra: true, certo: pn[1] });
+  const pn = /^pino-([A-Z]\d+)$/.exec(nome); if (pn) return desenharPinos({ sel: pn[1], mostra: true, certo: pn[1], guia: pn[1], fixo: true, pe: emPe() });
   const mq = /^maq-(\w+?)(?:-(\w+))?$/.exec(nome);
   if (mq && MAQ[mq[1]]) return desenharMaq({ maq: MAQ[mq[1]] }, { estado: mq[2] || MAQ[mq[1]].inicio });
   const rc = /^c4-([01]{4})$/.exec(nome);
@@ -1107,7 +1076,7 @@ function figura(nome) {
   if (rds) return desenharReg({ n: 4, modo: 'desloca' }, { d: [], q: [...rds[1]].map(Number), ent: 0 });
   const rr = /^r4-([01]{4})$/.exec(nome);
   if (rr) { const b = [...rr[1]].map(Number); return desenharReg({ n: 4, modo: 'paralelo' }, { d: b, q: b, load: 0, ent: 0, bate: true }); }
-  if (/^cena-/.test(nome) && CAMADA[nome.slice(5)]) return `<svg viewBox="0 0 900 380" class="mcena">${CAMADA[nome.slice(5)]().replace(/<g opacity="0"><set attributeName="opacity" to="1" begin="[\d.]+s" fill="freeze"\/>/g, '<g>')}</svg>`;
+  if (/^cena-/.test(nome) && CAMADA[nome.slice(5)]) return `<svg viewBox="${emPe() && CAMADA[nome.slice(5)].viva ? '130 6 704 374' : '0 0 900 380'}" class="mcena">${CAMADA[nome.slice(5)]().replace(/<g opacity="0"><set attributeName="opacity" to="1" begin="[\d.]+s" fill="freeze"\/>/g, '<g>')}</svg>`;
   const m = /^p-(and|or|xor|nand|nor|xnor)(?:-(\d)(\d)(q?))?$/.exec(nome);
   const lb = /^b-([01]+)(p?)(s?)$/.exec(nome);
   const lg = /^g([34])-([01]+)(p?)(s?)$/.exec(nome);
@@ -1256,6 +1225,7 @@ Object.assign(CAMADA, {
 // qualquer cena viva vira tela de abertura (larga no PC, em pé no celular)
 const abre = (nome, cena, ents, sai, op = {}, extra = '', extraCel = '') => {
   CAMADA[nome] = () => `<g transform="translate(130,6) scale(1.1)">${desenhaCena(cena, ents, sai, { ...op, larga: true })}</g>${extra}`;
+  CAMADA[nome].viva = true; // no cartão do celular, só o miolo da cena
   CAMADA[nome].esq = op.selo === 'esq'; // selo "passo 1 de 2" à esquerda quando o desenho ocupa o canto direito
   CAMADA[nome + 'Cel'] = () => `<clipPath id="abreclip"><rect x="3" y="3" width="454" height="447" rx="21"/></clipPath><g clip-path="url(#abreclip)"><g transform="translate(0,95) scale(.72)">${desenhaCena(cena, ents, sai, { ...op, larga: true })}</g>${extraCel}</g>`;
 };
@@ -1332,6 +1302,16 @@ abre('ruaVermelho', 'rua', [], 1, { selo: 'esq', e: 'VM' });
 abre('ruaBotao', 'rua', [], 1, { selo: 'esq', e: 'V', pede: true });
 abre('bauFechado', 'bau', [], 1, { selo: 'esq', e: 'I' });
 abre('bauAberto', 'bau', [], 1, { selo: 'esq', e: 'AB' });
+// ---------- aberturas do módulo 13
+abre('controleFora', 'controle', [], 1, { selo: 'esq' });
+abre('controleAberto', 'controle', [], 1, { selo: 'esq', aberto: true });
+abre('chipCima', 'chip', [], 1, { selo: 'esq' });
+abre('chipBaixo', 'chip', [], 1, { selo: 'esq', vira: true });
+abre('camTraduz', 'caminho', [], 1, { e: 'T' });
+abre('guardaSram', 'guarda', [], 1, { tipo: 'sram', e: 'D', semBotao: true });
+abre('guardaFlash', 'guarda', [], 1, { tipo: 'flash', e: 'DC', semBotao: true });
+abre('cuidaRegua', 'cuidado', [], 1, { caso: 'regua', fez: true });
+abre('cuidaRegras', 'cuidado', [], 1, { caso: 'regras' });
 CAMADA.caixaPecas = () => CENAS.pecasNotOr().replace(/^<svg[^>]*>|<\/svg>$/g, '');
 
 // ---------- cenas do módulo 6 (simplificar) ----------
@@ -1522,7 +1502,7 @@ function botaoP(txt, cls = '', dis = false) { return `<button class="pbt ${cls}"
 function tela() {
   const { f, i } = estado; const t = f.telas[i];
   if (!t) return fimFase();
-  estado.t = t; estado.resp = null; estado.mexeu = 0; estado.sel = null; estado.dica = false; estado.primeira = true;
+  estado.t = t; estado.resp = null; estado.mexeu = 0; estado.sel = null; estado.dica = false; estado.primeira = true; estado.exp = new Set();
   estado.circ = t.circ ? JSON.parse(JSON.stringify(t.circ)) : null; estado.hist = []; if (estado.circ && t.cenario) anotar();
   clearInterval(relogio); relogio = null;
   estado.lamp = t.bits ? Array(t.bits).fill(0) : null; estado.mem = { dado: 0, q: 0, n: 0, pulsos: 0, auto: false, hist: [], ...(t.inicio && typeof t.inicio === 'object' ? t.inicio : {}) };
@@ -1557,9 +1537,9 @@ function render() {
     corpo = instr(typeof t.instr === 'function' ? t.instr(estado) : t.instr) + `<div class="ppalco">${t.soCena ? '' : desenharCirc(estado.circ, { clicavel: true, zona: t.zona, mao })}</div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${t.soCena ? `${toqueTela ? 'Toque' : 'Clique'} ${t.ondeClicar || 'na cena'}` : chs.some(n => n.botao) && !chs.every(n => n.botao) ? `${toqueTela ? 'Toque' : 'Clique'} nas chaves e nos botões` : chs.every(n => n.botao) ? (toqueTela ? 'Toque nos botões' : 'Clique nos botões') : toqueTela ? (chs.length > 1 ? 'Toque nas chaves' : 'Toque na chave') : chs.length > 1 ? 'Clique nas chaves' : `Clique na chave ou aperte ${kbd('Espaço')}`}</span>`);
   } else if (t.tipo === 'achar') {
-    const op = { clicavel: !estado.resp, sel: estado.sel, certo: t.certo, mostra: estado.resp === 'ok', rotulos: t.rotulos, guia: t.guia, ledOn: t.ledOn };
+    const op = { clicavel: !estado.resp, sel: estado.sel, certo: t.certo, mostra: estado.resp === 'ok', rotulos: t.rotulos, guia: t.explora && estado.sel ? null : t.guia, mao: !!t.explora, n: t.n, pe: emPe(), descr: !!t.explora, vistos: t.explora && estado.exp };
     corpo = instr(t.instr) + `<div class="ppalco">${t.modo === 'pinos' ? desenharPinos(op) : desenharPlaca(op)}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} ${t.modo === 'pinos' ? 'no pino' : 'na peça da placa'}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} ${t.modo === 'pinos' ? 'no pino' : t.explora ? `nas peças: ${estado.exp.size} de ${t.explora}` : 'na peça da placa'}</span>` + (t.explora ? '' : botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null)));
   } else if (t.tipo === 'cpu') {
     corpo = instr(estado.resp === 'erro' && t.modo !== 'achar' ? 'O programa parou sem chegar lá.' : t.instr) + telaCpu(t);
     rod = estado.resp ? '' : rodape(`<span class="pdica">${t.modo === 'achar' ? `${toqueTela ? 'Toque' : 'Clique'} na peça da CPU` : t.modo === 'programa' && !estado.cpu.passos ? 'Clique nas instruções para montar. Clique numa linha para apagar. Depois dê PULSOS.' : `Clique no PULSO${toqueTela ? '' : ` ou aperte ${kbd('Espaço')}`}`}</span>${t.modo === 'achar' ? botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null) : `<span class="pdica">pulsos: ${estado.cpu.passos}</span><button class="pbt cpulsobt" ${estado.bloqueio || (t.modo === 'programa' && !estado.prog.some(Boolean)) ? 'disabled' : ''}>PULSO</button>`}`);
@@ -1571,7 +1551,7 @@ function render() {
       `<button class="pop${estado.sel === k ? ' sel' : ''}" data-k="${k}">${fig !== 'txt' ? `<span class="popfig">${figura(fig)}</span>` : ''}<b>${rot}</b></button>`).join('')}</div></div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque numa resposta' : 'Clique numa resposta'}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
   } else if (t.tipo === 'simnao') {
-    corpo = instr(t.instr) + `<div class="ppalco plado"><div class="pmini">${estado.circ ? desenharCirc(estado.circ, { zona: t.zona, esconde: t.esconde }) : figura(t.figura)}</div><div class="pops col">${[['SIM', '↑', true], ['NÃO', '↓', false]].map(([rot, k, v]) =>
+    corpo = instr(t.instr) + `<div class="ppalco plado">${estado.circ || t.figura ? `<div class="pmini">${estado.circ ? desenharCirc(estado.circ, { zona: t.zona, esconde: t.esconde }) : figura(t.figura)}</div>` : ''}<div class="pops col">${[['SIM', '↑', true], ['NÃO', '↓', false]].map(([rot, k, v]) =>
       `<button class="pop sn${estado.sel === v ? ' sel' : ''}" data-v="${v}"><b>${rot}</b></button>`).join('')}</div></div>`;
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque em SIM ou NÃO' : 'Clique em SIM ou NÃO'}</span>` + botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null));
   } else if (t.tipo === 'lampadas') {
@@ -1655,7 +1635,7 @@ function render() {
     rod = rodape(`<div class="pmsg"><span class="pselo">${icone(ok ? 'check' : 'pergunta')}</span><div><b>${ok ? ['Isso!', 'Muito bem!', 'Mandou bem!'][estado.i % 3] : 'Quase!'}</b><span>${ok ? t.ok.replace(/^Isso! /, '') : t.erro}</span></div></div>` + botaoP(ok ? 'CONTINUAR' : 'TENTAR DE NOVO', ok ? 'verde' : 'vermelho'), ok ? 'ok' : 'erro');
   }
   if (t.cenario) { // a cena do dia a dia ao lado do circuito ou da pergunta
-    const [nome, ents, sai, op] = t.cenario({ val: estado.circ ? avaliar(estado.circ) : {}, visto: estado.resp === 'ok', e: estado, digito: segs => desenharSeg(new Set(segs)), numero: n => desenharSeg(new Set(SEG[DIG(n)])), toca: tocaCena(t), guia: guiaCena(t) });
+    const [nome, ents, sai, op] = t.cenario({ val: estado.circ ? avaliar(estado.circ) : {}, visto: estado.resp === 'ok', fez: !!estado.resp, e: estado, digito: segs => desenharSeg(new Set(segs)), numero: n => desenharSeg(new Set(SEG[DIG(n)])), toca: tocaCena(t), guia: guiaCena(t) });
     corpo = corpo.replace(/<div class="ppalco([^"]*)">/, (_, cl) => `<div class="ppalco${cl} comcena${t.soCena ? ' solta' : ''}"><div class="pcena">${soCena(nome, ents, sai, op)}</div>`);
   }
   app.innerHTML = `<div class="pjogo${estiloNovo() ? ' novo' : ''}">${barra()}${corpo}${rod}</div>`;
@@ -1896,7 +1876,9 @@ function ligarTela() {
   app.querySelectorAll('.memo-pulso.clicavel').forEach(g => g.addEventListener('click', () => acaoMemo(estado.t.clock ? 'clock' : 'pulso')));
   app.querySelectorAll('.rpulso.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('p')));
   app.querySelectorAll('.rd.clicavel').forEach(g => g.addEventListener('click', () => acaoReg('d' + g.dataset.i)));
-  app.querySelectorAll('.area.clicavel').forEach(g => g.addEventListener('click', () => { if (estado.resp) return; tocar('clique'); estado.sel = g.dataset.r; render(); }));
+  app.querySelectorAll('.area.clicavel').forEach(g => g.addEventListener('click', () => { if (estado.resp || estado.bloqueio) return; tocar('clique'); estado.sel = g.dataset.r;
+    const quer = estado.t.explora; if (quer) { estado.exp.add(estado.sel); if (estado.exp.size >= quer) { estado.bloqueio = true; setTimeout(() => responder(true), 1500); } }
+    render(); }));
   app.querySelectorAll('.cpeca.clicavel').forEach(g => g.addEventListener('click', () => { if (estado.resp) return; tocar('clique'); estado.sel = g.dataset.p; render(); }));
   app.querySelectorAll('.cpulso.clicavel').forEach(g => g.addEventListener('click', e => { if (estado.t.tipo === 'cpu') { e.stopPropagation(); pulsoCpu(); } }));
   app.querySelectorAll('.czerar.clicavel').forEach(g => g.addEventListener('click', () => { if (estado.resp || estado.bloqueio) return; tocar('clique'); reiniciarCpu(); render(); }));
