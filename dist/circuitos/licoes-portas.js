@@ -81,8 +81,8 @@ export const MODULO_OR = {
   fases: [
     { nome: 'Conheça', micro: 'A OR liga com qualquer uma em 1', ganho: 'Você conheceu a porta OR', telas: [
       { tipo: 'zoom', camadas: [
-        { titulo: 'A luz de dentro do carro.', cena: 'carro', foco: [440, 150], legenda: 'Ela acende quando QUALQUER porta abre. Não precisa abrir todas.' },
-        { titulo: 'Zoom: a peça da regra', cena: 'carroOr', legenda: 'Basta UMA entrada em 1. Essa porta lógica se chama OR (porta OU).' },
+        { titulo: 'A luz de dentro do carro.', cena: 'carro', foco: [450, 120], dica: 'nas portas do carro', legenda: 'Ela acende quando QUALQUER porta abre. Não precisa abrir todas.' },
+        { titulo: 'Zoom: a peça da regra', cena: 'carroRegra', legenda: 'Basta UMA entrada em 1. Essa porta lógica se chama OR (porta OU).' },
       ] },
       { tipo: 'historia', cena: 'campainha', texto: 'Na sua casa tem duas portas, mas só uma campainha...', destaque: 'Bora usar a OR para as duas tocarem?' },
       { tipo: 'conceito', nome: 'PORTA OR (porta OU)', frase: 'Liga se a <b>primeira OU a segunda</b> entrada for 1.', figura: 'p-or-10' },
