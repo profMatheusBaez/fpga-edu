@@ -22,4 +22,11 @@ export const MAQ = {
   senha3: { visual: 'cadeado', inicio: 'I', senao: 'I', entradas: ['3', '7', '1', 'fechar'],
     estados: [{ id: 'I', nome: 'INÍCIO', x: 335, y: 320, saida: 0 }, { id: 'T3', nome: 'TEM 3', x: 360, y: 120, saida: 0 }, { id: 'T37', nome: 'TEM 3 e 7', x: 580, y: 120, saida: 0 }, { id: 'AB', nome: 'ABERTO', x: 620, y: 300, saida: 1 }],
     setas: [{ de: 'I', para: 'T3', cond: '3' }, { de: 'T3', para: 'T37', cond: '7' }, { de: 'T37', para: 'AB', cond: '1' }, { de: 'AB', para: 'I', cond: 'fechar' }] },
+  // módulo 13: o caminho até a placa e as duas memórias (só cenas)
+  caminho: { inicio: 'I', entradas: ['montar', 'traduzir', 'mandar'], estados: [{ id: 'I' }, { id: 'M' }, { id: 'T' }, { id: 'G' }],
+    setas: [{ de: 'I', para: 'M', cond: 'montar' }, { de: 'M', para: 'T', cond: 'traduzir' }, { de: 'T', para: 'G', cond: 'mandar' }] },
+  sram: { inicio: 'V', entradas: ['mandar', 'cabo'], estados: [{ id: 'V' }, { id: 'C' }, { id: 'D' }],
+    setas: [{ de: 'V', para: 'C', cond: 'mandar' }, { de: 'C', para: 'D', cond: 'cabo' }, { de: 'D', para: 'V', cond: 'cabo' }, { de: 'V', para: 'D', cond: 'cabo' }] },
+  flash: { inicio: 'V', entradas: ['mandar', 'cabo'], estados: [{ id: 'V' }, { id: 'C' }, { id: 'D' }, { id: 'DC' }],
+    setas: [{ de: 'V', para: 'C', cond: 'mandar' }, { de: 'C', para: 'DC', cond: 'cabo' }, { de: 'DC', para: 'C', cond: 'cabo' }, { de: 'V', para: 'D', cond: 'cabo' }, { de: 'D', para: 'V', cond: 'cabo' }] },
 };

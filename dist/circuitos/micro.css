@@ -306,3 +306,7 @@ body.micro{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-
 @media (min-width:761px) and (max-height:800px){.pmini:has(+.pops .popfig)>svg.mcirc{height:36vh;width:calc(36vh*2.25)}}
 @media (max-width:760px){.comcena>.mcirc.mmaq.empe{max-height:39.5vh}}
 @media (min-width:761px) and (max-height:800px){.pmini:not(.comcena *)>svg.mmaq{height:40vh;width:80vh}}
+@media (max-width:760px){.mcirc.mplaca.empe,.mcirc.mpinos.empe{width:100%;max-height:62vh}.pfig .mcirc.mplaca.empe,.pfig .mcirc.mpinos.empe{max-height:42vh}.pmini>svg.mplaca.empe,.pmini>svg.mpinos.empe{max-height:40vh}}
+@media (min-width:761px){.pmini>svg.mcirc.mplaca,.pmini>svg.mcirc.mpinos{max-height:43vh}.pfig .mcirc.mplaca,.pfig .mcirc.mpinos{max-height:30vh}}
+@media (min-width:761px) and (max-height:800px){.pmini>svg.mcirc.mplaca,.pmini>svg.mcirc.mpinos{max-height:38vh}.pfig .mcirc.mplaca,.pfig .mcirc.mpinos{max-height:30vh}}
+@media (max-width:760px){.pmini>svg.mplaca.empe,.pmini>svg.mpinos.empe{max-height:36vh}}
