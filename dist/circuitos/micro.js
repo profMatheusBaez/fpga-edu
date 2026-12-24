@@ -437,7 +437,7 @@ const SIGNIF = { LDA: n => `coloca ${n} no A`, LDB: n => `coloca ${n} no B`, ADD
 const partesIns = s => { const [op, n] = String(s).split(' '); return { op, n: n === undefined ? null : Number(n) }; };
 const novoCpu = (ini = {}) => ({ pc: 0, ir: null, a: 0, b: 0, out: null, fase: 0, etapa: null, passos: 0, saltos: 0, outs: [], parou: false, ...ini });
 function passoCpu(st, prog) {
-  st.anim = null;
+  st.anim = null; st.antes = { a: st.a, b: st.b, out: st.out };
   if (st.fase === 0) { const ins = prog[st.pc]; if (!ins) { st.parou = true; st.etapa = null; return; } st.ir = ins; st.etapa = 'BUSCA'; st.fase = 1; st.anim = 'busca'; }
   else if (st.fase === 1) { st.etapa = 'DECODIFICA'; st.fase = 2; st.anim = 'decod'; }
   else { const { op, n } = partesIns(st.ir); st.etapa = 'EXECUTA'; st.fase = 0; st.anim = op;
@@ -445,57 +445,79 @@ function passoCpu(st, prog) {
     if (op === 'JMP') { st.pc = n; st.saltos++; } else st.pc++; }
   st.passos++;
 }
-const CPU_P = { clock: [30, 40, 200, 92], ram: [30, 190, 200, 350], pc: [290, 40, 190, 100], ctrl: [290, 190, 250, 200], a: [610, 40, 190, 100], b: [610, 190, 190, 100], ula: [610, 340, 190, 130], out: [842, 170, 142, 170] };
-const CPU_NOME = { clock: 'CLOCK (os pulsos)', ram: 'RAM (o programa)', pc: 'PC (contador de linha)', ctrl: 'CONTROLE (lê a instrução)', a: 'A (guarda um número)', b: 'B (guarda um número)', ula: 'ULA (o somador)', out: 'OUT (o display)' };
+// As mesmas peças em dois arranjos: deitado (computador) e em pé (celular)
+const CPU_MAPA = {
+  deitado: { w: 1000, h: 560, zonas: [[10, 250, 6, 552], [262, 820, 6, 552], [832, 992, 6, 552]], linha: 50,
+    p: { clock: [30, 40, 200, 146], ram: [30, 196, 200, 346], pc: [290, 40, 190, 100], ctrl: [290, 190, 250, 200], a: [610, 40, 190, 100], b: [610, 190, 190, 100], ula: [610, 340, 190, 130], out: [842, 170, 142, 170] },
+    f: { busca: 'M230,330 H290', pc: 'M385,140 V165 H244 V246 H230', LDA: 'M540,230 H575 V90 H610', LDB: 'M540,250 H610', addA: 'M705,140 V165 H590 V380 H610', addB: 'M705,290 V340', addR: 'M800,405 H818 V20 H705 V40', OUT: 'M800,90 H825 V255 H842', JMP: 'M330,190 V140' } },
+  pe: { w: 600, h: 804, zonas: [[6, 594, 6, 306], [6, 594, 314, 650], [6, 594, 658, 798]], linha: 34,
+    p: { clock: [20, 44, 190, 120], ram: [226, 44, 354, 252], pc: [20, 350, 190, 110], ctrl: [226, 350, 354, 150], a: [20, 534, 176, 100], b: [212, 534, 176, 100], ula: [404, 534, 176, 100], out: [20, 692, 560, 96] },
+    f: { busca: 'M470,296 V350', pc: 'M60,350 V310 H240 V296', LDA: 'M300,500 V516 H90 V534', LDB: 'M300,500 V534', addA: 'M108,634 V644 H520 V634', addB: 'M388,584 H404', addR: 'M492,534 V516 H108 V534', OUT: 'M60,634 V692', JMP: 'M226,400 H210' } },
+};
+const CPU_NOME = { clock: 'CLOCK (dá os pulsos)', ram: 'RAM (o programa)', pc: 'PC (diz a linha)', ctrl: 'CONTROLE (lê a linha)', a: 'A (guarda)', b: 'B (guarda)', ula: 'ULA (soma)', out: 'OUT (display)' };
+const CPU_NOME_PE = { ...CPU_NOME, clock: 'CLOCK (pulsos)' };
+const CPU_LINHAS = 6;
 function desenharCpu(prog, st, op = {}) {
   const T = (x, y, s, tam = 20, cor = '#103765', peso = 800, anc = 'middle', fam = 'var(--ui)') => `<text x="${x}" y="${y}" text-anchor="${anc}" style="font:${peso} ${tam}px ${fam};fill:${cor}">${s}</text>`;
-  const MONO = 'ui-monospace,Consolas,Menlo,monospace';
+  const MONO = 'ui-monospace,Consolas,Menlo,monospace', pe = op.pe ?? emPe(), L = CPU_MAPA[pe ? 'pe' : 'deitado'], P = L.p, meio = id => [P[id][0] + P[id][2] / 2, P[id][1] + P[id][3] / 2 + 12];
   const foco = new Set([].concat(op.foco || []));
-  const ativos = new Set(st.anim === 'busca' ? ['pc', 'ram', 'ctrl'] : st.anim === 'decod' ? ['ctrl'] : st.anim === 'LDA' ? ['ctrl', 'a'] : st.anim === 'LDB' ? ['ctrl', 'b'] : st.anim === 'ADD' ? ['a', 'b', 'ula'] : st.anim === 'OUT' ? ['a', 'out'] : st.anim === 'JMP' ? ['ctrl', 'pc'] : []);
-  const caixa = (id, corpo, fundo = '#fff', borda = '#8b4fd8') => { const [x, y, w, h] = CPU_P[id], sel = op.sel === id, ok = op.mostra && op.certo === id, brilha = foco.has(id) || ativos.has(id) || sel || ok;
-    return `<g class="cpeca${op.clicavel ? ' clicavel' : ''}" data-p="${id}" ${op.clicavel ? 'role="button" tabindex="0"' : ''}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${sel || ok ? '#fff4c2' : fundo}" stroke="${brilha ? '#ff8a00' : borda}" stroke-width="${brilha ? 7 : 4}" ${brilha && !op.estatico ? 'class="cbrilha"' : ''}/>${T(x + w / 2, y + 27, op.semNomes ? '?' : CPU_NOME[id], id === 'ctrl' || id === 'ram' ? 17 : id === 'out' ? 14.5 : 16, '#52749b', 900)}${corpo}</g>`; };
-  let c = faixaZona(10, 250, 6, 552, 'entrada') + faixaZona(262, 820, 6, 552, 'regra', 'REGRA') + faixaZona(832, 992, 6, 552, 'saida');
-  // fios
-  const fio = (d, on) => `<path d="${d}" fill="none" stroke="${on ? '#ffb84d' : '#c9d3de'}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
-  c += fio('M230,330 H290', st.anim === 'busca') + fio('M385,140 V165 H244 V246 H230', st.anim === 'busca' || st.anim === 'JMP') + fio('M540,230 H575 V90 H610', st.anim === 'LDA') + fio('M540,250 H610', st.anim === 'LDB') + fio('M705,140 V165 H590 V380 H610', st.anim === 'ADD') + fio('M705,290 V340', st.anim === 'ADD') + fio('M800,405 H818 V20 H705 V40', st.anim === 'ADD') + fio('M800,90 H825 V255 H850', st.anim === 'OUT');
-  // clock e botão
-  c += caixa('clock', `<path d="M50,${120} h18 v-26 h18 v26 h18 v-26 h18 v26 h18 v-26 h18 v26 h18" fill="none" stroke="#0097a7" stroke-width="4"/>${op.estatico ? '' : T(198, 126, st.passos, 15, '#0097a7', 900, 'end')}`, '#fff', '#0097a7');
-  // RAM
-  c += caixa('ram', prog.slice(0, 8).concat(Array(Math.max(0, 8 - prog.length)).fill(null)).map((ins, k) => { const y = 228 + k * 38, aqui = st.pc === k;
-    return `<g class="cram${op.editavel ? ' clicavel' : ''}" data-l="${k}"><rect x="40" y="${y}" width="180" height="32" rx="8" fill="${aqui ? '#ffe2bd' : ins ? '#f3f7fb' : '#fafcfe'}" stroke="${aqui ? '#ff8a00' : '#d6e2ee'}" stroke-width="${aqui ? 3 : 1.5}" ${op.editavel && !ins && prog.filter(Boolean).length === k ? 'stroke-dasharray="6 4"' : ''}/>${T(58, y + 23, k, 16, '#8a9bb0', 800)}${T(78, y + 23, ins || (op.editavel ? '…' : ''), 20, '#103765', 800, 'start', MONO)}${aqui ? T(212, y + 23, '◀', 16, '#ff8a00', 900, 'end') : ''}</g>`; }).join(''), '#fff', '#2f80ed');
-  // PC
-  c += caixa('pc', T(385, 115, `linha ${st.pc}`, 30, '#103765', 900));
-  // controle
-  const { op: iop, n } = st.ir ? partesIns(st.ir) : {};
-  c += caixa('ctrl', `<rect x="310" y="225" width="210" height="50" rx="10" fill="#263445"/>${T(415, 259, st.ir || '—', 26, '#7fdbff', 900, 'middle', MONO)}` +
-    ['BUSCA', 'DECODIFICA', 'EXECUTA'].map((e, k) => `<rect x="${300 + k * 78}" y="290" width="74" height="28" rx="14" fill="${st.etapa === e ? '#ff8a00' : '#eef2f7'}"/>${T(337 + k * 78, 309, e === 'DECODIFICA' ? 'DECODIF.' : e, 11.5, st.etapa === e ? '#fff' : '#8a9bb0', 900)}`).join('') +
-    (st.ir && st.fase !== 1 && st.etapa ? T(415, 352, SIGNIF[iop] ? SIGNIF[iop](n) : '', 16, '#5b2fa8', 900) : ''));
-  c += caixa('a', T(705, 117, `A = ${st.a}`, 32, '#103765', 900, 'middle', MONO));
-  c += caixa('b', T(705, 267, `B = ${st.b}`, 32, '#103765', 900, 'middle', MONO));
-  c += caixa('ula', T(705, 410, st.ula ? `${st.ula[0]} + ${st.ula[1]}` : 'A + B', 24, '#5b2fa8', 900, 'middle', MONO) + T(705, 448, `= ${st.ula ? st.ula[2] : '?'}`, 22, '#5b2fa8', 900, 'middle', MONO));
-  c += caixa('out', `<rect x="864" y="210" width="98" height="110" rx="12" fill="#1d1414"/>${T(915, 292, st.out === null ? '–' : st.out, 70, st.out === null ? '#5a3a3a' : '#ff3b3b', 900, 'middle', MONO)}`, '#fff', '#148a32');
-  // botões do clock
+  const ativos = new Set({ busca: ['pc', 'ram', 'ctrl'], decod: ['ctrl'], LDA: ['ctrl', 'a'], LDB: ['ctrl', 'b'], ADD: ['a', 'b', 'ula'], OUT: ['a', 'out'], JMP: ['ctrl', 'pc'] }[st.anim] || []);
+  if (partesIns(st.anim || '').op in SIGNIF) ativos.add('pc'); // no EXECUTA, o PC também muda
+  const viva = !op.estatico && !op.fixo && st.anim, chega = st.anim === 'ADD' ? 2.1 : 1;
+  // o número novo só aparece quando chega à peça
+  const troca = (velho, novo) => (viva && velho !== novo ? `<g>${velho}<set attributeName="opacity" to="0" begin="${chega}s" fill="freeze"/></g><g opacity="0">${novo}<set attributeName="opacity" to="1" begin="${chega}s" fill="freeze"/></g>` : novo), antes = st.antes || st;
+  // uma parte acesa por vez: o resto esmaece
+  const algum = foco.size || ativos.size, aceso = id => foco.has(id) || ativos.has(id);
+  const caixa = (id, corpo, fundo = '#fff', borda = '#8b4fd8') => { const [x, y, w, h] = P[id], sel = op.sel === id, ok = op.mostra && op.certo === id, brilha = aceso(id) || sel || ok;
+    const nome = op.semNomes && !ok ? '?' : op.nomeCurto && !ok ? CPU_NOME[id].split(' ')[0] : (pe ? CPU_NOME_PE : CPU_NOME)[id], tam = Math.min(pe ? 22 : 18, (w - 14) / (nome.length * 0.56));
+    return `<g class="cpeca${op.clicavel ? ' clicavel' : ''}" data-p="${id}" opacity="${algum && !brilha ? 0.35 : 1}" ${op.clicavel ? 'role="button" tabindex="0"' : ''}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${sel || ok ? '#fff4c2' : fundo}" stroke="${brilha ? '#ff8a00' : borda}" stroke-width="${brilha ? 7 : 4}" ${brilha && !op.estatico ? 'class="cbrilha"' : ''}/>${T(x + w / 2, y + 27, nome, tam, '#3d5f86', 900)}${corpo}</g>`; };
+  let c = ['entrada', 'regra', 'saida'].map((z, k) => faixaZona(...L.zonas[k], z, z === 'regra' ? 'REGRA' : undefined)).join('');
+  const usa = { busca: ['busca', 'pc'], LDA: ['LDA'], LDB: ['LDB'], ADD: ['addA', 'addB', 'addR'], OUT: ['OUT'], JMP: ['JMP'] }[st.anim] || [];
+  c += Object.entries(L.f).sort(([k]) => (usa.includes(k) ? 1 : -1)).map(([k, d]) => `<path d="${d}" fill="none" stroke="${usa.includes(k) ? '#ff8a00' : '#c9d3de'}" stroke-width="${usa.includes(k) ? 8 : 5}" stroke-linecap="round" stroke-linejoin="round" ${usa.length && !usa.includes(k) ? 'opacity=".4"' : ''}/>`).join('');
+  const [cx, cy, cw] = P.clock, oy = cy + (pe ? 96 : 84);
+  c += caixa('clock', `<path d="M${cx + 20},${oy} h18 v-28 h18 v28 h18 v-28 h18 v28 h18 v-28 h18 v28 h18" fill="none" stroke="#0097a7" stroke-width="5"/>${op.estatico ? '' : T(cx + cw - 12, oy, st.passos, 22, '#0097a7', 900, 'end')}`, '#fff', '#0097a7');
+  const [rx, ry, rw] = P.ram, lh = L.linha, cheias = prog.filter(Boolean).length;
+  c += caixa('ram', Array.from({ length: CPU_LINHAS }, (_, k) => prog[k] || null).map((ins, k) => { const y = ry + 38 + k * lh, aqui = st.pc === k, h = lh - 6, by = y + h / 2 + 8, t = pe ? 23 : 25;
+    return `<g class="cram${op.editavel ? ' clicavel' : ''}" data-l="${k}"><rect x="${rx + 10}" y="${y}" width="${rw - 20}" height="${h}" rx="8" fill="${aqui ? '#ffe2bd' : ins ? '#f3f7fb' : '#fafcfe'}" stroke="${aqui ? '#ff8a00' : '#d6e2ee'}" stroke-width="${aqui ? 3 : 1.5}" ${op.editavel && !ins && cheias === k ? 'stroke-dasharray="6 4"' : ''}/>${T(rx + 28, by, k, 19, '#6b7f96')}${T(rx + 50, by, ins || (op.editavel ? '…' : ''), t, '#103765', 800, 'start', MONO)}${aqui ? T(rx + rw - 18, by, '◀', 18, '#ff8a00', 900, 'end') : ''}</g>`; }).join(''), '#fff', '#2f80ed');
+  c += caixa('pc', T(P.pc[0] + P.pc[2] / 2, P.pc[1] + (pe ? 80 : 75), `linha ${st.pc}`, 34, '#103765', 900));
+  const { op: iop, n } = st.ir ? partesIns(st.ir) : {}, [kx, ky, kw] = P.ctrl, ew = (kw - 24) / 3;
+  c += caixa('ctrl', `<rect x="${kx + 20}" y="${ky + 38}" width="${kw - 40}" height="${pe ? 42 : 40}" rx="10" fill="#263445"/>${T(kx + kw / 2, ky + (pe ? 68 : 67), st.ir || '...', 28, '#7fdbff', 900, 'middle', MONO)}` +
+    ['BUSCA', 'DECODIFICA', 'EXECUTA'].map((e, k) => { const on = st.etapa === e, [ex, ey, w, h] = pe ? [kx + 12 + k * ew, ky + 88, ew - 4, 30] : [kx + 40, ky + 86 + k * 28, kw - 80, 25]; return `<rect x="${ex}" y="${ey}" width="${w}" height="${h}" rx="12" fill="${on ? '#ff8a00' : '#eef2f7'}"/>${T(ex + w / 2, ey + h - 7, e, pe ? 14.5 : 16, on ? '#fff' : '#6b7f96', 900)}`; }).join('') +
+    (st.ir && st.fase !== 1 && st.etapa ? T(kx + kw / 2, ky + (pe ? 142 : 189), SIGNIF[iop] ? SIGNIF[iop](n) : '', pe ? 19 : 18, '#5b2fa8', 900) : ''));
+  for (const r of ['a', 'b']) c += caixa(r, troca(...[antes, st].map(s => T(P[r][0] + P[r][2] / 2, P[r][1] + 78, `${r.toUpperCase()} = ${s[r]}`, 36, '#103765', 900, 'middle', MONO))));
+  const [ux, uy, uw] = P.ula;
+  c += caixa('ula', pe ? T(ux + uw / 2, uy + 76, st.ula ? `${st.ula[0]}+${st.ula[1]}=${st.ula[2]}` : 'A + B', 30, '#5b2fa8', 900, 'middle', MONO) : T(ux + uw / 2, uy + 72, st.ula ? `${st.ula[0]} + ${st.ula[1]}` : 'A + B', 30, '#5b2fa8', 900, 'middle', MONO) + T(ux + uw / 2, uy + 110, `= ${st.ula ? st.ula[2] : '?'}`, 28, '#5b2fa8', 900, 'middle', MONO));
+  const [ox, oy2, ow] = P.out, visor = v => T(...(pe ? [ox + ow / 2, oy2 + 79] : [913, 292]), v === null ? '–' : v, pe ? 50 : 70, v === null ? '#8a5a5a' : '#ff5a4a', 900, 'middle', MONO);
+  c += caixa('out', `<rect ${pe ? `x="${ox + ow / 2 - 80}" y="${oy2 + 34}" width="160" height="54"` : 'x="864" y="210" width="98" height="110"'} rx="12" fill="#1d1414"/>${troca(visor(antes.out), visor(st.out))}`, '#fff', '#148a32');
+  // botões do clock: no celular em pé, o PULSO fica no rodapé, perto do dedo
   if (!op.estatico) {
-    c += `<g class="cpulso${op.parado ? '' : ' clicavel'}" role="button" tabindex="0"><rect x="40" y="138" width="${op.zerar ? 112 : 180}" height="44" rx="14" fill="${op.parado ? '#c9d3de' : '#ff8a00'}" stroke="${op.parado ? '#a9b6c3' : '#c96a00'}" stroke-width="3"/>${T(op.zerar ? 96 : 130, 168, 'PULSO', 21, '#fff', 900)}</g>`;
-    if (op.zerar) c += `<g class="czerar clicavel" role="button" tabindex="0"><rect x="158" y="138" width="62" height="44" rx="14" fill="#fff" stroke="#e2467f" stroke-width="3"/>${T(189, 165, 'ZERAR', 13, '#e2467f', 900)}</g>`;
+    if (!pe) c += `<g class="cpulso${op.parado ? '' : ' clicavel'}" role="button" tabindex="0"><rect x="40" y="136" width="${op.zerar ? 112 : 180}" height="44" rx="14" fill="${op.parado ? '#a9b6c3' : '#ff8a00'}" stroke="${op.parado ? '#8a9bb0' : '#c96a00'}" stroke-width="3"/>${T(op.zerar ? 96 : 130, 166, 'PULSO', 22, '#fff', 900)}</g>`;
+    if (op.zerar) { const [zx, zy, zw, zh] = pe ? [40, 200, 150, 60] : [158, 136, 62, 44]; c += `<g class="czerar clicavel" role="button" tabindex="0"><rect x="${zx}" y="${zy}" width="${zw}" height="${zh}" rx="14" fill="#fff" stroke="#e2467f" stroke-width="3"/>${T(zx + zw / 2, zy + zh / 2 + 7, 'ZERAR', pe ? 24 : 15, '#c9306a', 900)}</g>`; }
+    if (op.mao && !pe) c += maoEm(130, 166);
   }
-  // animação do dado andando (só na tela, não nas figuras paradas)
-  const voa = (txt, x1, y1, x2, y2, atraso = 0) => `<g opacity="0"><set attributeName="opacity" to="1" begin="${atraso}s" fill="freeze"/><animateMotion path="M${x1},${y1} L${x2},${y2}" begin="${atraso}s" dur=".7s" fill="freeze"/><set attributeName="opacity" to="0" begin="${atraso + 0.85}s" fill="freeze"/><rect x="-36" y="-18" width="72" height="36" rx="18" fill="#ff8a00"/>${T(0, 7, txt, 18, '#fff', 900, 'middle', MONO)}</g>`;
-  if (!op.estatico && st.anim) {
-    if (st.anim === 'busca') c += voa(st.ir.split(' ')[0], 130, 246 + (st.pc) * 38, 415, 250);
-    if (st.anim === 'LDA') c += voa(st.a, 520, 250, 705, 90);
-    if (st.anim === 'LDB') c += voa(st.b, 520, 250, 705, 240);
-    if (st.anim === 'ADD') c += voa('+', 705, 140, 705, 380) + voa(st.a, 705, 440, 705, 90, 0.8);
-    if (st.anim === 'OUT') c += voa(st.out, 705, 90, 915, 265);
-    if (st.anim === 'JMP') c += voa(st.pc, 415, 250, 385, 100);
+  // o número viaja pelo fio, de uma peça para a outra (só na tela, não nas figuras paradas)
+  const voa = (txt, fio, atraso = 0) => { const w = String(txt).length * 16 + 34; return `<g opacity="0"><set attributeName="opacity" to="1" begin="${atraso}s" fill="freeze"/><animateMotion path="${L.f[fio]}" begin="${atraso}s" dur="1s" fill="freeze"/><set attributeName="opacity" to="0" begin="${atraso + 1.05}s" fill="freeze"/><rect x="${-w / 2}" y="-21" width="${w}" height="42" rx="21" fill="#ff8a00" stroke="#fff" stroke-width="4"/>${T(0, 9, txt, 26, '#fff', 900, 'middle', MONO)}</g>`; };
+  if (viva) { const u = st.ula; c += ({ busca: () => voa(st.ir, 'busca'), LDA: () => voa(st.a, 'LDA'), LDB: () => voa(st.b, 'LDB'), ADD: () => voa(u[0], 'addA') + voa(u[1], 'addB') + voa(u[2], 'addR', 1.1), OUT: () => voa(st.out, 'OUT'), JMP: () => voa(st.pc, 'JMP') }[st.anim] || (() => ''))(); }
+  // figura de cartão: só o pedaço da CPU de que se fala, bem grande
+  if (op.recorta && foco.size) {
+    const cx4 = [...foco].map(id => P[id]), m = 26, x = Math.min(...cx4.map(b => b[0])) - m, y = Math.min(...cx4.map(b => b[1])) - m, w = Math.max(...cx4.map(b => b[0] + b[2])) + m - x, h = Math.max(...cx4.map(b => b[1] + b[3])) + m - y;
+    return `<svg viewBox="${x} ${y} ${w} ${h}" style="--r:${(w / h).toFixed(3)};--w:${w}" class="mcpu corte" role="img" aria-label="Parte da CPU">${c}</svg>`;
   }
-  return `<svg viewBox="0 0 1000 560" class="mcpu" role="img" aria-label="A CPU">${c}</svg>`;
+  return `<svg viewBox="0 0 ${L.w} ${L.h}" class="mcpu${pe ? ' empe' : ''}" role="img" aria-label="A CPU">${c}</svg>`;
+}
+// a legenda conta, em uma frase, o que o último pulso fez
+function legendaCpu(t, st) {
+  if (!st.passos) return t.modo === 'programa' ? '' : `Dê um pulso: vamos rodar a linha ${st.pc}.`;
+  if (st.parou) return 'Não há mais linhas para rodar.';
+  const { n } = partesIns(st.ir), prox = ` PC: linha ${st.pc}.`;
+  return { busca: `BUSCA: o CONTROLE pega a linha ${st.pc}.`, decod: `DECODIFICA: o CONTROLE entende ${st.ir}.`, LDA: `EXECUTA: o ${n} vai para o A.${prox}`, LDB: `EXECUTA: o ${n} vai para o B.${prox}`, ADD: st.ula ? `EXECUTA: a ULA soma ${st.ula[0]} + ${st.ula[1]}. O A recebe ${st.ula[2]}.${prox}` : '', OUT: `EXECUTA: o OUT mostra ${st.out}.${prox}`, JMP: `EXECUTA: o PC vai para a linha ${n}.` }[st.anim] || '';
 }
 function telaCpu(t) {
   const st = estado.cpu, prog = estado.prog, editavel = t.modo === 'programa' && st.passos === 0 && !estado.resp;
-  const svg = desenharCpu(prog, st, { clicavel: t.modo === 'achar' && !estado.resp, sel: estado.sel, certo: t.certo, mostra: estado.resp === 'ok', semNomes: t.semNomes, foco: t.foco, editavel, estatico: t.modo === 'achar', zerar: t.modo === 'programa', parado: !!estado.resp || estado.bloqueio || (t.modo === 'programa' && !prog.some(Boolean)) });
-  const pal = t.modo === 'programa' ? `<div class="pcpupal">${t.paleta.map((p, i) => `<button class="cpal${t.guiar && editavel && t.sol[prog.length] === i ? ' proxima' : ''}" data-i="${i}" ${editavel && prog.filter(Boolean).length < 8 ? '' : 'disabled'}>${p}</button>`).join('')}<button class="cpal limpa" data-i="-1" ${editavel && prog.some(Boolean) ? '' : 'disabled'}>apagar tudo</button></div>` : '';
-  return `<div class="ppalco pcpu">${svg}${pal}</div>`;
+  const svg = desenharCpu(prog, st, { clicavel: t.modo === 'achar' && !estado.resp, sel: estado.sel, certo: t.certo, mostra: estado.resp === 'ok', semNomes: t.semNomes, nomeCurto: t.modo === 'achar', fixo: !!estado.resp, foco: t.foco, editavel, estatico: t.modo === 'achar', zerar: t.modo === 'programa', mao: t.modo === 'pulso' && !st.passos && t.mao, parado: !!estado.resp || estado.bloqueio || (t.modo === 'programa' && !prog.some(Boolean)) });
+  const cheia = prog.filter(Boolean).length >= CPU_LINHAS, leg = t.modo === 'achar' ? '' : legendaCpu(t, st);
+  const pal = editavel ? `<div class="pcpupal">${t.paleta.map((p, i) => `<button class="cpal${t.guiar && t.sol[prog.length] === i ? ' proxima' : ''}" data-i="${i}" ${cheia ? 'disabled' : ''}>${p}</button>`).join('')}<button class="cpal limpa" data-i="-1" ${prog.some(Boolean) ? '' : 'disabled'}>apagar tudo</button></div>` : '';
+  return `<div class="ppalco pcpu">${svg}${leg ? `<div class="pcodnota tem">${leg}</div>` : ''}${pal}</div>`;
 }
 function reiniciarCpu() { const t = estado.t; estado.cpu = novoCpu(t.ini); estado.prog = t.modo === 'programa' ? (estado.prog || []) : [...(t.prog || [])]; }
 function pulsoCpu() {
@@ -503,13 +525,13 @@ function pulsoCpu() {
   if (t.modo === 'programa' && !estado.prog.some(Boolean)) return;
   passoCpu(estado.cpu, estado.prog); tocar(estado.cpu.parou ? 'desliga' : 'tique');
   const st = estado.cpu;
-  if (t.alvo(st)) { render(); estado.bloqueio = true; setTimeout(() => { estado.bloqueio = false; if (estado.t === t) responder(true); }, 1300); return; }
+  if (t.alvo(st)) { render(); estado.bloqueio = true; setTimeout(() => { estado.bloqueio = false; if (estado.t === t) responder(true); }, st.anim === 'ADD' ? 2400 : 1500); return; }
   if (st.parou || st.passos > 45 || (t.falha && t.falha(st))) { render(); estado.bloqueio = true; setTimeout(() => { estado.bloqueio = false; if (estado.t === t) responder(false); }, 700); return; }
   render();
 }
 function paletaCpu(i) {
   const t = estado.t; if (estado.resp || estado.cpu.passos) return; tocar('clique');
-  if (i < 0) estado.prog = []; else if (estado.prog.length < 8) estado.prog.push(t.paleta[i]);
+  if (i < 0) estado.prog = []; else if (estado.prog.length < CPU_LINHAS) estado.prog.push(t.paleta[i]);
   render();
 }
 function apagarLinhaCpu(k) { if (estado.resp || estado.cpu.passos || !estado.prog[k]) return; tocar('clique'); estado.prog.splice(k, 1); render(); }
@@ -578,7 +600,8 @@ function telaCodigo(t) {
   return `<div class="ppalco pcodwrap m-${t.modo}">${t.cod.fig ? `<div class="pcodsim cfig">${figura(t.cod.fig)}</div>` : ''}${t.cod.sim ? `<div class="pcodsim">${simCodigo(t.cod.sim, st, lac, { clicavel: !nasce && t.modo !== 'linha' && (!estado.resp || estado.resp === 'ok'), foco, feitas: nasce ? feitas : null, nova: ultima, toca: nasce, mao: nasce && st.k < 2 })}${leg}</div>` : ''}<div class="pcodcol">${cartaoCodigo(t.cod, op)}${t.modo === 'linha' || nasce ? `<div class="pcodnota${nota ? ' tem' : ''}">${nota || (nasce ? 'o código aparece aqui' : '')}</div>` : ''}${ops}</div></div>`;
 }
 function nascerLinha(p) {
-  const t = estado.t, st = estado.cod, ps = passosNasce(t); if (estado.resp || estado.bloqueio || p !== ps[st.k]) return;
+  const t = estado.t, st = estado.cod; if (t.tipo !== 'codigo' || t.modo !== 'nasce') return;
+  const ps = passosNasce(t); if (estado.resp || estado.bloqueio || p !== ps[st.k]) return;
   st.k++; estado.mexeu++; tocar('clique');
   if (st.k >= ps.length) { estado.bloqueio = true; render(); setTimeout(() => { if (estado.t === t) { estado.bloqueio = false; responder(true); } }, 1200); } else render();
 }
@@ -1080,7 +1103,7 @@ function figura(nome) {
   if (nome === 'placa') return desenharPlaca({ rotulos: true, pe: emPe() });
   if (nome === 'placa-zonas') return desenharPlaca({ zonas: true, led: true, pe: emPe() });
   if (nome === 'bga') return desenharPinos({ pe: emPe() });
-  if (/^cpu-/.test(nome) && CPUFIG[nome.slice(4)]) { const f = CPUFIG[nome.slice(4)], st = novoCpu(f.st); return desenharCpu(f.prog || [], st, { estatico: true, foco: f.foco }); }
+  if (/^cpu-/.test(nome) && CPUFIG[nome.slice(4)]) { const f = CPUFIG[nome.slice(4)], st = novoCpu(f.st); return desenharCpu(f.prog || [], st, { estatico: true, foco: f.foco, recorta: true }); }
   const cf = /^cod(circ|sem)?-([a-z0-9]+)$/.exec(nome); if (cf && COD[cf[2]]) { const cd = COD[cf[2]]; return `<div class="pcodwrap pcodfig">${cartaoCodigo(cd, { zonas: cf[1] !== 'sem' })}${cf[1] === 'circ' && cd.sim ? `<div class="pcodsim">${simCodigo(cd.sim, { v: Object.fromEntries((cd.sim.ent || []).map(n => [n, 1])), cont: 5, pulsos: 5 }, cd.sim.lacFig ?? null)}</div>` : ''}</div>`; }
   if (nome === 'simbolos') return `<div class="pcodsimb">${Object.entries(NOME_OP).map(([s, n]) => `<div><code>${escHtml(s)}</code><span>${n}</span></div>`).join('')}</div>`;
   const pn = /^pino-([A-Z]\d+)$/.exec(nome); if (pn) return desenharPinos({ sel: pn[1], mostra: true, certo: pn[1], guia: pn[1], fixo: true, pe: emPe() });
@@ -1336,6 +1359,18 @@ abre('zapPalavras', 'zap', [], 1, { selo: 'esq', k: 2 });
 abre('zapTecla', 'zap', [], 1, { selo: 'esq', k: 3 });
 abre('piscaCaminho', 'divisor', [], 1, { selo: 'esq', bit24: true });
 abre('camPronto', 'caminho', [], 1, { e: 'G' });
+// ---------- aberturas do módulo 15
+const gin = (nome, op) => abre(nome, 'gincana', [], 1, { selo: 'esq', ...op });
+gin('gin0', { l: 0, a: 2, foco: ['a'] });
+gin('gin1', { l: 1, a: 2, b: 3, foco: ['b'] });
+gin('gin2', { l: 2, a: 5, b: 3, calc: [2, 3], foco: ['calc', 'a'] });
+gin('gin3', { l: 3, a: 5, b: 3, calc: [2, 3], out: 5, foco: ['placar'] });
+gin('ginPega', { l: 1, a: 2, foco: ['lista'], fala: ['linha 1...'] });
+gin('ginEntende', { l: 1, a: 2, fala: ['entendi:', '3 no B'] });
+gin('ginFaz', { l: 1, a: 2, b: 3, foco: ['b'], fala: ['pronto!'] });
+gin('ginVolta', { l: 2, a: 1, b: 1, out: 1, lin: ['some no A', 'mostre o A', 'volte à linha 0'] });
+gin('ginVazia', { titulo: 'sua lista', lin: ['', '', '', ''], foco: ['lista'] });
+abre('jornada', 'jornada', [], 1, {});
 CAMADA.caixaPecas = () => CENAS.pecasNotOr().replace(/^<svg[^>]*>|<\/svg>$/g, '');
 
 // ---------- cenas do módulo 6 (simplificar) ----------
@@ -1566,7 +1601,7 @@ function render() {
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} ${t.modo === 'pinos' ? 'no pino' : t.explora ? `nas peças: ${estado.exp.size} de ${t.explora}` : 'na peça da placa'}</span>` + (t.explora ? '' : botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null)));
   } else if (t.tipo === 'cpu') {
     corpo = instr(estado.resp === 'erro' && t.modo !== 'achar' ? 'O programa parou sem chegar lá.' : t.instr) + telaCpu(t);
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${t.modo === 'achar' ? `${toqueTela ? 'Toque' : 'Clique'} na peça da CPU` : t.modo === 'programa' && !estado.cpu.passos ? 'Clique nas instruções para montar. Clique numa linha para apagar. Depois dê PULSOS.' : `Clique no PULSO${toqueTela ? '' : ` ou aperte ${kbd('Espaço')}`}`}</span>${t.modo === 'achar' ? botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null) : `<span class="pdica">pulsos: ${estado.cpu.passos}</span><button class="pbt cpulsobt" ${estado.bloqueio || (t.modo === 'programa' && !estado.prog.some(Boolean)) ? 'disabled' : ''}>PULSO</button>`}`);
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${t.modo === 'achar' ? `${toqueTela ? 'Toque' : 'Clique'} na peça da CPU` : t.modo === 'programa' && !estado.cpu.passos ? toqueTela ? 'Toque nas palavras e depois no PULSO. Toque numa linha para apagar.' : 'Clique nas palavras para montar. Clique numa linha para apagar. Depois, PULSO.' : `${toqueTela ? 'Toque' : 'Clique'} no PULSO${toqueTela ? '' : ` ou aperte ${kbd('Espaço')}`}`}</span>${t.modo === 'achar' ? botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null) : `<span class="pdica">pulsos: ${estado.cpu.passos}</span><button class="pbt cpulsobt" ${estado.bloqueio || (t.modo === 'programa' && !estado.prog.some(Boolean)) ? 'disabled' : ''}>PULSO</button>`}`);
   } else if (t.tipo === 'codigo') {
     corpo = instr(t.instr) + telaCodigo(t);
     rod = estado.resp ? '' : rodape(`<span class="pdica">${t.modo === 'nasce' ? estado.bloqueio ? 'Pronto!' : `${toqueTela ? 'Toque' : 'Clique'} na peça que pisca` : t.modo === 'linha' ? `${toqueTela ? 'Toque' : 'Clique'} na linha do código` : t.modo === 'lacuna' ? `Escolha o que vai no espaço amarelo${t.cod.sim ? ' e teste no circuito' : ''}` : t.dicaRod || (t.cod.sim.tipo === 'cont' ? toqueTela ? 'Toque no PULSO' : `Clique no PULSO ou aperte ${kbd('Espaço')}` : `${toqueTela ? 'Toque' : 'Clique'} ${t.cod.sim.ent.length > 1 ? 'nos botões' : 'no botão'} da ENTRADA`)}</span>` + (t.modo === 'testar' || t.modo === 'nasce' ? '' : botaoP('VERIFICAR', estado.sel === null ? 'cinza' : '', estado.sel === null)));
