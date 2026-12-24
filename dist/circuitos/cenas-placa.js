@@ -72,7 +72,7 @@ export function cenaCaminho(_, sai, op = {}) {
   if (op.esconde) c += `<circle cx="318" cy="212" r="24" fill="#fff" stroke="#1a8f45" stroke-width="4"/>${tx(318, 223, '?', 32, '#148a32')}`;
   c += mini(504, 196, { pisca: e === 'G', s: 1.15 }) + etiqueta(154, 66, 'computador', null, 15) + etiqueta(504, 108, 'placa', null, 15) + etiqueta(310, 176, 'cabo USB', null, 14);
   c += `<rect x="170" y="8" width="300" height="36" rx="18" fill="#103765"/>${tx(320, 33, op.esconde ? 'e agora?' : { I: 'nada pronto', M: 'circuito montado', T: 'traduzido em 0 e 1', G: 'circuito na placa!' }[e], 19, '#fff')}`;
-  c += botaoC(op, 'montar', 40, 280, 164, '#2f80ed') + botaoC(op, 'traduzir', 238, 280, 164, '#8b4fd8') + botaoC(op, 'mandar', 436, 280, 164, '#1a8f45');
+  c += botaoC(op, 'montar', 40, 280, 164, '#2f80ed') + (op.oculta ? `<rect x="238" y="280" width="164" height="44" rx="22" fill="#8b4fd8"/>${tx(320, 311, '?', 26, '#fff')}` : botaoC(op, 'traduzir', 238, 280, 164, '#8b4fd8')) + botaoC(op, 'mandar', 436, 280, 164, '#1a8f45');
   if (op.guia) c += maoCena({ montar: 130, traduzir: 328, mandar: 526 }[op.guia], 306);
   return c;
 }
