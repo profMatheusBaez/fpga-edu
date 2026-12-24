@@ -20,7 +20,7 @@ import { MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP } from './licoes-mu
 import { MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH } from './licoes-simplificar.js';
 import { novaViva, mexerViva, venceuViva, responderViva, avancarViva, dicaViva, desenharViva, tabelaViva, figViva, cenaCinema, soCena, desenhaCena, barraHtml, barraSvg } from './viva.js';
 import { cenaCasa } from './cenas.js';
-import { cenaCarro, cenaCarroCel, ligarCarro, moldura3D, iconePorta, iconeLuz } from './cena-carro.js';
+import { cenaCarro, cenaCarroCel, ligarCarro, moldura3D, CAMPAINHA, iconePorta, iconeLuz } from './cena-carro.js';
 import { novaTroca, certaTroca, responderTroca, chegou } from './troca.js';
 import { MODULO_NOT } from './licoes-not.js';
 import { MODULO_BIT } from './licoes-bit.js';
@@ -1565,8 +1565,8 @@ function render() {
   const t = estado.t; let corpo = '', rod = '';
   const continuar = `<span class="pdica">${toqueTela ? '' : `Aperte ${kbd('Enter')} para continuar`}</span>` + botaoP('CONTINUAR');
   if (t.tipo === 'historia') {
-    corpo = `<div class="ppalco">${CENAS[t.cena]()}<div class="phist"><p>${t.texto}</p><b>${t.destaque}</b></div></div>`;
-    rod = rodape(continuar);
+    corpo = `<div class="ppalco">${t.tresD ? moldura3D(`${t.texto} ${t.destaque}`, 0, 1, CAMPAINHA) : `${CENAS[t.cena]()}<div class="phist"><p>${t.texto}</p><b>${t.destaque}</b></div>`}</div>`;
+    rod = rodape((t.tresD ? `<span class="pdica" style="margin-right:1.2em">${toqueTela ? 'Toque' : 'Clique'} nos visitantes</span>` : '') + continuar);
   } else if (t.tipo === 'energia') {
     const et = t.etapas[estado.etapa] || t.etapas.at(-1), visto = estado.vistos;
     corpo = instr(estado.resp ? (t.fim || 'Você mandou 1 e 0!') : estado.festa || estado.bloqueio ? `Isso! ✓ ${t.etapas[estado.etapa - 1] ? `Você mandou o bit ${t.etapas[estado.etapa - 1].quer}.` : ''}` : et.instr) + `<div class="ppalco">${circuitoEnergia(estado.on, { clicavel: !estado.resp, mostraBit: visto.has(estado.on), legenda: estado.legenda || '', mao: !t.semMao && !estado.resp && !estado.bloqueio ? true : estado.dica })}</div>`;
@@ -1906,10 +1906,14 @@ function ligarTela() {
   $('#pbt')?.addEventListener('click', principal);
   ligarCarro(app, tocar);
   const c3 = app.querySelector('.c3d');
-  if (c3) import('./carro3d.js').then(m => { if (c3.isConnected) m.montarCarro3D(c3, tocar); }).catch(() => {
-    if (!c3.isConnected) return; // aparelho sem 3D: entra a cena desenhada
-    const cam = estado.t.camadas[estado.etapa]; c3.outerHTML = desenharZoom(cam.cena, cam.legenda, estado.etapa, estado.t.camadas.length, cam.foco); ligarCarro(app, tocar);
-  });
+  if (c3) {
+    const casa = c3.classList.contains('c3casa'), t = estado.t;
+    (casa ? import('./campainha3d.js').then(m => m.montarCampainha3D) : import('./carro3d.js').then(m => m.montarCarro3D)).then(montar => { if (c3.isConnected) montar(c3, tocar); }).catch(() => {
+      if (!c3.isConnected) return; // aparelho sem 3D: entra a cena desenhada
+      if (casa) { app.querySelector('.pdica')?.remove(); c3.outerHTML = `${CENAS[t.cena]()}<div class="phist"><p>${t.texto}</p><b>${t.destaque}</b></div>`; return; }
+      const cam = t.camadas[estado.etapa]; c3.outerHTML = desenharZoom(cam.cena, cam.legenda, estado.etapa, t.camadas.length, cam.foco); ligarCarro(app, tocar);
+    });
+  }
   app.querySelectorAll('.interruptor.clicavel').forEach(g => g.addEventListener('click', mexerInterruptor));
   app.querySelectorAll('.no-chave.clicavel').forEach(g => g.addEventListener('click', () => mexerChave(g.dataset.id)));
   app.querySelectorAll('.pop').forEach(b => b.addEventListener('click', () => {

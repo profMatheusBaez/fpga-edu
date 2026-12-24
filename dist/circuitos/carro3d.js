@@ -1,18 +1,8 @@
 // Interior do carro em 3D (porta OR): quem olha está sentado dentro, virado para as duas portas do lado do motorista, à noite.
 // As portas giram de verdade e a luz do teto é uma luz de verdade: ilumina os bancos, o painel e a rua pela porta aberta.
 import * as T from './lib/three.module.min.js';
+import { V, rnd, tela, granulado, arredondada, perfil, tubo } from './formas3d.js';
 
-const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
-const V = (...a) => new T.Vector3(...a);
-
-// ---------- texturas desenhadas na hora ----------
-function tela(w, h, pinta, repete) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; pinta(c.getContext('2d'), w, h);
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
-  if (repete) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...repete); }
-  return t;
-}
-const granulado = (base, forca, w = 256) => (g, W, H) => { g.fillStyle = base; g.fillRect(0, 0, W, H); for (let i = 0; i < W * H / 6; i++) { const v = rnd() > 0.5 ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},${rnd() * forca})`; g.fillRect(rnd() * W, rnd() * H, 2, 2); } };
 const mostrador = (g, W, H) => {
   g.fillStyle = '#070b12'; g.fillRect(0, 0, W, H);
   [[W * 0.27, 'km/h', 0.15], [W * 0.73, 'rpm', 0.05]].forEach(([x, nome, v]) => {
@@ -24,28 +14,6 @@ const mostrador = (g, W, H) => {
 };
 const telinha = (g, W, H) => { const f = g.createLinearGradient(0, 0, W, H); f.addColorStop(0, '#12365f'); f.addColorStop(1, '#0a1c36'); g.fillStyle = f; g.fillRect(0, 0, W, H); g.fillStyle = '#eaf3ff'; g.textAlign = 'center'; g.font = `800 ${H * 0.42}px sans-serif`; g.fillText('21:30', W / 2, H * 0.52); g.font = `600 ${H * 0.15}px sans-serif`; g.fillStyle = '#8fb8ff'; g.fillText('♪ rádio', W / 2, H * 0.8); };
 const ceu = (g, W, H) => { const f = g.createLinearGradient(0, 0, 0, H); f.addColorStop(0, '#0a1230'); f.addColorStop(0.42, '#1d2f63'); f.addColorStop(0.52, '#4a5a94'); f.addColorStop(1, '#1a2340'); g.fillStyle = f; g.fillRect(0, 0, W, H); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + rnd() * 0.7})`; const r = rnd() * 1.5 + 0.5; g.fillRect(rnd() * W, rnd() * H * 0.44, r, r); } };
-
-// ---------- formas ----------
-// normais suaves nas curvas e quina viva nos ângulos fortes
-function suave(g, quina = 0.75) {
-  const p = g.attributes.position, n = p.count, faces = [], por = new Map(), a = V(), b = V(), c = V();
-  for (let i = 0; i < n; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2); faces.push(b.clone().sub(a).cross(c.clone().sub(a))); for (let k = 0; k < 3; k++) { const ch = [p.getX(i + k), p.getY(i + k), p.getZ(i + k)].map(v => Math.round(v * 2e4)).join(); por.has(ch) ? por.get(ch).push(i / 3) : por.set(ch, [i / 3]); } }
-  const un = faces.map(f => f.clone().normalize()), saida = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { const f = i / 3 | 0, ch = [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 2e4)).join(), t = V(); por.get(ch).forEach(j => { if (un[j].dot(un[f]) > quina) t.add(faces[j]); }); t.normalize(); saida.set([t.x, t.y, t.z], i * 3); }
-  g.setAttribute('normal', new T.BufferAttribute(saida, 3)); return g;
-}
-function arredondada(w, h, p, r) { // caixa com cantos macios, centrada
-  const b = Math.min(r, p / 2 - 0.001), W = w / 2 - b, H = h / 2 - b, q = Math.min(r, W, H), s = new T.Shape();
-  s.moveTo(-W + q, -H); s.lineTo(W - q, -H); s.quadraticCurveTo(W, -H, W, -H + q); s.lineTo(W, H - q); s.quadraticCurveTo(W, H, W - q, H); s.lineTo(-W + q, H); s.quadraticCurveTo(-W, H, -W, H - q); s.lineTo(-W, -H + q); s.quadraticCurveTo(-W, -H, -W + q, -H);
-  const g = new T.ExtrudeGeometry(s, { depth: p - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 5, curveSegments: 6 });
-  g.translate(0, 0, -(p / 2 - b)); return suave(g);
-}
-const perfil = (pts, espessura, furos = [], chanfro = 0.008) => { // desenho lateral (z,y) com espessura em x
-  const s = new T.Shape(pts.map(p => new T.Vector2(...p))); furos.forEach(f => s.holes.push(new T.Path(f.map(p => new T.Vector2(...p)))));
-  const g = new T.ExtrudeGeometry(s, { depth: espessura, bevelEnabled: chanfro > 0, bevelSize: chanfro, bevelThickness: chanfro, bevelSegments: 2 });
-  g.rotateY(-Math.PI / 2); g.translate(espessura / 2, 0, 0); return suave(g, 0.85); // z do desenho vira z do mundo
-};
-const tubo = (pts, r, fechado = false, n = 40) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => V(...p)), fechado), n, r, 10, fechado);
 
 export function criarCarro3D(canvas) {
   const render = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
