@@ -194,9 +194,9 @@ export function ondaViva(x, y, W, amostras, linhas, passos = 14) {
   });
   return c;
 }
-const maoCena = (x, y) => `<g class="mao-fantasma" style="--x:${x}px;--y:${y}px"><circle r="26" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g>`;
+export const maoCena = (x, y) => `<g class="mao-fantasma" style="--x:${x}px;--y:${y}px"><circle r="26" class="mao-anel"/><path d="M0,0 l24,58 l9,-24 l24,-6 z" class="mao-ponta"/></g>`;
 // parte da cena que o aluno pode pressionar: op.toca[k] traz a classe e o nome que o jogo escuta
-const tocavel = (op, k, x, y, w, h, corpo) => { const t = op.toca && op.toca[k], g = op.guia === k; return `<g ${t || ''}>${g ? `<rect class="vdica" x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="none" stroke="#ff8a00" stroke-width="6" stroke-dasharray="14 8"/>` : ''}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>${corpo}</g>`; };
+export const tocavel = (op, k, x, y, w, h, corpo) => { const t = op.toca && op.toca[k], g = op.guia === k; return `<g ${t || ''}>${g ? `<rect class="vdica" x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="none" stroke="#ff8a00" stroke-width="6" stroke-dasharray="14 8"/>` : ''}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>${corpo}</g>`; };
 
 // quem dança: braço levantado = 1, abaixado = 0, null = escondido
 const dancarino = (x, y, rosto, cor, v, s = 1) => { const c = v ? COR.um : COR.zero; return `<g transform="translate(${x},${y}) scale(${s})"><path d="M-14,96 V138 M14,96 V138" stroke="#3d4754" stroke-width="15" stroke-linecap="round"/><path d="M-28,44 q28,-16 56,0 l8,60 h-72z" fill="${cor}"/><path d="M-28,52 L-46,88" stroke="${cor}" stroke-width="15" stroke-linecap="round"/>${v === null ? '' : `<path d="${v ? 'M28,52 L58,8 V-34' : 'M28,52 L48,90'}" fill="none" stroke="${cor}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${v ? 58 : 50}" cy="${v ? -44 : 98}" r="17" fill="${c}" stroke="#fff" stroke-width="3"/>${tx(v ? 58 : 50, v ? -37 : 105, v, 20, '#fff')}`}${rosto}</g>`; };
@@ -317,7 +317,7 @@ export function cenaLetreiro(_, sai, op = {}) {
 
 // ---------- catraca do show: cada pessoa que passa é um pulso e soma 1 ----------
 // op.q: os 4 bits; op.bate: alguém está passando; op.zera: mostra o botão ZERAR; op.onda: história das 4 luzes
-const pessoa = (x, y, cor, pele, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M-10,44 V72 M10,44 V72" stroke="#3d4754" stroke-width="11" stroke-linecap="round"/><path d="M-20,8 q20,-12 40,0 l5,42 h-50z" fill="${cor}"/><circle cy="-14" r="20" fill="${pele}"/><path d="M-20,-16 q0,-20 20,-20 q20,0 20,20 q-20,-10 -40,0z" fill="#3b2418"/><circle cx="3" cy="-11" r="2.6" fill="#263445"/><circle cx="13" cy="-11" r="2.6" fill="#263445"/><path d="M3,-3 q6,5 11,0" stroke="#263445" stroke-width="2.4" fill="none"/></g>`;
+export const pessoa = (x, y, cor, pele, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M-10,44 V72 M10,44 V72" stroke="#3d4754" stroke-width="11" stroke-linecap="round"/><path d="M-20,8 q20,-12 40,0 l5,42 h-50z" fill="${cor}"/><circle cy="-14" r="20" fill="${pele}"/><path d="M-20,-16 q0,-20 20,-20 q20,0 20,20 q-20,-10 -40,0z" fill="#3b2418"/><circle cx="3" cy="-11" r="2.6" fill="#263445"/><circle cx="13" cy="-11" r="2.6" fill="#263445"/><path d="M3,-3 q6,5 11,0" stroke="#263445" stroke-width="2.4" fill="none"/></g>`;
 const CORES_P = ['#e07b39', '#0097a7', '#8b4fd8', '#1fa463', '#2f80ed', '#e2467f'], PELES = ['#f6c9a0', '#a9714b', '#d9a066', '#7d4f30'];
 export function cenaCatraca(_, sai, op = {}) {
   const x0 = op.larga ? -140 : 0, W = op.larga ? 940 : 640, q = [...op.q].map(Number), n = q.reduce((t, b) => t * 2 + b, 0), onda = op.onda, base = onda ? 218 : 300, esc = sai === null, k0 = op.passou ?? n, py = base - 74;
