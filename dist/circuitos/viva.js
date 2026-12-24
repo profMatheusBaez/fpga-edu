@@ -7,6 +7,7 @@
 //   'linha'     → uma linha por vez: a cena mostra a linha, o aluno diz o que sai
 import { COR, ZONA } from './arte.js';
 import { cenaCaminho, cenaGuarda, cenaCuidado, cenaChip, cenaMemorias, cenaControle } from './cenas-placa.js';
+import { cenaGincana, cenaJornada } from './cenas-gincana.js';
 import { cenaZap } from './cenas-codigo.js';
 import { cenaQuarto, cenaPorta, cenaRua, cenaBau } from './cenas-estados.js';
 import { cenaCasa, cenaCantina, cenaCofre, cenaCofre4, cenaPlacar, cenaTv, cenaElevador, cenaMicro, cenaDanca, cenaRitmo, cenaOnibus, cenaFoto, cenaGavetas, cenaLetreiro, cenaCatraca, cenaDivisor } from './cenas.js';
@@ -117,7 +118,7 @@ export function cenaAlarme(ents, sai, op = {}) {
   return c;
 }
 
-const CENA = { cinema: cenaCinema, alarme: cenaAlarme, casa: cenaCasa, cantina: cenaCantina, cofre: cenaCofre, cofre4: cenaCofre4, placar: cenaPlacar, tv: cenaTv, elevador: cenaElevador, micro: cenaMicro, danca: cenaDanca, ritmo: cenaRitmo, onibus: cenaOnibus, foto: cenaFoto, gavetas: cenaGavetas, letreiro: cenaLetreiro, catraca: cenaCatraca, divisor: cenaDivisor, quarto: cenaQuarto, porta: cenaPorta, rua: cenaRua, bau: cenaBau, caminho: cenaCaminho, guarda: cenaGuarda, cuidado: cenaCuidado, chip: cenaChip, memorias: cenaMemorias, controle: cenaControle, zap: cenaZap };
+const CENA = { cinema: cenaCinema, alarme: cenaAlarme, casa: cenaCasa, cantina: cenaCantina, cofre: cenaCofre, cofre4: cenaCofre4, placar: cenaPlacar, tv: cenaTv, elevador: cenaElevador, micro: cenaMicro, danca: cenaDanca, ritmo: cenaRitmo, onibus: cenaOnibus, foto: cenaFoto, gavetas: cenaGavetas, letreiro: cenaLetreiro, catraca: cenaCatraca, divisor: cenaDivisor, quarto: cenaQuarto, porta: cenaPorta, rua: cenaRua, bau: cenaBau, caminho: cenaCaminho, guarda: cenaGuarda, cuidado: cenaCuidado, chip: cenaChip, memorias: cenaMemorias, controle: cenaControle, zap: cenaZap, gincana: cenaGincana, jornada: cenaJornada };
 export const desenhaCena = (nome, ents, sai, op) => CENA[nome](ents, sai, op);
 // só a cena, sem a faixa: acompanha circuitos, perguntas e montagens
 export const soCena = (nome, ents, sai, op = {}) => `<svg viewBox="0 0 640 340" class="mcenario" role="img" aria-label="cena"><defs><clipPath id="sclipe"><rect width="640" height="340" rx="24"/></clipPath></defs><g clip-path="url(#sclipe)">${CENA[nome](ents, sai, op)}</g></svg>`;
