@@ -304,3 +304,5 @@ body.micro{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-
 .comcena.solta:has(+.mleg)>.pcena{width:min(92vw,calc((100vh - 440px)*1.88))}@media (max-width:760px){.comcena.solta:has(+.mleg)>.pcena{width:100%}}
 @media (max-width:760px){.pmini>svg.msegfig[viewBox]:not(.dupla){width:auto;height:24vh;max-width:70vw}}
 @media (min-width:761px) and (max-height:800px){.pmini:has(+.pops .popfig)>svg.mcirc{height:36vh;width:calc(36vh*2.25)}}
+@media (max-width:760px){.comcena>.mcirc.mmaq.empe{max-height:39.5vh}}
+@media (min-width:761px) and (max-height:800px){.pmini:not(.comcena *)>svg.mmaq{height:40vh;width:80vh}}

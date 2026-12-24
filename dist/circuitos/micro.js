@@ -368,7 +368,7 @@ function setaEstados(a, b, rot, ativa, curva) {
   const cx = (x1 + x2) / 2 + nx, cy = (y1 + y2) / 2 + ny, cor = ativa ? COR.um : '#52749b';
   const ang = Math.atan2(y2 - cy, x2 - cx), ax = x2 + Math.cos(ang) * 4, ay = y2 + Math.sin(ang) * 4;
   const ponta = `M${ax},${ay} L${ax - 16 * Math.cos(ang - 0.45)},${ay - 16 * Math.sin(ang - 0.45)} L${ax - 16 * Math.cos(ang + 0.45)},${ay - 16 * Math.sin(ang + 0.45)}Z`;
-  const w = rot.length * 9 + 20, lx = (x1 + x2) / 4 + cx / 2 + nx * 0.7 * Math.abs(uy), ly = (y1 + y2) / 4 + cy / 2;
+  const w = rot.length * 9 + 20, lx = (x1 + x2) / 4 + cx / 2 + nx * 0.7 * Math.abs(uy), ly = (y1 + y2) / 4 + cy / 2 - (Math.abs(uy) < 0.2 && !curva && w > L - 2 * R - 40 ? 26 : 0); // texto comprido fica em cima da seta
   return `<path d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}" fill="none" stroke="${cor}" stroke-width="${ativa ? 6 : 4}"/><path d="${ponta}" fill="${cor}"/><rect x="${lx - w / 2}" y="${ly - 14}" width="${w}" height="26" rx="13" fill="#fff" stroke="${cor}" stroke-width="2"/><text x="${lx}" y="${ly + 5}" text-anchor="middle" style="font:800 15px var(--ui);fill:${ativa ? '#d97a00' : '#103765'}">${rot}</text>`;
 }
 function saidaEstado(vis, v) {
@@ -379,27 +379,41 @@ function saidaEstado(vis, v) {
   if (vis === 'cadeado') return `<g transform="translate(0,-10)"><path d="M-36,-10 V-50 A36,36 0 0 1 36,-50 ${v ? 'V-70' : 'V-10'}" fill="none" stroke="#52749b" stroke-width="14" ${v ? 'transform="translate(30,-14)"' : ''}/><rect x="-56" y="-14" width="112" height="90" rx="16" fill="${v ? '#1fa463' : '#e0475a'}"/><circle cy="24" r="10" fill="#fff"/></g><text y="104" text-anchor="middle" style="font:900 20px var(--ui);fill:#148a32">${v ? 'ABERTO!' : 'fechado'}</text>`;
   return '';
 }
+const VISTXT = { lampada: ['apagada', 'acesa'], ventilador: ['parado', 'fraco', 'forte'], semaforo: ['vermelho', 'amarelo', 'verde'], porta: ['aberta', 'fechada', 'trancada'], cadeado: ['fechado', 'aberto'] };
 function desenharMaq(t, st, op = {}) {
-  const m = t.maq, atual = st.estado, est = Object.fromEntries(m.estados.map(e => [e.id, e]));
-  const zona = (x0, x1, tipo, txt) => faixaZona(x0, x1, 6, 444, tipo, txt);
-  let c = zona(8, 210, 'entrada', 'ENTRADA') + zona(220, m.visual ? 690 : 892, 'regra', 'REGRA: estados') + (m.visual ? zona(700, 892, 'saida', 'SAÍDA') : '');
-  m.entradas.forEach((e, k) => { const y = 70 + k * 74; c += `<g class="mentr${op.clicavel ? ' clicavel' : ''}" data-e="${e}" role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="28" y="${y}" width="162" height="58" rx="18" fill="${COR.teal}" stroke="#fff" stroke-width="3"/><text x="109" y="${y + 36}" text-anchor="middle" style="font:900 ${e.length > 9 ? 16 : 20}px var(--ui);fill:#fff">${e}</text></g>`; });
-  m.setas.forEach(sa => {
-    const a = est[sa.de], b = est[sa.para], ativa = st.ultSeta === sa;
-    if (sa.de === sa.para) { c += `<path d="M${a.x - 22},${a.y - 48} C${a.x - 50},${a.y - 120} ${a.x + 50},${a.y - 120} ${a.x + 22},${a.y - 48}" fill="none" stroke="${ativa ? COR.um : '#52749b'}" stroke-width="4"/><path d="M${a.x + 22},${a.y - 48} l-2,-16 l-12,10z" fill="${ativa ? COR.um : '#52749b'}"/><text x="${a.x}" y="${a.y - 112}" text-anchor="middle" style="font:800 15px var(--ui);fill:#103765">${sa.cond}</text>`; return; }
-    const volta = m.setas.some(o => o.de === sa.para && o.para === sa.de);
-    c += setaEstados(a, b, sa.cond, ativa, volta ? 56 : 0);
+  // no celular em pé: botões em cima, bolinhas no meio e a saída numa faixa embaixo
+  const pe = emPe(), m0 = t.maq, atual = st.estado, est0 = m0.estados, minY = Math.min(...est0.map(e => e.y)), maxY = Math.max(...est0.map(e => e.y));
+  const m = pe ? { ...m0, inicioDe: m0.inicioDe, estados: est0.map(e => ({ ...e, x: 126 + (e.x - 310) * 0.98, y: e.y - minY + 206 })) } : m0;
+  const yr = pe ? maxY - minY + 206 + (m.senao ? 120 : 86) : 0, L = pe ? 560 : 900, H = pe ? yr + 60 : 450, cx0 = pe ? 280 : 455;
+  const est = Object.fromEntries(m.estados.map(e => [e.id, e])), vistos = new Set([t.inicio || m.inicio, atual, ...(st.hist || [])]), some = e => t.descobre && !vistos.has(e);
+  const zona = (x0, x1, tipo, txt) => faixaZona(x0, x1, 6, 444, tipo, txt), faixa = (y0, y1, tipo, txt) => { const z = ZONA[tipo], w = txt.length * 9 + 26; return `<rect x="8" y="${y0}" width="544" height="${y1 - y0}" rx="14" fill="${z.fundo}" stroke="${z.cor}" stroke-opacity=".4" stroke-dasharray="6 5"/><rect x="14" y="${y0 + 5}" width="${w}" height="24" rx="12" fill="${z.cor}"/><text x="${14 + w / 2}" y="${y0 + 22}" text-anchor="middle" class="fzona">${txt}</text>`; };
+  let c = pe ? faixa(4, 100, 'entrada', 'ENTRADA') + faixa(104, yr, 'regra', 'REGRA') + faixa(yr + 4, H - 4, 'saida', 'SAÍDA')
+    : zona(8, 210, 'entrada', 'ENTRADA') + zona(220, m.visual ? 690 : 892, 'regra', 'REGRA: estados') + (m.visual ? zona(700, 892, 'saida', 'SAÍDA') : '');
+  const ne = m.entradas.length, le = Math.min(200, (532 - (ne - 1) * 8) / ne);
+  m.entradas.forEach((e, k) => {
+    const x = pe ? 280 + (k - (ne - 1) / 2) * (le + 8) - le / 2 : 28, y = pe ? 38 : 70 + k * 74, w = pe ? le : 162, h = pe ? 54 : 58;
+    c += `<g class="mentr${op.clicavel ? ' clicavel' : ''}" data-e="${e}" role="button" tabindex="${op.clicavel ? 0 : -1}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="${COR.teal}" stroke="#fff" stroke-width="3"/><text x="${x + w / 2}" y="${y + h / 2 + 7}" text-anchor="middle" style="font:900 ${e.length > 9 ? 16 : 20}px var(--ui);fill:#fff">${e}</text></g>`;
   });
-  m.estados.forEach(e => { const on = e.id === atual; c += `<g${on ? ' class="estado-on"' : ''}><circle cx="${e.x}" cy="${e.y}" r="52" fill="${on ? '#fff4c2' : '#fff'}" stroke="${on ? '#ff8a00' : '#8b4fd8'}" stroke-width="${on ? 7 : 4}"/><text x="${e.x}" y="${e.y + 7}" text-anchor="middle" style="font:900 ${e.nome.length > 6 ? 15 : 19}px var(--ui);fill:#103765">${e.nome}</text></g>`; });
-  { const e = est[atual], cima = e.y > 290, yy = cima ? e.y - 78 : e.y + 64; c += `<g><rect x="${e.x - 64}" y="${yy}" width="128" height="24" rx="12" fill="#ff8a00"/><text x="${e.x}" y="${yy + 17}" text-anchor="middle" style="font:900 14px var(--ui);fill:#fff">você está aqui</text></g>`; }
-  if (m.inicio) { const e = est[m.inicio], lado = m.inicioDe || 'esq';
-    if (lado === 'esq') c += `<path d="M${e.x - 104},${e.y} H${e.x - 58}" stroke="#103765" stroke-width="4"/><path d="M${e.x - 56},${e.y} l-14,-8 v16z" fill="#103765"/><text x="${e.x - 104}" y="${e.y - 12}" style="font:800 14px var(--ui);fill:#52749b">começo</text>`;
-    else { const d = lado === 'cima' ? -1 : 1; c += `<path d="M${e.x},${e.y + d * 100} V${e.y + d * 58}" stroke="#103765" stroke-width="4"/><path d="M${e.x},${e.y + d * 56} l-8,${d * 14} h16z" fill="#103765"/><text x="${e.x + 10}" y="${e.y + d * 92}" style="font:800 14px var(--ui);fill:#52749b">começo</text>`; } }
-  if (m.senao) c += `<text x="455" y="430" text-anchor="middle" style="font:800 16px var(--ui);fill:#8b4fd8">tecla errada → volta para ${est[m.senao].nome}</text>`;
-  if (st.nada) c += `<rect x="290" y="38" width="330" height="30" rx="15" fill="#fff" stroke="#e0475a" stroke-width="2"/><text x="455" y="59" text-anchor="middle" style="font:900 16px var(--ui);fill:#e0475a">${st.falta ? `faltam ${st.falta} "${st.nada}"` : `sem seta para "${st.nada}": nada mudou`}</text>`;
-  if (m.visual) c += `<g transform="translate(796,240)">${saidaEstado(m.visual, est[atual].saida)}</g>`;
-  if (op.mao) c += op.mao;
-  return `<svg viewBox="0 0 900 450" class="mcirc mmaq" role="img" aria-label="Máquina de estados">${c}</svg>`;
+  m.setas.forEach(sa => {
+    const a = est[sa.de], b = est[sa.para], ativa = st.ultSeta && st.ultSeta.de === sa.de && st.ultSeta.para === sa.para;
+    if (some(sa.de)) return;
+    c += setaEstados(a, b, sa.cond, ativa, m.setas.some(o => o.de === sa.para && o.para === sa.de) ? 56 : 0);
+  });
+  // cada bolinha leva o desenho do momento dela; as que o aluno ainda não viu ficam com "?"
+  m.estados.forEach(e => {
+    if (some(e.id)) { c += `<circle cx="${e.x}" cy="${e.y}" r="52" fill="#fff" fill-opacity=".7" stroke="#b79ae0" stroke-width="4" stroke-dasharray="9 8"/><text x="${e.x}" y="${e.y + 16}" text-anchor="middle" style="font:900 44px var(--ui);fill:#b79ae0">?</text>`; return; }
+    const on = e.id === atual, mini = m.visual && m.visual !== 'cadeado', art = mini ? saidaEstado(m.visual, e.saida).replace(/<text[^>]*>[^<]*<\/text>/g, '') : '';
+    c += `<g${on ? ' class="estado-on"' : ''}><circle cx="${e.x}" cy="${e.y}" r="52" fill="${on ? '#fff4c2' : '#fff'}" stroke="${on ? '#ff8a00' : '#8b4fd8'}" stroke-width="${on ? 7 : 4}"/>${mini ? `<g transform="translate(${e.x},${e.y - 13}) scale(.27)">${art}</g>` : ''}<text x="${e.x}" y="${e.y + (mini ? 32 : 7)}" text-anchor="middle" style="font:900 ${mini ? (e.nome.length > 7 ? 13 : 15) : e.nome.length > 6 ? 15 : 19}px var(--ui);fill:#103765">${e.nome}</text></g>`;
+  });
+  { const e = est[atual], cima = est0.find(x => x.id === atual).y < 230 && !(m0.visual === 'porta' && atual === 'A'), yy = cima ? e.y - 82 : e.y + 59; c += `<g><rect x="${e.x - 71}" y="${yy}" width="142" height="26" rx="13" fill="#ff8a00"/><text x="${e.x}" y="${yy + 19}" text-anchor="middle" style="font:900 16px var(--ui);fill:#fff">você está aqui</text></g>`; }
+  if (m.inicio && !t.descobre && !(m.inicioDe === 'cima' && atual === m.inicio)) { const e = est[m.inicio];
+    if (m.inicioDe !== 'cima') { const l = pe ? 78 : 104; c += `<path d="M${e.x - l},${e.y} H${e.x - 58}" stroke="#103765" stroke-width="4"/><path d="M${e.x - 56},${e.y} l-14,-8 v16z" fill="#103765"/><text x="${e.x - l - (pe ? 34 : 0)}" y="${e.y - 14}" style="font:800 14px var(--ui);fill:#52749b">começo</text>`; }
+    else { const l = pe ? 76 : 100; c += `<path d="M${e.x},${e.y - l} V${e.y - 58}" stroke="#103765" stroke-width="4"/><path d="M${e.x},${e.y - 56} l-8,-14 h16z" fill="#103765"/><text x="${e.x + 10}" y="${e.y - l + 8}" style="font:800 16px var(--ui);fill:#52749b">começo</text>`; } }
+  if (m.senao) c += `<text x="${cx0}" y="${pe ? yr - 12 : 430}" text-anchor="middle" style="font:800 ${pe ? 18 : 16}px var(--ui);fill:#8b4fd8">tecla errada volta para o ${est[m.senao].nome}</text>`;
+  if (st.nada) c += `<rect x="${cx0 - 175}" y="${pe ? 106 : 38}" width="350" height="30" rx="15" fill="#fff" stroke="#e0475a" stroke-width="2"/><text x="${cx0}" y="${pe ? 127 : 59}" text-anchor="middle" style="font:900 16px var(--ui);fill:#e0475a">${st.falta ? (st.falta === 1 ? `falta 1 "${st.nada}"` : `faltam ${st.falta} "${st.nada}"`) : `sem seta "${st.nada}": nada mudou`}</text>`;
+  if (m.visual) c += pe ? `<text x="300" y="${yr + 40}" text-anchor="middle" style="font:900 26px var(--ui);fill:#148a32">${VISTXT[m.visual][est[atual].saida]}</text>` : `<g transform="translate(796,240)">${saidaEstado(m.visual, est[atual].saida)}</g>`;
+  if (op.mao) { const k = m.entradas.indexOf(op.mao); c += pe ? maoEm(280 + (k - (ne - 1) / 2) * (le + 8) + 10, 66) : maoEm(110, 100 + k * 74); }
+  return `<svg viewBox="0 0 ${L} ${H}" class="mcirc mmaq${pe ? ' empe' : ''}" role="img" aria-label="Máquina de estados">${c}</svg>`;
 }
 function acaoMaq(e) {
   const t = estado.t, st = estado.maq; if (!st || estado.resp || estado.bloqueio) return;
@@ -1308,6 +1322,16 @@ const historia = k => Array.from({ length: k + 1 }, (_, v) => ({ b0: v & 1, b1: 
 abre('catracaOndas', 'catraca', [], 1, { selo: 'esq', q: '1111', onda: historia(15) });
 abre('divisorCaminho', 'divisor', [], 1, { selo: 'esq' });
 abre('cronometro', 'micro', [], 1, { selo: 'esq', digito: desenharSeg(new Set(SEG[9])) });
+// ---------- aberturas do módulo 12
+abre('quartoParado', 'quarto', [], 1, { selo: 'esq', e: 'P' });
+abre('quartoFraco', 'quarto', [], 1, { selo: 'esq', e: 'FR' });
+abre('quartoForte', 'quarto', [], 1, { selo: 'esq', e: 'FO' });
+abre('portaFechada', 'porta', [], 1, { selo: 'esq', e: 'F' });
+abre('ruaVerde', 'rua', [], 1, { selo: 'esq', e: 'V' });
+abre('ruaVermelho', 'rua', [], 1, { selo: 'esq', e: 'VM' });
+abre('ruaBotao', 'rua', [], 1, { selo: 'esq', e: 'V', pede: true });
+abre('bauFechado', 'bau', [], 1, { selo: 'esq', e: 'I' });
+abre('bauAberto', 'bau', [], 1, { selo: 'esq', e: 'AB' });
 CAMADA.caixaPecas = () => CENAS.pecasNotOr().replace(/^<svg[^>]*>|<\/svg>$/g, '');
 
 // ---------- cenas do módulo 6 (simplificar) ----------
@@ -1594,9 +1618,9 @@ function render() {
     const cheia = linhas.every((_, r) => (t.dadas && t.dadas.includes(r)) || estado.tab[r] !== null);
     rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque no ? para trocar entre 0 e 1' : 'Clique no ? para trocar entre 0 e 1'}</span>` + botaoP('VERIFICAR', cheia ? '' : 'cinza', !cheia));
   } else if (t.tipo === 'maq') {
-    const mao = t.mao && estado.mexeu === 0 ? maoEm(110, 100 + t.maq.entradas.indexOf(t.mao) * 74) : '';
-    corpo = instr(t.instr) + `<div class="ppalco">${desenharMaq(t, estado.maq, { clicavel: !estado.resp && !estado.bloqueio, mao })}</div>`;
-    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque nos botões da ENTRADA' : 'Clique nos botões da ENTRADA'}</span>`);
+    const mao = t.mao && estado.mexeu === 0 ? t.mao : '';
+    corpo = instr(t.instr) + `<div class="ppalco">${t.soCena ? '' : desenharMaq(t, estado.maq, { clicavel: !estado.resp && !estado.bloqueio, mao })}</div>`;
+    rod = estado.resp ? '' : rodape(`<span class="pdica">${toqueTela ? 'Toque' : 'Clique'} ${t.soCena ? t.ondeClicar || 'na cena' : t.maq.entradas.length > 1 ? 'nos botões da ENTRADA' : 'no botão da ENTRADA'}</span>`);
   } else if (t.tipo === 'reg') {
     const st = estado.reg, x0 = t.n > 1 ? 450 - (t.n - 1) * 75 + 60 : 470;
     const mao = t.mao ? (typeof t.mao === 'function' ? t.mao(st) : estado.mexeu === 0 ? t.mao : '') : '';
@@ -1642,6 +1666,11 @@ const tocaCena = t => {
   if (estado.resp) return null;
   if (t.tipo === 'memo') return { dado: 'class="memo-dado clicavel" role="button" tabindex="0" aria-label="braço da professora"', pulso: 'class="memo-pulso clicavel" role="button" tabindex="0" aria-label="tambor"' };
   if (t.tipo === 'reg') { const c = (cls, i, nome) => `class="${cls} clicavel" data-i="${i}" role="button" tabindex="0" aria-label="${nome}"`; return { dado: c('rd', 0, 'cachorro'), pulso: c('rpulso', 0, 'pulso'), zera: c('rreset', 0, 'zerar'), ent: c('rent', 0, 'luz que entra'), carga: c('rload', 0, 'cadeado'), d0: c('rd', 0, 'bolinha que vale 8'), d1: c('rd', 1, 'bolinha que vale 4'), d2: c('rd', 2, 'bolinha que vale 2'), d3: c('rd', 3, 'bolinha que vale 1') }; }
+  if (t.tipo === 'maq') {
+    if (estado.bloqueio) return null;
+    const c = (e, nome = e) => `class="mentr clicavel" data-e="${e}" role="button" tabindex="0" aria-label="${nome}"`, onde = estado.maq.estado;
+    return { ...Object.fromEntries(t.maq.entradas.map(e => [e, c(e)])), porta: c(onde === 'A' ? 'fechar' : 'abrir', 'porta'), chave: c(onde === 'T' ? 'destrancar' : 'trancar', 'chave') };
+  }
   if (t.tipo !== 'toque') return null;
   const ch = (id, nome) => `class="no-chave clicavel" data-id="${id}" role="button" tabindex="0" aria-label="${nome}"`;
   return { dado: ch('d', 'braço da professora'), pulso: ch('clk', 'tambor'), pode: ch('en', 'pode copiar'), zera: ch('rst', 'apito'), s: ch('s', 'botão PARE'), r: ch('r', 'porta') };
@@ -1649,6 +1678,7 @@ const tocaCena = t => {
 // a mão fantasma fica na cena só quando a cena está sozinha
 const guiaCena = t => {
   if (!t.soCena || estado.resp || estado.bloqueio) return null;
+  if (t.tipo === 'maq') return t.mao && estado.mexeu === 0 ? { abrir: 'porta', fechar: 'porta', trancar: 'chave', destrancar: 'chave' }[t.mao] || t.mao : null;
   if (t.tipo === 'memo') { const et = t.etapas[estado.etapa] || t.etapas.at(-1); return t.semMao ? null : et.acao === 'dado' ? 'dado' : 'pulso'; }
   if (t.tipo === 'reg') { const id = typeof t.mao === 'function' ? t.mao(estado.reg) : estado.mexeu === 0 ? t.mao : null; return id ? { p: 'pulso', e: 'ent', l: 'carga', r: 'zera' }[id] || (t.n === 1 ? 'dado' : id) : null; }
   const id = typeof t.mao === 'function' ? t.mao(estado) : t.mao && (estado.mexeu === 0 || estado.dica) ? t.mao : null;
