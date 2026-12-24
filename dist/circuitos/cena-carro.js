@@ -1,4 +1,5 @@
-// Cena "a luz de dentro do carro" (porta OR): rua à noite, portas que giram na dobradiça e energia indo até a luz.
+// Cena "a luz de dentro do carro" (porta OR). A versão principal é o interior em 3D (carro3d.js).
+// Aqui ficam a moldura do 3D, os ícones do passo do zoom e a versão desenhada, que só aparece em aparelho sem 3D: rua à noite, portas que giram na dobradiça e energia indo até a luz.
 // O desenho sai de cenaCarro(); ligarCarro() dá vida: demonstra sozinha até o aluno tocar numa porta, depois é ele quem abre e fecha.
 import { COR } from './arte.js';
 
@@ -141,3 +142,14 @@ export function ligarCarro(raiz, tocar) {
 // ícones do passo do zoom: a mesma porta e a mesma luz, agora como entrada e saída da regra
 export const iconePorta = v => `<g transform="scale(.8)">${v ? '<path d="M-6,-40 H34 V40 H-6Z" fill="#ffe9a8" stroke="#1a4fa3" stroke-width="3"/><path d="M34,-40 V40 L4,52 V-34Z" fill="#2f80ed" stroke="#1a4fa3" stroke-width="3" stroke-linejoin="round"/><path d="M29,-32 V-4 L9,0 V-26Z" fill="#cfe6ff"/><rect x="9" y="8" width="9" height="5" rx="2" fill="#fff"/>' : '<path d="M-34,40 V-6 L-10,-40 H34 V40Z" fill="#2f80ed" stroke="#1a4fa3" stroke-width="3" stroke-linejoin="round"/><path d="M-24,-6 L-5,-32 H26 V-6Z" fill="#6f93c4"/><rect x="-26" y="6" width="17" height="6" rx="3" fill="#fff"/>'}</g>`;
 export const iconeLuz = v => `${v ? '<circle r="62" fill="#ffd83d" opacity=".3"/><path d="M0,0 L-58,72 H58Z" fill="#ffe680" opacity=".6"/>' : ''}<rect x="-42" y="-20" width="84" height="18" rx="9" fill="#eef3f8" stroke="#8a96a3" stroke-width="3"/><path d="M-31,-2 h62 q-4,26 -31,26 q-27,0 -31,-26z" fill="${v ? '#ffd83d' : '#c9d3de'}" stroke="${v ? '#d9a400' : '#8a96a3'}" stroke-width="3"/>`;
+
+// ---------- moldura do interior em 3D ----------
+const MAO_PELE = 'M-9,2 q0,-10 9,-10 q9,0 9,10 V34 q3,-6 11,-5 q8,1 8,9 q3,-4 10,-3 q7,2 7,9 q4,-3 9,0 q6,3 5,11 V70 q0,24 -24,28 H12 q-14,0 -22,-13 L-28,58 q-5,-9 2,-13 q7,-4 13,3 L-9,53Z';
+export function moldura3D(legenda, i, n, cls = '') {
+  const bt = (nome, rot) => `<button type="button" class="c3bit" data-porta="${nome}" aria-pressed="false"><span class="c3n"><b class="cse-${nome}0" style="background:${COR.zero}">0</b><b class="cse-${nome}1" style="background:${COR.um}">1</b></span><span class="c3r">${rot}<small><i class="cse-${nome}0">fechada</i><i class="cse-${nome}1">aberta</i></small></span></button>`;
+  const fio3 = nome => `<span class="c3fio"><i class="cse-${nome}1"></i></span>`;
+  return `<div class="c3d"><div class="c3tela"><div class="c3cena zcena ${cls}"><canvas role="img" aria-label="Interior de um carro à noite, com a porta da frente, a porta de trás e a luz do teto"></canvas>
+<svg class="c3mao" viewBox="-40 -20 110 124" aria-hidden="true"><circle r="17" class="cmao-anel"/><path class="cmao-pele" d="${MAO_PELE}"/></svg></div>
+<div class="c3placar">${bt('tras', 'porta de trás')}${fio3('tras')}<div class="c3bit"><span class="c3n"><b class="cse-luz0" style="background:${COR.zero}">0</b><b class="cse-luz1" style="background:${COR.um}">1</b></span><span class="c3r">luz<small><i class="cse-luz0">apagada</i><i class="cse-luz1">acesa</i></small></span></div>${fio3('frente')}${bt('frente', 'porta da frente')}</div>
+${n > 1 ? `<span class="c3passo">passo ${i + 1} de ${n}</span>` : ''}</div><p class="c3leg">${legenda}</p></div>`;
+}

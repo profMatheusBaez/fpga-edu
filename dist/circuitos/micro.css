@@ -354,3 +354,17 @@ body.micro{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-
 .cmao{pointer-events:none;transition:transform .65s cubic-bezier(.4,0,.2,1),opacity .3s}.cmao-anel{fill:none;stroke:#ffcc13;stroke-width:6;opacity:0}.cmao.aperta .cmao-anel{animation:cmao .5s ease-out}@keyframes cmao{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
 @media (prefers-reduced-motion:reduce){.crabo,.cpisca,.cestrela,.cenergia,.ab-luz .crabo{animation:none}}
 .cmao-pele{fill:#ffe1c4;stroke:#103765;stroke-width:3.5;stroke-linejoin:round;opacity:.92}
+/* interior do carro em 3D (carro3d.js) */
+.c3d{width:min(100%,1500px,calc(62vh*1.96));display:flex;flex-direction:column;gap:12px}
+.c3tela{position:relative;aspect-ratio:900/400;border-radius:26px;overflow:hidden;background:#0d1530;border:3px solid #d6e2ee}
+.c3cena{position:absolute;inset:0;transform-origin:49% 8%;transform-box:border-box}.c3cena canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s;touch-action:manipulation}.pronta canvas{opacity:1}
+.c3mao{position:absolute;width:9%;margin:-1.6% 0 0 -3.3%;opacity:0;pointer-events:none;overflow:visible;transition:left .65s ease,top .65s ease,opacity .3s}.c3mao.aperta .cmao-anel{animation:cmao .5s ease-out}
+.c3placar{position:absolute;left:50%;bottom:3.2%;transform:translateX(-50%);display:flex;align-items:center;padding:8px 16px;border-radius:20px;background:#0c1734e0;white-space:nowrap}
+.c3bit{display:flex;align-items:center;gap:10px;border:0;background:none;padding:2px;color:#fff;font:800 clamp(14px,1.05vw,20px)/1.15 var(--ui);text-align:left}button.c3bit{cursor:pointer;border-radius:12px}button.c3bit:hover,button.c3bit:active,button.c3bit:focus{background:none;box-shadow:none;transform:none;color:#fff}button.c3bit:hover .c3n,button.c3bit:focus-visible .c3n{outline:4px solid #ffcc13}button.c3bit:focus-visible{outline:none}
+.c3n{position:relative;width:clamp(36px,2.6vw,50px);aspect-ratio:1;flex:none;border-radius:12px}.c3n b{position:absolute;inset:0;display:grid;place-items:center;border:3px solid #fff;border-radius:12px;font:900 clamp(20px,1.6vw,30px)/1 var(--ui)}
+.c3r small{display:grid;font-size:.92em}.c3r i{grid-area:1/1;font-style:normal;color:#b9c9ec}.c3r i[class$="1"]{color:#ffcf70}
+.c3fio{width:clamp(18px,2.6vw,54px);height:7px;margin:0 12px;border-radius:4px;background:#4f6596;overflow:hidden}.c3fio i{display:block;height:100%;background:repeating-linear-gradient(90deg,#ff8a00 0 9px,#fff3b0 9px 14px);background-size:14px 100%;animation:c3fio .5s linear infinite}div.c3bit+.c3fio i{animation-direction:reverse}@keyframes c3fio{to{background-position:14px 0}}
+.c3passo{position:absolute;right:1.6%;top:4%;padding:6px 14px;border-radius:17px;background:#e8f1ff;color:#2f80ed;font:800 clamp(13px,.95vw,18px)/1.3 var(--ui)}
+.c3leg{margin:0;padding:12px 18px;border-radius:14px;background:#103765;color:#fff;text-align:center;font:800 clamp(19px,1.75vw,34px)/1.3 var(--ui)}
+@media (max-width:760px){.c3d{width:100%}.c3tela{aspect-ratio:1/1.08}.c3placar{left:8px;right:8px;transform:none;justify-content:space-between;padding:8px;align-items:flex-start}.c3bit{flex-direction:column;gap:4px;text-align:center;font-size:14px}.c3fio{flex:1;margin:16px 4px 0;height:6px}.c3mao{width:17%;margin:-3% 0 0 -6%}.c3leg{font-size:20px}}
+@media (prefers-reduced-motion:reduce){.c3fio i{animation:none}}
