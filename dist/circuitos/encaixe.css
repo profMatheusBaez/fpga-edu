@@ -1,0 +1,36 @@
+/* Encaixe (encaixe.js): a tela ocupa a janela inteira e cada tipo de exercício cresce até o limite.
+   As medidas em px daqui são de referência: o encaixe multiplica tudo pela escala que cabe. */
+.pjogo.encaixa{height:100vh;height:100dvh;min-height:440px}
+.encaixa .ptopo{padding-top:clamp(10px,2.2vh,28px)}.encaixa .ptopo,.encaixa .pfase,.encaixa .pinstr,.encaixa .prod{padding-left:clamp(14px,3.2vw,64px);padding-right:clamp(14px,3.2vw,64px)}
+.encaixa .pfase{padding-top:clamp(6px,1.4vh,16px)}.encaixa .pinstr{margin-top:2px;text-wrap:balance}.encaixa .pinstr:has(.nbar){line-height:1.42}.encaixa .c3leg{font-size:clamp(18px,min(1.75vw,3.3vh),34px)}
+.encaixa .ppalco{position:relative;flex:1 1 0;min-height:0;padding:clamp(8px,1.8vh,20px) clamp(14px,3.2vw,64px);box-sizing:border-box}
+.encaixa .mleg{flex:0 0 auto;margin-bottom:8px}
+.encaixa .prod{box-sizing:border-box;flex:0 0 auto;min-height:0;height:clamp(88px,14vh,150px);padding-top:6px;padding-bottom:8px;flex-wrap:nowrap}
+.encaixa .pdica{font-size:clamp(17px,1.35vw,26px)}.encaixa .pbt{white-space:nowrap;flex:none}
+.encaixa .pmsg{min-width:0}.encaixa .pmsg b{font-size:calc(clamp(24px,2vw,38px)*var(--m,1))}.encaixa .pmsg span:not(.pselo){font-size:calc(clamp(19px,1.6vw,31px)*var(--m,1));line-height:1.2}
+/* respostas */
+.encaixa .medindo,.encaixa .medindo *{white-space:nowrap}.encaixa .medindo{display:flex;width:max-content;position:absolute;flex-wrap:nowrap}.encaixa .medindo>*{flex:none}
+.encaixa .estreito{white-space:normal!important;width:min-content;display:block}
+.encaixa .pop,.encaixa .pop.sn,.encaixa .pop.pcolbt,.encaixa .vbt,.encaixa .tdbt,.encaixa .cpal,.encaixa .fbt,.encaixa .pcop{box-sizing:border-box;min-width:0;min-height:0;width:auto;height:auto;font-size:var(--f);line-height:1.2;padding:var(--p,10px);border-radius:min(28px,calc(var(--p,10px)*1.6));display:flex;align-items:center;justify-content:center}
+.encaixa .pop{gap:8px}.encaixa .pop b{text-align:center}.encaixa .pop .expr{font-size:1em}
+.encaixa .pop .bmini{width:1.45em;height:1.45em;font-size:1em;border-radius:.3em}.encaixa .vbt{gap:.4em}.encaixa .vbt .bmini{width:1.4em;height:1.4em;font-size:1em;border-radius:.3em}
+.encaixa .popfig{display:block;line-height:0}
+.encaixa .pcolbt{gap:.1em}.encaixa .pcolbt span{font-size:1em;gap:.3em;white-space:nowrap}.encaixa .pcolbt i,.encaixa .pcolbt i.bd{width:1.4em;min-width:1.4em;height:1.4em;font-size:.9em;border-radius:.28em}.encaixa .pcolbt .pcvai i{border-radius:50%}
+.encaixa .cpal.limpa{grid-column:1/-1;justify-self:center;align-self:start;height:56%;padding:0 1.2em;font-size:calc(var(--f)*.55)}
+/* blocos, na medida de referência */
+.encaixa .ptab{border-spacing:14px 10px;font-size:30px}.encaixa .ptab th{font-size:26px}.encaixa .ptab .bmini{width:74px;height:74px;font-size:42px;border-radius:16px}.encaixa .ptab .tcel{width:96px;height:80px;font-size:40px}.encaixa .ptab .tcel .bmini{width:64px;height:64px;font-size:36px}
+.encaixa .vtab{flex-direction:column;gap:5px;padding:12px 16px}.encaixa .vl{flex-direction:row;gap:14px;padding:3px 8px;border-width:3px}.encaixa .vl .bmini{width:62px;height:46px;font-size:28px;border-radius:10px}.encaixa .vcab span{width:62px;height:auto;line-height:1.2;font-size:19px}.encaixa .vsai{margin:0 0 0 18px;width:78px!important}
+.encaixa .pcbalao{width:370px;box-sizing:border-box;padding:34px 18px 20px;gap:8px;font-size:25px;min-height:170px;justify-content:center}.encaixa .pcbalao .pcbtag{font-size:19px;top:-17px}
+.encaixa .tdfrase{flex-wrap:nowrap;gap:14px}.encaixa .tdpeca{padding:14px 18px;gap:10px;min-width:80px}.encaixa .tdpeca span{font-size:30px;white-space:nowrap}.encaixa .tdpeca b{min-width:64px;height:64px;font-size:40px}
+.encaixa .pqm{min-width:260px;padding:14px 20px;gap:12px;grid-auto-flow:row}.encaixa .pqm h3{display:block;font-size:20px}.encaixa .qm{grid-template-columns:30px auto;gap:4px 10px}.encaixa .qm>b{font-size:32px}.encaixa .qmv{gap:6px;min-height:36px}.encaixa .qmv i{width:36px;height:36px;font-size:21px;border-radius:9px}.encaixa .qm strong{font-size:21px;min-height:26px}
+.encaixa .pcod{box-sizing:border-box;min-width:0;padding:16px 22px 18px}.encaixa .pcodl,.encaixa .pcartao .pcodfig .pcodl{font-size:27px;line-height:1.42}.encaixa .pcodtit{display:block;font-size:19px;margin:0 0 8px 4px}.encaixa .pcodl .cl{grid-template-columns:118px auto auto;padding:3px 10px 3px 0}.encaixa .cztag{font-size:15px;padding:3px 9px;margin-left:8px}
+.encaixa .pcod.semz .cl{grid-template-columns:auto auto;padding-left:10px}.encaixa .pcodl .cl .cnota{font-size:17px;white-space:nowrap}
+.encaixa .pcodleg{display:none}.encaixa .pcodnota{box-sizing:border-box;min-width:0;min-height:0;width:auto;padding:.3em .7em;line-height:1.27;display:grid;place-items:center}
+/* texto que cresce junto */
+.encaixa .phist p{font-size:.8em;line-height:1.27}.encaixa .phist b{font-size:1em;line-height:1.27}
+.encaixa .ptexto{text-align:left}.encaixa .ptexto p{font-size:1em;line-height:1.27;max-width:none;margin:.2em 0 0}.encaixa .ptexto .petq{font-size:min(.5em,26px)}
+@media (max-width:760px){
+  .pjogo.encaixa{height:auto;min-height:100vh;min-height:100dvh}.encaixa .ppalco{padding:8px 14px}.encaixa .prod{position:sticky;bottom:0;z-index:5;height:auto;min-height:92px;flex-wrap:wrap;padding-top:10px;padding-bottom:12px}
+  .encaixa .pbt{width:100%}.encaixa .pdica{font-size:16px}.encaixa .pmsg b{font-size:22px}.encaixa .pmsg span:not(.pselo){font-size:17px}
+  .encaixa .tdfrase{flex-wrap:wrap;max-width:560px}
+}
