@@ -144,7 +144,7 @@ export const iconePorta = v => `<g transform="scale(.8)">${v ? '<path d="M-6,-40
 export const iconeLuz = v => `${v ? '<circle r="62" fill="#ffd83d" opacity=".3"/><path d="M0,0 L-58,72 H58Z" fill="#ffe680" opacity=".6"/>' : ''}<rect x="-42" y="-20" width="84" height="18" rx="9" fill="#eef3f8" stroke="#8a96a3" stroke-width="3"/><path d="M-31,-2 h62 q-4,26 -31,26 q-27,0 -31,-26z" fill="${v ? '#ffd83d' : '#c9d3de'}" stroke="${v ? '#d9a400' : '#8a96a3'}" stroke-width="3"/>`;
 
 // ---------- moldura do interior em 3D ----------
-const MAO_PELE = 'M-9,2 q0,-10 9,-10 q9,0 9,10 V34 q3,-6 11,-5 q8,1 8,9 q3,-4 10,-3 q7,2 7,9 q4,-3 9,0 q6,3 5,11 V70 q0,24 -24,28 H12 q-14,0 -22,-13 L-28,58 q-5,-9 2,-13 q7,-4 13,3 L-9,53Z';
+export const MAO_PELE = 'M-9,2 q0,-10 9,-10 q9,0 9,10 V34 q3,-6 11,-5 q8,1 8,9 q3,-4 10,-3 q7,2 7,9 q4,-3 9,0 q6,3 5,11 V70 q0,24 -24,28 H12 q-14,0 -22,-13 L-28,58 q-5,-9 2,-13 q7,-4 13,3 L-9,53Z';
 export function moldura3D(legenda, i, n, cls = '') {
   const bt = (nome, rot) => `<button type="button" class="c3bit" data-porta="${nome}" aria-pressed="false"><span class="c3n"><b class="cse-${nome}0" style="background:${COR.zero}">0</b><b class="cse-${nome}1" style="background:${COR.um}">1</b></span><span class="c3r">${rot}<small><i class="cse-${nome}0">fechada</i><i class="cse-${nome}1">aberta</i></small></span></button>`;
   const fio3 = nome => `<span class="c3fio"><i class="cse-${nome}1"></i></span>`;

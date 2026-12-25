@@ -7,30 +7,30 @@ const L = (rotulo = '') => ({ id: 'l', tipo: 'luz', x: 750, y: 190, rotulo });
 const ligado = [['a', 'g', 0], ['b', 'g', 1], ['g', 'l']];
 const circ = (porta, a, b, ra, rb, rl, luz = true) => ({ nos: [A(a, ra), B(b, rb), G(porta), ...(luz ? [L(rl)] : [])], fios: luz ? ligado : ligado.slice(0, 2) });
 
-function basico(p, ra, rb, rl) {
+function basico(p, ra, rb, rl, ganhoSem) {
   const N = p.toUpperCase();
   return {
     faca: { nome: 'Faça igual', micro: 'Duas entradas, uma saída', ganho: `Você aprendeu a ligar a ${N}`, telas: [
       { tipo: 'conceito', nome: 'DOIS PINOS QUE RECEBEM', frase: `A ${N} tem <b>dois</b> pinos que recebem e <b>um</b> que envia.`, figura: 'p-' + p },
-      { tipo: 'montar', instr: 'Ligue a chave de cima na porta.', circ: { nos: [A(1, ra), B(0, rb), G(p), L(rl)], fios: [] }, alvoFios: [['a', 'g']], mao: true,
-        ok: 'Ligado! Primeira entrada pronta.', erro: 'Saia do pino da DIREITA da chave e entre num pino da ESQUERDA da porta.' },
+      { tipo: 'montar', instr: `Ligue a chave de cima na ${N}.`, circ: { nos: [A(1, ra), B(0, rb), G(p), L(rl)], fios: [] }, alvoFios: [['a', 'g']], mao: true,
+        ok: 'Ligado! Primeira entrada pronta.', erro: 'Saia do pino da DIREITA da chave e entre num pino da ESQUERDA da peça.' },
       { tipo: 'montar', instr: 'Agora a chave de baixo.', circ: { nos: [A(1, ra), B(0, rb), G(p), L(rl)], fios: [['a', 'g', 0]] }, alvoFios: [['b', 'g', 1]], mao: true,
-        ok: 'As duas entradas chegam na porta.', erro: 'Use o pino livre da esquerda da porta.' },
-      { tipo: 'montar', instr: 'Ligue a porta na saída.', circ: { nos: [A(1, ra), B(0, rb), G(p), L(rl)], fios: ligado.slice(0, 2) }, alvoFios: [['g', 'l']], mao: true,
-        ok: 'Circuito completo: ENTRADA, REGRA e SAÍDA!', erro: 'Saia do pino da DIREITA da porta e vá até a saída.' },
+        ok: `As duas entradas chegam na ${N}.`, erro: `Use o pino livre da esquerda da ${N}.` },
+      { tipo: 'montar', instr: `Ligue a ${N} na saída.`, circ: { nos: [A(1, ra), B(0, rb), G(p), L(rl)], fios: ligado.slice(0, 2) }, alvoFios: [['g', 'l']], mao: true,
+        ok: 'Circuito completo: ENTRADA, REGRA e SAÍDA!', erro: `Saia do pino da DIREITA da ${N} e vá até a saída.` },
     ] },
-    sem: (historia, simnao, alvoToque, inicio) => ({ nome: 'Sem ajuda', micro: 'Montar sozinho', ganho: `${rl[0].toUpperCase() + rl.slice(1)} instalado na casa`, telas: [
+    sem: (historia, simnao, alvoToque, inicio) => ({ nome: 'Sem ajuda', micro: 'Montar sozinho', ganho: ganhoSem, telas: [
       historia,
       { tipo: 'montar', instr: 'Monte o circuito inteiro.', circ: { nos: [A(0, ra), B(0, rb), G(p), L(rl)], fios: [] }, alvoFios: [['a', 'g'], ['b', 'g'], ['g', 'l']], mao: false,
-        ok: 'Montado sem ajuda!', erro: 'Cada chave vai num pino da esquerda da porta. A porta vai na saída.' },
+        ok: 'Montado sem ajuda!', erro: `Cada chave vai num pino da esquerda da ${N}. A ${N} vai na saída.` },
       simnao,
       { tipo: 'toque', instr: alvoToque[0], circ: circ(p, inicio[0], inicio[1], ra, rb, rl), alvo: alvoToque[1], ok: alvoToque[2], mao: null },
-    ] }),
+    ].filter(Boolean) }),
   };
 }
 
 // ---------- AND ----------
-const bAnd = basico('and', 'porta', 'botão', 'micro-ondas');
+const bAnd = basico('and', 'porta', 'botão', 'micro-ondas', 'Micro-ondas instalado na casa');
 export const MODULO_AND = {
   id: 'and', titulo: 'Porta AND', historia: 'O micro-ondas seguro', capa: 'portas',
   fases: [
@@ -75,56 +75,57 @@ export const MODULO_AND = {
 };
 
 // ---------- OR ----------
-const bOr = basico('or', 'frente', 'fundos', 'campainha');
+// Um cenário só, do começo ao fim: as duas portas do carro e a luz do teto.
+const bOr = basico('or', 'trás', 'frente', 'luz', 'Luz do carro instalada');
+const carroOr = (a, b) => circ('or', a, b, 'trás', 'frente', 'luz');
+const carroNotOr = (motor, porta, fios = [['a', 'n'], ['n', 'g', 0], ['b', 'g', 1], ['g', 'l']]) => ({ nos: [A(motor, 'motor'), B(porta, 'porta'), { id: 'n', tipo: 'not', x: 370, y: 110, s: 0.75 }, G('or', 520, 190, 0.9), L('luz')], fios });
+const semOr = bOr.sem(null,
+  { tipo: 'simnao', instr: 'Só a porta de trás ficou aberta. A luz apaga?', circ: carroOr(1, 0), esconde: 'l', zona: 'saida', certa: false,
+    ok: 'Continua acesa! Uma porta aberta já basta.', erro: 'A porta de trás está em 1. Para a OR, isso basta.' },
+  ['Deixe aberta só a porta da FRENTE.', e => e.val.a === 0 && e.val.b === 1, 'Luz do carro instalada: vale para as duas portas!'], [1, 0]);
 export const MODULO_OR = {
-  id: 'or', titulo: 'Porta OR', historia: 'A campainha das duas portas', capa: 'portas',
+  id: 'or', titulo: 'Porta OR', historia: 'A luz de dentro do carro', capa: 'portas', novo: true,
   fases: [
     { nome: 'Conheça', micro: 'A OR liga com qualquer uma em 1', ganho: 'Você conheceu a porta OR', telas: [
       { tipo: 'zoom', camadas: [
         { titulo: 'A luz de dentro do carro.', cena: 'carro', tresD: true, foco: [450, 120], dica: 'nas portas do carro', legenda: 'Ela acende quando QUALQUER porta abre. Não precisa abrir todas.' },
         { titulo: 'Zoom: a peça da regra', cena: 'carroRegra', legenda: 'Basta UMA entrada em 1. Essa porta lógica se chama OR (porta OU).' },
       ] },
-      { tipo: 'historia', cena: 'campainha', texto: 'Na sua casa tem duas portas, mas só uma campainha...', destaque: 'Bora usar a OR para as duas tocarem?' },
-      { tipo: 'conceito', nome: 'PORTA OR (porta OU)', frase: 'Liga se a <b>primeira OU a segunda</b> entrada for 1.', figura: 'p-or-10' },
-      { tipo: 'toque', instr: 'Toque a campainha.', circ: circ('or', 0, 0, 'frente', 'fundos', 'campainha'), alvo: e => e.val.l === 1, mao: 'a',
-        ok: 'Isso! Basta um botão em 1.' },
-      { tipo: 'escolha', instr: 'As duas entradas em 0. Toca?', figura: 'p-or-00q', ops: [['Toca', 'luz1'], ['Não toca', 'luz0']], certa: 1,
-        ok: 'Isso! Ninguém apertou: a OR fica em 0.', erro: 'A OR precisa de pelo menos UM 1.' },
-      { tipo: 'simnao', instr: 'Apertaram os dois botões. Toca?', circ: circ('or', 1, 1, 'frente', 'fundos', '', false), zona: 'saida', certa: true,
-        ok: 'Toca! Com as duas em 1 também vale.', erro: 'A OR liga com UMA ou com AS DUAS em 1.' },
+      { tipo: 'toque', instr: 'Abra uma porta: acenda a luz.', circ: carroOr(0, 0), alvo: e => e.val.l === 1, mao: 'a',
+        ok: 'Isso! Basta uma porta em 1.' },
+      { tipo: 'escolha', instr: 'As duas portas fechadas. E a luz?', circ: carroOr(0, 0), esconde: 'l', ops: [['Acende', 'luz1'], ['Fica apagada', 'luz0']], certa: 1,
+        ok: 'Isso! Nenhuma porta em 1: a OR fica em 0.', erro: 'A OR precisa de pelo menos UM 1.' },
+      { tipo: 'simnao', instr: 'Abriram as duas portas. A luz acende?', circ: carroOr(1, 1), esconde: 'l', zona: 'saida', certa: true,
+        ok: 'Acende! Com as duas em 1 também vale.', erro: 'A OR liga com UMA ou com AS DUAS em 1.' },
     ] },
     { ...bOr.faca, telas: [
-      { tipo: 'escolha', instr: 'Qual porta liga com UMA entrada só?', ops: [['AND', 'p-and'], ['OR', 'p-or']], certa: 1,
-        ok: 'Isso! A OR basta uma. A AND exige as duas.', erro: 'A AND é a exigente. A outra é a que basta uma.' },
+      { tipo: 'escolha', instr: 'Em qual destas basta UMA entrada em 1?', ops: [['AND', 'p-and'], ['OR', 'p-or']], certa: 1,
+        ok: 'Isso! Na OR, basta uma. A AND exige as duas.', erro: 'A AND é a exigente: quer as duas em 1.' },
       ...bOr.faca.telas.slice(1),
-      { tipo: 'toque', instr: 'Teste: toque a campainha pelos FUNDOS.', circ: circ('or', 0, 0, 'frente', 'fundos', 'campainha'), alvo: e => e.val.l === 1 && e.val.b === 1, mao: 'b', ok: 'Funcionou pelos fundos!' }] },
+      { tipo: 'toque', instr: 'Teste: acenda a luz pela porta da FRENTE.', circ: carroOr(0, 0), alvo: e => e.val.l === 1 && e.val.b === 1, mao: 'b', ok: 'Funcionou pela porta da frente!' }] },
     { nome: 'Varie', micro: 'AND ou OR?', ganho: 'Você completou a tabela da OR', telas: [
-      { tipo: 'tabela', porta: 'or', instr: 'Complete: quando a OR acende?', dadas: [3], ok: 'Isso! Só apaga quando as duas são 0.', erro: 'A OR só fica em 0 quando NINGUÉM está em 1.' },
-      { tipo: 'escolha', instr: 'Com 1 e 0, qual porta acende?', ops: [['AND', 'p-and-10q'], ['OR', 'p-or-10q']], certa: 1,
-        ok: 'Isso! A OR acende com um 1 só.', erro: 'A AND precisa das duas. Qual basta uma?' },
-      { tipo: 'toque', instr: 'Silêncio: faça a campainha parar.', circ: circ('or', 1, 1, 'frente', 'fundos', 'campainha'), alvo: e => e.val.l === 0,
-        ok: 'Isso! Para a OR apagar, as DUAS precisam ir para 0.', mao: null },
+      { tipo: 'tabela', porta: 'or', rot: ['trás', 'frente', 'luz'], instr: 'Complete: quando a luz do carro acende?', dadas: [3], ok: 'Isso! Só apaga com as duas portas fechadas.', erro: 'A luz só fica em 0 com as DUAS portas em 0.' },
+      { tipo: 'escolha', instr: 'Entrou 1 e 0, e a luz ACENDEU. Qual é a peça?', ops: [['OR', 'p-or-10q'], ['AND', 'p-and-10q']], certa: 0,
+        ok: 'Isso! A OR acende com um 1 só.', erro: 'A AND precisa das duas em 1. Qual acende com uma?' },
+      { tipo: 'toque', instr: 'Hora de dormir: apague a luz do carro.', circ: carroOr(1, 1), alvo: e => e.val.l === 0,
+        ok: 'Isso! Para apagar, as DUAS portas precisam ir para 0.', mao: null },
     ] },
-    bOr.sem({ tipo: 'historia', cena: 'campainha', texto: 'Hora de instalar a campainha.', destaque: 'Agora é com você, sem ajuda!' },
-      { tipo: 'simnao', instr: 'Só apertaram o botão dos fundos. Toca?', circ: circ('or', 0, 1, 'frente', 'fundos', 'campainha'), esconde: 'l', zona: 'saida', certa: true,
-        ok: 'Toca! Um botão basta.', erro: 'Fundos está em 1. Para a OR, isso basta.' },
-      ['Toque a campainha pela FRENTE.', e => e.val.l === 1 && e.val.a === 1, 'Campainha instalada!'], [0, 0]),
+    semOr,
     { nome: 'Desafio', micro: 'NOT e OR juntas', ganho: 'Medalha da porta OR', telas: [
-      { tipo: 'historia', cena: 'garagem', texto: 'Luz da garagem: deve acender quando ESCURECE ou quando o CARRO chega.', destaque: 'Use uma NOT e uma OR.' },
-      { tipo: 'montar', instr: 'Ligue: sensor → NOT → OR, carro → OR, OR → luz.', circ: { nos: [A(1, 'sensor'), B(0, 'carro'), { id: 'n', tipo: 'not', x: 370, y: 110, s: 0.75 }, G('or', 520, 190, 0.9), L('garagem')], fios: [] },
+      { tipo: 'montar', instr: 'A luz também acende com o motor DESLIGADO. Ligue as peças.', circ: carroNotOr(0, 0, []),
         alvoFios: [['a', 'n'], ['n', 'g'], ['b', 'g'], ['g', 'l']], mao: false,
-        ok: 'Montado!', erro: 'O sensor passa pela NOT antes de chegar na OR.' },
-      { tipo: 'escolha', instr: 'É dia (sensor 1) e o carro chegou (1). A luz...', circ: { nos: [A(1, 'sensor'), B(1, 'carro'), { id: 'n', tipo: 'not', x: 370, y: 110, s: 0.75 }, G('or', 520, 190, 0.9), L('garagem')], fios: [['a', 'n'], ['n', 'g', 0], ['b', 'g', 1], ['g', 'l']] }, esconde: 'l',
+        ok: 'Motor em 0: a NOT manda 1 e a luz acende.', erro: 'O motor passa pela NOT (inverte). A NOT e a porta entram na OR.' },
+      { tipo: 'escolha', instr: 'Motor ligado e porta aberta. A luz...', circ: carroNotOr(1, 1), esconde: 'l',
         ops: [['Acende', 'luz1'], ['Fica apagada', 'luz0']], certa: 0,
-        ok: 'Acende! O carro chegou, e para a OR um 1 basta.', erro: 'A NOT manda 0, mas o carro manda 1. A OR...' },
-      { tipo: 'toque', instr: 'É dia e não tem carro: apague a luz.', circ: { nos: [A(0, 'sensor'), B(1, 'carro'), { id: 'n', tipo: 'not', x: 370, y: 110, s: 0.75 }, G('or', 520, 190, 0.9), L('garagem')], fios: [['a', 'n'], ['n', 'g', 0], ['b', 'g', 1], ['g', 'l']] }, alvo: e => e.val.l === 0,
-        ok: 'Perfeito! Dia e sem carro: luz apagada. Desafio vencido!', mao: null },
+        ok: 'Acende! A porta está em 1, e para a OR basta um.', erro: 'A NOT manda 0, mas a porta manda 1. A OR...' },
+      { tipo: 'toque', instr: 'Vai viajar: deixe a luz apagada.', circ: carroNotOr(0, 1), alvo: e => e.val.l === 0,
+        ok: 'Motor ligado e porta fechada: desafio vencido!', mao: null },
     ] },
   ],
 };
 
 // ---------- XOR ----------
-const bXor = basico('xor', 'embaixo', 'em cima', 'escada');
+const bXor = basico('xor', 'embaixo', 'em cima', 'escada', 'Luz da escada instalada na casa');
 export const MODULO_XOR = {
   id: 'xor', titulo: 'Porta XOR', historia: 'A luz da escada', capa: 'portas',
   fases: [
