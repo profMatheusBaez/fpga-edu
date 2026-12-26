@@ -1,6 +1,6 @@
 // Modulo 16 em unidades de 5 fases (Conheca, Faca igual, Varie, Sem ajuda, Desafio). So' dados; o motor esta' em licoes.js.
 // Toda receita daqui e' um programa que roda no chip: o que aparece no visor vem dele, inclusive nas escolhas erradas.
-import { SOMA } from "./licoes-dados.js";
+import { SOMA, CARRY, TUDO as TECLA } from "./licoes-dados.js";
 const muda = (nome, m) => ({ nome, linhas: SOMA.linhas.map((l, i) => m[i] ?? l) }), guarda = n => [`TCMIY ${n}`, `Guarde ${n} e aponte para a próxima`];
 export const conta = (a, b) => muda(`fase_conta_${a}_${b}`, { 2: guarda(a), 3: guarda(b) });
 const L = SOMA.linhas, SEM_SOMA = muda("fase_sem_soma", { 7: L[4] }), PEGA_DUAS = muda("fase_pega_duas", { 7: L[5] }), CERTA = conta(5, 3);
@@ -9,6 +9,12 @@ const MAO_CHIP = ["ram", "a", "alu", "x", "y"], hx = s => s.a.toString(16).toUpp
 const MESMA = { nome: "fase_mesma_gaveta", linhas: conta(4, 3).linhas.map((l, i) => i === 6 ? L[1] : l) };
 // soma de tres numeros (1 + 2 + 3); g = gaveta apontada antes da ultima soma
 const tres = g => ({ nome: `fase_tres_${g}`, linhas: [L[0], L[1], guarda(1), guarda(2), guarda(3), L[4], L[5], L[6], L[7], [`TCY ${g}`, `Aponte para a gaveta ${g}`], L[7], L[8], L[9], L[10]] }), T0 = tres(0), T1 = tres(1), T2 = tres(2);
+// n + 8 com desvio: passou de 15, anota a sobra na gaveta 1
+const mexe = (P, nome, m) => ({ nome, linhas: P.linhas.map((l, i) => m[i] ?? l) }), passa = n => mexe(CARRY, `fase_passa_${n}`, { 2: guarda(n) }), P1 = passa(1), P7 = passa(7), P8 = passa(8), P9 = passa(9);
+const PERDE = mexe(P9, "fase_perde_sobra", { 6: ["BR FIM", "Passou de 15? Pule para FIM"] }), VOLTA0 = mexe(P9, "fase_volta_0", { 6: ["TCY 0", "Volte para a gaveta 0"] }), PEGA = mexe(P9, "fase_pega_de_novo", { 6: L[5] });
+const S_pulo = (s, d) => d(s.ir) === "TCY 1" ? "Sim" : "Não", DESVIO = ["a", "alu", "s", "ir", "pc"];
+// tecla + 3 no visor, sem parar
+const SO3 = mexe(TECLA, "fase_so_3", { 5: ["TMA", "Pegue o número da gaveta"] }), LE2 = mexe(TECLA, "fase_le_duas", { 5: ["TKA", "Leia as teclas"] }), APONTA = mexe(TECLA, "fase_aponta_duas", { 5: ["TCY 1", "Aponte para a gaveta 1"] }), CAMINHO = ["kp", "a", "alu", "ram", "o", "opla", "opad"];
 const A = [2, 4, 5], B = [1, 3, 4];
 export const visor = s => s.sl ? (s.o & 15).toString(16).toUpperCase() : "apagado";
 const TUDO = ["a", "alu", "ram", "o", "opla", "opad"];
@@ -69,4 +75,59 @@ export const UNIDADES = [{ id: "u1", titulo: "A receita", resumo: "O chip segue 
     { t: "passo", prog: T1, c: 1, n: 13, vel: 5, visor: true, acao: "Testar a receita", f: "Esta receita devia fazer 1 + 2 + 3. Teste.", foco: TUDO, depois: "Apareceu 5, e não 6. Uma linha aponta para a gaveta errada." },
     { t: "linha", prog: T1, c: 14, visor: true, q: "Toque na linha que aponta para a gaveta errada.", alvo: 9, foco: ["ram"], ok: "Aqui ele somou o 2 outra vez, em vez do 3.", dica: "Siga com o dedo: ele soma o 2. Depois devia buscar o 3." },
     { t: "troca", prog: T1, visor: true, muda: [9], alvo: "6", q: "Para onde ele deve apontar?", foco: TUDO, op: [{ txt: "Gaveta 0", prog: T0 }, { txt: "Gaveta 2", prog: T2 }, { txt: "Gaveta 1", prog: T1 }], depois: "O 3 estava na gaveta 2. Agora deu 6." },
-    { t: "ordem", f: "Qual é o caminho de um número? Toque na ordem certa.", itens: ["Guardar na RAM", "Copiar para o acumulador", "Somar na ULA", "Mostrar no visor"], ini: "O número precisa estar guardado em algum lugar.", depois: "A RAM guarda, o acumulador segura e a ULA soma." }] }] }];
+    { t: "ordem", f: "Qual é o caminho de um número? Toque na ordem certa.", itens: ["Guardar na RAM", "Copiar para o acumulador", "Somar na ULA", "Mostrar no visor"], ini: "O número precisa estar guardado em algum lugar.", depois: "A RAM guarda, o acumulador segura e a ULA soma." }] }] },
+{ id: "u3", titulo: "Não coube! e caminhos", resumo: "O que acontece acima de 15 e como o chip desvia.", fases: [
+  { id: "u3f1", nome: "Conheça", titulo: "O maior número", ganho: "Você viu o que acontece quando não cabe", prog: P9, telas: [
+    { t: "iso", modo: "lampadas", f: "O chip conta com 4 lâmpadas. Toque na que brilha.", depois: "8 + 4 + 2 + 1 = 15. É o maior número que cabe." },
+    { t: "iso", modo: "transborda", f: "A mão tem 9. Toque no 8 para somar.", depois: "Deu 17, e só cabe até 15. Ficou 1, e acendeu um aviso." },
+    { t: "iso", modo: "desvio", f: "O aviso está aceso. Toque no chip e veja o caminho.", depois: "Com o aviso aceso, ele pula para outra linha." },
+    { t: "escolha", cena: "desvio", q: "E com o aviso apagado, o que ele faz?", op: ["Pula também", "Segue em frente", "Desliga"], certa: 1, ok: "Sem aviso, ele faz a linha de baixo.", err: "Ele só pula com o aviso aceso. Sem aviso, segue em frente." }] },
+  { id: "u3f2", nome: "Faça igual", titulo: "9 + 8 no chip", ganho: "Você viu o chip escolher um caminho", prog: P9, telas: [
+    { t: "ver", c: 6, f: "O acumulador tem 9. A linha marcada soma 8.", foco: ["a", "alu", "ir"] },
+    { t: "passo", c: 6, n: 1, mao: 1, f: "Some. Olhe o acumulador e o Status (o aviso).", foco: ["a", "alu", "s"], depois: "17 é 16 + 1. Ficou 1, e o Status marca 1: passou de 15." },
+    { t: "passo", c: 7, n: 1, mao: 1, f: "A linha pergunta: passou de 15? Execute e olhe a receita.", foco: DESVIO, depois: "Status 1: ele pulou para a linha SIM." },
+    { t: "passo", c: 8, n: 2, mao: 1, f: "Agora ele anota a sobra na gaveta 1.", foco: ["ram", "x", "y"], depois: "A gaveta 1 tem 1. Esse 1 vale 16." },
+    { t: "escolha", c: 10, q: "A gaveta 1 vale 16, e o acumulador tem 1. Que número eles formam?", op: ["2", "11", "17"], certa: 2, foco: ["ram", "a"], ok: "16 + 1 = 17. Nada se perdeu.", err: "Some os dois: 16 + 1 = 17." }] },
+  { id: "u3f3", nome: "Varie", titulo: "Pula ou não pula?", ganho: "Você previu o caminho do chip", prog: P1, telas: [
+    { t: "prever", prog: P1, muda: [2], c: 1, n: 7, vel: 4, q: "Agora a conta é 1 + 8. O chip vai pular para SIM?", op: ["Sim", "Não"], val: S_pulo, foco: ["a", "ir", "pc"], ok: "Deu 9, coube. Ele seguiu para a linha de baixo.", err: "1 + 8 = 9 cabe em 15. Sem aviso, ele não pula." },
+    { t: "prever", prog: P8, muda: [2], c: 1, n: 6, vel: 4, q: "E 8 + 8 = 16? Quanto fica no acumulador?", op: ["15", "8", "0"], val: s => String(s.a), foco: ["a", "alu", "s"], ok: "16 não cabe. Ficou 0, e o Status avisou.", err: "Ficou 0: as 4 lâmpadas apagaram, e o Status avisou." },
+    { t: "prever", prog: P7, muda: [2], c: 1, n: 7, vel: 4, q: "Última: 7 + 8 = 15. Ele pula?", op: ["Não", "Sim"], val: S_pulo, foco: ["a", "ir", "pc"], ok: "15 ainda cabe. O chip escreve 15 com a letra F.", err: "15 ainda cabe, então ele não pula. O F quer dizer 15." },
+    { t: "escolha", selo: "Relembre: Gavetas e conta", q: "Onde fica o resultado da soma?", op: ["No acumulador", "Na memória de programa", "No PC"], certa: 0, foco: null, ok: "O acumulador é a mão do chip.", err: "Fica no acumulador, a mão do chip." }] },
+  { id: "u3f4", nome: "Sem ajuda", titulo: "Siga o caminho", ganho: "Você seguiu o caminho sem ajuda", prog: P9, telas: [
+    { t: "linha", prog: P9, c: 6, q: "Toque na linha que pergunta se passou de 15.", alvo: 6, foco: null, ok: "Ela olha o Status e pula se ele for 1.", dica: "Procure a linha com um ponto de interrogação." },
+    { t: "conduza", prog: P9, limpa: 1, c: 6, alvo: 10, f: "Execute linha por linha. Pare assim que a sobra estiver na gaveta 1.", foco: null, depois: "Parou na hora certa: a gaveta 1 tem 1.", cedo: "Ainda não. Olhe a gaveta 1 da RAM.", tarde: "Passou. A sobra já estava anotada antes. Vamos de novo." },
+    { t: "linha", prog: P1, c: 7, q: "A conta foi 1 + 8. Que linha ele faz depois da pergunta? Toque nela.", alvo: 7, foco: ["a", "s"], ok: "Coube. Ele seguiu para a linha de baixo.", dica: "Olhe o Status. Com 0, ele não pula." },
+    { t: "prever", prog: P8, c: 1, n: 7, vel: 4, q: "Veja os números desta receita. Ela vai pular para SIM?", op: ["Não", "Sim"], val: S_pulo, foco: null, ok: "8 + 8 = 16, passou de 15.", err: "8 + 8 = 16 passa de 15. Por isso ele pula." }] },
+  { id: "u3f5", nome: "Desafio", titulo: "A sobra perdida", ganho: "Você consertou o caminho", prog: PERDE, telas: [
+    { t: "passo", prog: PERDE, c: 1, n: 10, vel: 5, acao: "Testar a receita", f: "Esta receita devia anotar na gaveta 1 a sobra de 9 + 8. Teste.", foco: ["ram", "a", "alu", "s"], depois: "A gaveta 1 ficou com 0. A sobra se perdeu." },
+    { t: "linha", prog: PERDE, c: 11, q: "Toque na linha errada.", alvo: 6, foco: ["ram"], ok: "Ela pula para o FIM sem anotar a sobra.", dica: "Passou de 15. Para onde a receita mandou o chip?" },
+    { t: "troca", prog: PERDE, muda: [6], alvo: "1", mede: s => String(s.ram[1]), rotulo: "A gaveta 1 ficou com", q: "Que linha entra no lugar dela?", foco: ["ram", "a", "alu", "s"], op: [{ txt: "Passou de 15? Pule para SIM", prog: P9 }, { txt: "Volte para a gaveta 0", prog: VOLTA0 }, { txt: "Pegue o número da gaveta", prog: PEGA }], depois: "Agora a sobra vai para a gaveta 1." },
+    { t: "ordem", f: "O que acontece em 9 + 8? Toque na ordem certa.", itens: ["A ULA soma", "Passa de 15", "O Status marca 1", "O chip pula", "Anota a sobra"], ini: "Primeiro a conta precisa acontecer.", depois: "Esse desvio se chama salto (ir para outra linha)." }] }] },
+{ id: "u4", titulo: "O ritmo", resumo: "As seis batidas e o caminho da tecla ao visor.", fases: [
+  { id: "u4f1", nome: "Conheça", titulo: "O chip tem batida", ganho: "Você sentiu o ritmo do chip", prog: CERTA, telas: [
+    { t: "iso", modo: "banda", f: "Uma banda segue a batida. O chip também. Toque na batida que brilha.", depois: "Seis batidas, e a soma ficou pronta." },
+    { t: "escolha", cena: "banda", q: "Quantas batidas o chip gasta em uma linha da receita?", op: ["1", "4", "6"], certa: 2, ok: "Quem marca a batida é o clock (relógio do chip).", err: "São 6. Quem marca a batida é o clock (relógio do chip)." },
+    { t: "iso", modo: "volta", f: "Toque na tecla que brilha. Siga o número até o visor.", depois: "2 da tecla + 3 da gaveta: o visor mostra 5." }] },
+  { id: "u4f2", nome: "Faça igual", titulo: "Uma linha, seis batidas", ganho: "Você deu as seis batidas", prog: CERTA, telas: [
+    { t: "ver", c: 8, f: "Este é o clock (relógio do chip). As batidas vão de T0 a T5.", foco: ["clk"] },
+    { t: "pulso", c: 8, m: 0, mao: 1, f: "Batida T0: ler. Olhe o 3 da gaveta e o 5 do acumulador.", foco: ["clk", "ram", "pmux", "nmux", "alu", "a"], depois: "Os dois números chegaram à ULA." },
+    { t: "pulso", c: 8, m: 1, mao: 1, f: "Batida T1: calcular.", foco: ["clk", "pmux", "nmux", "alu", "a"], depois: "A ULA já mostra 8, mas o acumulador ainda tem 5." },
+    { t: "pulso", c: 8, m: 2, mn: 2, mao: 1, f: "Batidas T2 (gravar) e T3 (guardar).", foco: ["clk", "alu", "a", "ram"], depois: "T3 guardou o 8. Em T2, esta linha não grava na RAM." },
+    { t: "pulso", c: 8, m: 4, mn: 2, mao: 1, f: "Batidas T4 e T5: buscar e preparar a próxima linha.", foco: ["clk", "rom", "pc", "ir"], depois: "A próxima linha já está na caixa Instrução." },
+    { t: "escolha", q: "Em que batida o acumulador recebeu o 8?", op: ["T0", "T3", "T5"], certa: 1, foco: ["clk", "a"], ok: "T0 lê, T1 calcula e T3 guarda.", err: "Foi em T3. T0 lê, T1 calcula e T3 guarda." }] },
+  { id: "u4f3", nome: "Varie", titulo: "Mude a tecla", ganho: "Você previu o visor", prog: TECLA, telas: [
+    { t: "tecla", c: 4, k: 0, tecla: 1, f: "Receita nova: ler a tecla, somar 3 e mostrar. Pressione a tecla que vale 2.", foco: ["kp"], depois: "K2 está pressionada. O chip ainda não leu." },
+    { t: "prever", c: 4, n: 5, k: 2, vel: 3, visor: true, q: "Tecla 2 + gaveta 3. O que o visor vai mostrar?", op: ["3", "5", "2"], val: visor, foco: CAMINHO, ok: "2 + 3 = 5. O número foi da tecla ao visor.", err: "2 da tecla + 3 da gaveta = 5." },
+    { t: "prever", c: 4, n: 5, k: 4, vel: 4, visor: true, q: "Troquei para a tecla 4. E agora?", op: ["7", "4", "5"], val: visor, foco: CAMINHO, ok: "4 + 3 = 7. A receita é a mesma; mudou a entrada.", err: "4 da tecla + 3 da gaveta = 7." },
+    { t: "prever", c: 4, n: 5, k: 5, vel: 4, visor: true, q: "Teclas 1 e 4 juntas. O que aparece?", op: ["3", "5", "8"], val: visor, foco: CAMINHO, ok: "1 + 4 = 5, e 5 + 3 = 8.", err: "As teclas valem 1 + 4 = 5. Com o 3, dá 8." },
+    { t: "escolha", selo: "Relembre: Não coube!", q: "Qual é o maior número que cabe em 4 bits?", op: ["9", "16", "15"], certa: 2, foco: null, ok: "8 + 4 + 2 + 1 = 15.", err: "8 + 4 + 2 + 1 = 15. O 16 já não cabe." }] },
+  { id: "u4f4", nome: "Sem ajuda", titulo: "Velocidade real", ganho: "Você controlou o chip em velocidade real", prog: CERTA, telas: [
+    { t: "prever", prog: CERTA, c: 8, m: 2, mn: 2, q: "O chip já calculou em T1. Quanto o acumulador vai ter depois de T3?", op: ["5", "8", "3"], val: hx, foco: null, ok: "T3 guarda o resultado da ULA.", err: "T3 guarda o resultado da ULA: 8." },
+    { t: "escolha", prog: CERTA, c: 9, q: "São 300 mil batidas por segundo, 6 por linha. Quantas linhas por segundo?", op: ["300 mil", "6", "50 mil"], certa: 2, foco: null, ok: "300 mil ÷ 6 = 50 mil linhas por segundo.", err: "Divida: 300 mil ÷ 6 = 50 mil." },
+    { t: "rodar", prog: TECLA, c: 9, k: 0, teclas: [1], alvo: s => visor(s) === "5", visor: true, f: "O chip está correndo. Descubra a tecla que faz aparecer 5.", foco: CAMINHO, depois: "2 + 3 = 5, a 50 mil linhas por segundo." }] },
+  { id: "u4f5", nome: "Desafio", titulo: "Da tecla ao visor", ganho: "Você entendeu o chip inteiro", prog: SO3, telas: [
+    { t: "passo", prog: SO3, c: 4, n: 5, k: 2, vel: 4, visor: true, acao: "Testar a receita", f: "A tecla 2 está pressionada. O visor devia mostrar 2 + 3. Teste.", foco: CAMINHO, depois: "Apareceu 3, e não 5. O número da tecla sumiu." },
+    { t: "linha", prog: SO3, c: 9, k: 2, visor: true, q: "Toque na linha errada.", alvo: 5, foco: ["a"], ok: "Ela pegou o 3 e apagou o 2 que estava na mão.", dica: "O 2 da tecla estava na mão. Que linha colocou outro número lá?" },
+    { t: "troca", prog: SO3, k: 2, visor: true, muda: [5], alvo: "5", q: "Que linha entra no lugar dela?", foco: CAMINHO, op: [{ txt: "Leia as teclas", prog: LE2 }, { txt: "Some com o número da gaveta", prog: TECLA }, { txt: "Aponte para a gaveta 1", prog: APONTA }], depois: "Agora ele soma a tecla com a gaveta." },
+    { t: "rodar", prog: TECLA, c: 9, k: 0, teclas: [1, 2], alvo: s => visor(s) === "9", visor: true, f: "Velocidade real. Ache as teclas que fazem aparecer 9.", foco: CAMINHO, depois: "2 + 4 = 6, e 6 + 3 = 9." },
+    { t: "ordem", f: "Monte o caminho do número, da tecla ao visor.", itens: ["Tecla", "Acumulador", "ULA", "Registrador O", "Visor"], ini: "Comece por onde o número entra.", depois: "Entrada, regra e saída: você sabe ler um chip por dentro." }] }] }];
