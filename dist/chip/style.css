@@ -94,3 +94,12 @@ dialog{background:var(--sheet);color:var(--text);border:1px solid var(--line);bo
 @media(prefers-reduced-motion:reduce){.mao,.ib.alvo .tp,.treme{animation:none}}
 .iso text{pointer-events:none}@media(min-width:1100px){.trilha.fases{grid-template-columns:repeat(5,1fr)}}
 .iso{width:min(100%,1150px)}.iso svg:first-child{position:absolute;inset:0}.doisbits .q{background:none;color:var(--text);border:3px dashed var(--line)}
+
+/* aula: frase do momento, gavetas grandes, ritmo */
+#lic{grid-template-rows:auto auto minmax(0,1fr) auto auto}#lq{margin:0;min-height:2.7em;display:grid;place-items:center;text-align:center;font-size:clamp(17px,1.35vw,25px);font-weight:700;line-height:1.35}#lq.convite{font-weight:400;font-size:15px;color:var(--dim)}#lq.peca{color:var(--data)}
+.g4{display:none}svg.die:not(.todas) .g4{display:inline}svg.die:not(.todas) #b-ram>.cell,svg.die:not(.todas) #b-ram>.ct,svg.die:not(.todas) #b-ram>text.sm{display:none}.blk text.ct.g{font:700 34px "B612 Mono",monospace;text-anchor:middle}.blk text.gn{font-size:12px;text-anchor:middle}.g4 .cell.cur{stroke-width:4}
+.and{display:flex;align-items:center;justify-content:center;gap:18px;font-size:18px}.fb .row{flex-wrap:nowrap;justify-content:center}.guarde{border-left:6px solid var(--cor);background:var(--sheet);border-radius:10px;padding:16px 26px;margin:0 0 26px;max-width:46ch}.guarde p{margin:4px 0 0;font-size:clamp(19px,1.6vw,28px);line-height:1.35}
+@media(max-width:820px){#lq{font-size:16px}#lq.convite{font-size:13.5px}.ltop{gap:4px}.ltop button{font-size:13px;padding:4px 6px}.fb .row button{padding:8px 16px!important}}
+#b-ram text.ct.g{font:700 34px "B612 Mono",monospace;text-anchor:middle}@media(min-width:821px){#lr .vis{position:sticky;bottom:0}}
+svg.die .blk.dim text,svg.die .blk.dim .bit,svg.die .blk.dim .cell,svg.die .blk.dim .pad{display:none}svg.die #b-ir text.v{font-size:15px}#b-ram text.ct.g{font:700 34px "B612 Mono",monospace!important}
+#lr li{display:flex;gap:10px;align-items:baseline;cursor:pointer}#lr li i{font-style:normal;font-weight:700;min-width:1.5em;text-align:right;color:var(--dim)}#lr li span{flex:1}

@@ -8,7 +8,7 @@ const TALL = { vb: [620, 850], b: { clk: [10, 8, 600, 50], r: [10, 70, 600, 62],
   p: { pcrom: "pc:l.5 rom:r.2", parom: "pa:l.5 x196 rom:r.75", romir: "rom:b.5 ir:t.5", irdec: "ir:b.5 dec:t.5", irpc: "ir:r.2 x200 pc:l.85", irpb: "ir:r.2 x200 pb:l.6", ircki: "ir:r.5 x198 cki:l.4", irx: "ir:r.9 x324 x:l.5", pcsr: "pc:b.7 sr:t.7", srpc: "sr:t.3 pc:b.3", papb: "pa:b.7 pb:t.7", pbpa: "pb:t.3 pa:b.3", ckip: "cki:r.5 pmux:l.5", ckin: "cki:t.8 y410 nmux:t.3", ckiram: "cki:t.4 y398 x332 ram:l.88", ramp: "ram:l.5 x322 y392 pmux:t.3", yp: "y:b.2 y418 pmux:t.75", an: "a:r.3 x598 y426 nmux:t.75", palu: "pmux:b.5 alu:t.22", nalu: "nmux:b.5 alu:t.78", alua: "alu:b.92 y612 a:t.4", aluy: "alu:r.3 x556 y:b.85", aram: "a:r.7 x608 ram:r.7", xram: "x:t.5 ram:b.16", yram: "y:t.5 ram:b.69", yr: "y:r.4 x596 y144 r:b.96", alus: "alu:b.1 y612 s:t.5", ssl: "s:r.5 sl:l.5", slo: "sl:b.5 y702 o:t.6", ao: "a:b.3 y706 o:t.9", oopla: "o:r.5 opla:l.5", oplapad: "opla:b.5 opad:t.88", opad: "o:b.5 opad:t.6", kcki: "kp:r.5 cki:b.5" } };
 const KIND = { pcrom: "addr", parom: "addr", romir: "code", irdec: "code", irpc: "addr", irpb: "addr", ircki: "code", irx: "code", pcsr: "addr", srpc: "addr", papb: "addr", pbpa: "addr", ckip: "data", ckin: "data", ckiram: "data", ramp: "data", yp: "data", an: "data", palu: "data", nalu: "data", alua: "res", aluy: "res", aram: "data", xram: "addr", yram: "addr", yr: "addr", alus: "res", ssl: "res", slo: "io", ao: "io", oopla: "io", oplapad: "io", opad: "io", kcki: "io" };
 
-let L, svg, root, paths = {}, vb, view = null, sel = null, playing = null, queue = [], speed = +localStorage.anim || 1, simple = localStorage.simple === "1", side, host;
+let L, svg, root, paths = {}, vb, view = null, sel = null, playing = null, foco = null, aula = null, ula = null, mudo = false, pressa = false, solta = null, faseAntes = 0, queue = [], speed = +localStorage.anim || 1, simple = localStorage.simple === "1", side, host;
 const mk = (t, a = {}, p, tx) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (tx != null) e.textContent = tx; p?.append(e); return e; };
 const anchor = s => { const [, b, d, f] = s.match(/^(\w+):([lrtb])([\d.]+)$/), [x, y, w, H] = L.b[b]; return { d, x: d === "l" ? x : d === "r" ? x + w : x + w * f, y: d === "t" ? y : d === "b" ? y + H : y + H * f }; };
 function route(spec) { const t = spec.split(" "), a = anchor(t[0]), z = anchor(t.at(-1)); let x = a.x, y = a.y, d = `M${x} ${y}`;
@@ -27,7 +27,7 @@ export function build(container) {
 function block(id) {
   const [x, y, w, H] = L.b[id], g = mk("g", { class: "blk", id: "b-" + id, tabindex: 0, role: "button", "aria-label": NAMES[id] }, root); g.onclick = () => select(id); g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(id); } };
   if (id === "alu") mk("path", { class: "b", d: `M${x} ${y}H${x + w * .43}L${x + w / 2} ${y + 16}L${x + w * .57} ${y}H${x + w}L${x + w - 24} ${y + H}H${x + 24}Z` }, g); else mk("rect", { class: "b", x, y, width: w, height: H, rx: 4 }, g);
-  const T = (tx, dx, dy, c = "", f) => mk("text", { x: x + dx, y: y + dy, class: c, ...(f ? { "data-f": f } : {}) }, g, tx), n = NAMES[id];
+  const T = (tx, dx, dy, c = "", f) => mk("text", { x: x + dx, y: y + dy, class: c, ...(f ? { "data-f": f } : {}) }, g, tx), n = aula && { a: w < 120 ? "Mão (Acum.)" : "Acumulador (mão)", ram: "RAM (gavetas)", y: "Gaveta (Y)", x: "Armário", rom: "Receita guardada", ir: "Instrução", kp: "Teclas", o: "Vai ao visor", opad: "Visor" }[id] || NAMES[id];
   if (id === "clk") { T("Clock", 10, 29); const n0 = 66, cw = (w - n0 - 8) / 6; for (let i = 0; i < 6; i++) { mk("rect", { class: "ph", "data-p": i, x: x + n0 + i * cw, y: y + 9, width: cw - 5, height: H - 18, rx: 3 }, g); mk("text", { class: "pht", "data-p": i, x: x + n0 + i * cw + (cw - 5) / 2, y: y + H / 2 + 5 }, g, "T" + i); } }
   else if (id === "rom") { T(n, 10, 20); T("", 10, 46, "sm", "ad"); T("", 10, 72, "v", "bus"); T("", 10, 97, "sm", "nx"); }
   else if (["pc", "sr", "pa", "pb"].includes(id)) { T(id.toUpperCase(), 9, H / 2 + 5); T("", 38, H / 2 + 6, "v", "v"); if (id === "pc" || id === "sr") T("", w - (w < 100 ? 26 : 32), H / 2 + 5, "sm", "q"); }
@@ -37,11 +37,13 @@ function block(id) {
   else if (id === "kp") { T(n, 10, 19); ["K8", "K4", "K2", "K1"].forEach((k, i) => { const cw = (w - 16) / 4; mk("rect", { class: "pad", "data-b": 3 - i, x: x + 10 + i * cw, y: y + 28, width: 15, height: 15, rx: 2 }, g); mk("text", { class: "sm", x: x + 8 + i * cw, y: y + 57 }, g, k); }); }
   else if (id === "r") { T(n, 10, 19); const cw = (w - 14) / 13; for (let i = 0; i < 13; i++) { mk("rect", { class: "pad", "data-b": i, x: x + 12 + i * cw, y: y + 26, width: 15, height: 15, rx: 2 }, g); mk("text", { class: "sm", x: x + 9 + i * cw, y: y + 55 }, g, "R" + i); } }
   else if (id === "opad") { T(n, 10, 34); const cw = (w - 110) / 8; for (let i = 0; i < 8; i++) { mk("rect", { class: "pad", "data-b": i, x: x + 106 + i * cw, y: y + 10, width: 16, height: 16, rx: 2 }, g); mk("text", { class: "sm", x: x + 101 + i * cw, y: y + 46, "data-o": i }, g, ""); } }
-  else if (id === "ram") { T(n, 10, 19); T("", w - 96, 19, "sm", "ad"); const cw = (w - 26) / 16, ch = (H - 32) / 4; for (let f = 0; f < 4; f++) { mk("text", { class: "sm", x: x + 5, y: y + 27 + f * ch + ch * .65 }, g, f); for (let i = 0; i < 16; i++) { const cx = x + 18 + i * cw, cy = y + 27 + f * ch; mk("rect", { class: "cell", "data-c": f * 16 + i, x: cx, y: cy, width: cw - 1.5, height: ch - 2 }, g); mk("text", { class: "ct", "data-c": f * 16 + i, x: cx + cw / 2 - .7, y: cy + ch / 2 + 3 }, g, ""); } } }
+  else if (id === "ram") { T(n, 10, 19); T("", w - 96, 19, "sm", "ad"); const cw = (w - 26) / 16, ch = (H - 32) / 4; for (let f = 0; f < 4; f++) { mk("text", { class: "sm", x: x + 5, y: y + 27 + f * ch + ch * .65 }, g, f); for (let i = 0; i < 16; i++) { const cx = x + 18 + i * cw, cy = y + 27 + f * ch; mk("rect", { class: "cell", "data-c": f * 16 + i, x: cx, y: cy, width: cw - 1.5, height: ch - 2 }, g); mk("text", { class: "ct", "data-c": f * 16 + i, x: cx + cw / 2 - .7, y: cy + ch / 2 + 3 }, g, ""); } }
+    // nas licoes: as 4 primeiras gavetas em tamanho de leitura
+    if (aula) { const G = mk("g", { class: "g4" }, g), c4 = (w - 20) / 4; for (let i = 0; i < 4; i++) { const cx = x + 10 + i * c4; mk("rect", { class: "cell", "data-c": i, x: cx, y: y + 30, width: c4 - 5, height: H - 76, rx: 4 }, G); mk("text", { class: "ct g", "data-c": i, x: cx + (c4 - 5) / 2, y: y + 30 + (H - 76) / 2 + 12 }, G, ""); mk("text", { class: "gn", x: cx + (c4 - 5) / 2, y: y + H - 29 }, G, "gaveta " + i); } mk("text", { class: "gn", x: x + w / 2, y: y + H - 9 }, G, "e mais 60 gavetas iguais"); } }
   else if (id === "alu") { const m = x + w / 2; mk("text", { x: m, y: y + H * .5, class: "v", "text-anchor": "middle", "data-f": "e" }, g, "ALU"); mk("text", { x: m, y: y + H * .8, class: "sm", "text-anchor": "middle", "data-f": "c" }, g, ""); }
-  else if (["s", "sl"].includes(id)) { T(w < 80 ? { s: "S", sl: "SL" }[id] : n, 8, 19); T("", 8, H - 9, "v", "v"); }
+  else if (["s", "sl"].includes(id)) { T(w < 80 && !(aula && id === "s") ? { s: "S", sl: "SL" }[id] : n, 8, 19); T("", 8, H - 9, "v", "v"); }
   else if (["pmux", "nmux"].includes(id)) { T(n, 8, 23); T("", w - 20, 24, "v", "v"); }
-  else { T(id === "a" && w < 120 ? "Acum. A" : n, 9, 19); T("", 9, H - 9, "v", "v"); const nb = { a: 4, x: 2, y: 4, o: 5, opla: 0 }[id]; if (nb) bits(g, x + w - nb * 13 - 6, y + H - 21, nb, id === "o" ? C.io : C.data, 10); }
+  else { T(id === "a" && w < 120 && !aula ? "Acum. A" : n, 9, 19); T("", 9, H - 9, "v", "v"); const nb = { a: 4, x: 2, y: 4, o: 5, opla: 0 }[id]; if (nb) bits(g, x + w - nb * 13 - 6, y + H - 21, nb, id === "o" ? C.io : C.data, 10); }
 }
 const set = (id, f, v) => { const t = $(`#b-${id} [data-f=${f}]`, svg); if (t && t.textContent !== String(v)) t.textContent = v; };
 const lights = (id, v, sel = "[data-b]") => $$(`#b-${id} ${sel}`, svg).forEach(e => e.classList.toggle("on", !!(v >> e.dataset.b & 1)));
@@ -55,9 +57,13 @@ function render(v) {
   set("cki", "v", hex(cki(v.ir, v.k))); lights("kp", v.flags & 1 ? kvirt(v) : v.k_phys); lights("r", v.r); lights("opad", pla ? v.opla : v.o); $$("[data-o]", svg).forEach((t, i) => t.textContent = pla ? "O" + i : ["O1", "O2", "O4", "O8", "OSL", "", "", ""][i]);
   for (const k of ["a", "x", "y"]) { set(k, "v", hex(v[k])); lights(k, v[k]); } set("s", "v", v.s); set("sl", "v", v.sl); set("o", "v", hex(v.o, 2)); lights("o", v.o); set("opla", "v", hex(v.opla, 2)); $("#b-opla", svg).style.opacity = pla ? "" : .45;
   set("pmux", "v", hex(v.p)); set("nmux", "v", hex(v.n)); const t = v.p + v.n + v.cin; set("alu", "e", `${hex(v.p)}+${hex(v.n)}${v.cin ? "+1" : ""}=${v.phase === 1 ? "?" : hex(t & 15)}`); set("alu", "c", v.phase === 1 ? "" : `carry ${t >> 4}  ${v.p === v.n ? "P = N" : "P ≠ N"}`);
+  if (aula) { const u = v.phase && v.ir_valid && soma(v.ir) && v.phase < 5 ? { p: v.p, n: v.n + v.cin, pronta: v.phase > 1 } : ula; set("alu", "e", u ? `${u.n}+${u.p}=${u.pronta ? u.n + u.p : "?"}` : "ULA"); set("alu", "c", !u ? "soma" : u.pronta && u.n + u.p > 15 ? "passou de 15!" : "ULA (soma)"); set("ram", "ad", ""); set("rom", "ad", ""); const tot = aula.total?.() ?? 64; set("rom", "bus", tot + " linhas"); set("rom", "nx", ""); set("pc", "v", Math.min(tot, S.isa.seq.indexOf(v.pc) + 1)); set("pc", "q", ""); set("ir", "h", ""); set("ir", "v", v.ir_valid ? curto(dec(v.ir), v.ir_addr & 63) : ""); for (const k of ["a", "x", "y"]) set(k, "v", v[k]); set("o", "v", v.o & 15); if (v.ram) $$("#b-ram text.ct", svg).forEach(c => c.textContent = v.ram[c.dataset.c]); }
   set("ram", "ad", `M(${v.x},${v.y})`); if (v.ram) { const cur = v.x << 4 | v.y; $$("#b-ram rect.cell", svg).forEach(c => { const i = +c.dataset.c; c.classList.toggle("nz", v.ram[i] > 0); c.classList.toggle("cur", i === cur); }); $$("#b-ram text.ct", svg).forEach(c => c.textContent = hex(v.ram[c.dataset.c])); }
 }
 export const kvirt = v => { let k = v.virt & 15; const m = S.info.cfg?.matrix ?? 0; for (let i = 0; i < 4; i++) if (v.r >> i & 1) k |= m >> 4 * i & 15; return k; };
+// nas licoes, nada de codigo: a linha aparece em portugues curto
+const curto = (s, ad) => { const [o, a] = s.split(" "); return { LDX: `Abra armário ${a}`, TCY: `Aponte para ${a}`, TCMIY: `Guarde ${a}`, TMA: "Pegue o número", AMAAC: "Some a gaveta", A8AAC: "Some 8", YNEA: "Ligue o visor", TDO: "Mostre", TKA: "Leia as teclas", KNEZ: "Tem tecla?", SETR: "Acenda a luz", RSTR: "Apague a luz", BR: +a === ad ? "Fique aqui" : "Pule" }[o] ?? s; };
+const soma = ir => S.isa.ops[mn(ir)].micro.some(m => m === "AUTA") && ["AMAAC", "A8AAC"].includes(mn(ir));
 const rev = c => (c & 1) << 3 | (c & 2) << 1 | (c & 4) >> 1 | c >> 3;
 export function cki(ir, k) { if (ir < 8 || (ir >= 0x40 && ir < 0x80)) return rev(ir & 15); if (ir < 16) return k; if (ir >> 4 === 3) return 15 ^ 1 << ((ir & 1) << 1 | ir >> 1 & 1); return 0; }
 
@@ -86,7 +92,7 @@ function light(list, ms, e) {
   const tags = $("#tags", svg); for (const [k, v] of list) { const { b, p, c } = paths[k]; b.classList.add("live"); for (const id of [SRC[k], TARGET[k]]) { const g = id && $("#b-" + id, svg); if (g) { g.style.setProperty("--hot", c); g.classList.add("hot"); } }
     const len = b.getTotalLength(); if (ms > 120 && !matchMedia("(prefers-reduced-motion:reduce)").matches) { p.style.stroke = c; p.style.strokeDasharray = `16 ${len + 20}`; p.animate([{ strokeDashoffset: 16, opacity: 1 }, { strokeDashoffset: -len, opacity: 1 }], { duration: ms * .85, easing: "ease-in-out" }); }
     if (v !== "" && v != null) { const q = b.getPointAtLength(len * .5), s = String(v), w = 10 + s.length * 8.4, g = mk("g", {}, tags); mk("rect", { class: "tagb", x: q.x - w / 2, y: q.y - 10, width: w, height: 19, rx: 3, fill: c }, g); mk("text", { class: "tag", x: q.x, y: q.y + 4.5, "text-anchor": "middle" }, g, s); } }
-  if (e) { const cell = $(`#b-ram rect[data-c="${e.mar}"]`, svg); if (list.some(x => x[0] === "ramp")) cell.classList.add("rd"); if (list.some(x => ["aram", "ckiram"].includes(x[0]))) cell.classList.add("wr"); }
+  if (e) { $$(`#b-ram rect[data-c="${e.mar}"]`, svg).forEach(cell => { if (list.some(x => x[0] === "ramp")) cell.classList.add("rd"); if (list.some(x => ["aram", "ckiram"].includes(x[0]))) cell.classList.add("wr"); }); }
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function play(e, budget, final) {
@@ -97,11 +103,40 @@ async function play(e, budget, final) {
   for (const [nm, t, list] of live) { clear(); phase(t); if (simple) { const st = $("#stage"); if (st) st.textContent = nm; if (t === 1) apply(0); if (t === 3) { apply(2); apply(3); } } else for (let i = 0; i <= t; i++) if (i === t || !T[i].length) apply(i); light(list, ms, e); await wait(ms); if (playing?.stop) return; }
   clear(); if (final) { view = { ...S.snap }; render(view); }
 }
-async function pump() { if (playing) return; playing = {}; while (queue.length && host?.isConnected) { const e = queue.shift(), n = queue.length; await play(e, Math.max(140, Math.min(2100 / speed, n ? 1000 / (n + 1) : 9e9, S.snap?.running ? 850 : 9e9)), !n); if (playing.stop) break; } const st = playing.stop; playing = null; if (st && queue.length) pump(); else if (S.snap && host?.isConnected) { view = { ...S.snap }; render(view); detail(); } }
+const linhaDe = pc => "linha " + (S.isa.seq.indexOf(pc) + 1);
+// ---- modo aula: uma coisa por vez, o numero viaja ate' a peca e so' entao ela muda ----
+const PARADO = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const dorme = ms => new Promise(r => { if (pressa) return r(); const t = setTimeout(r, ms); solta = () => { clearTimeout(t); r(); }; });
+const dono = id => id === "pmux" || id === "nmux" ? "alu" : id;
+const ve = ([k]) => !foco || (k === "kcki" ? foco.includes("kp") : k === "ircki" ? foco.includes("ir") || foco.includes("cki") : k === "xram" || k === "yram" ? false : k === "oopla" ? foco.includes("opad") : foco.includes(TARGET[k]) || foco.includes(dono(TARGET[k])));
+// so' os caminhos das pecas em foco; uma linha que nao muda nada em foco nao mostra caminho nenhum
+function caminhos(e, T) { const V = T.map(l => l.filter(ve)), op = mn(e.ir); if (op === "TCY" || op === "TCMIY") { V[0] = op === "TCMIY" && aula.uma ? V[0].filter(([k]) => k === "ircki") : []; V[1] = []; if (!aula.uma && V[2].length) V[3] = []; } /* a constante passa pela ULA sem mudar: nao distrai */ if (op === "TDO") { const d = String(e.o & 15); V[3] = [["ao", d], ["oopla", d], ["oplapad", d]].filter(ve); } V[0] = V[0].map(([k, v]) => k === "irpc" ? [k, linhaDe(e.pc)] : [k, v]); V[4] = V[4].filter(([k]) => k !== "parom").map(([k, v]) => [k, k === "pcrom" ? linhaDe(e.pc) : "linha"]); for (let t = 0; t < 4; t++) V[t] = V[t].map(([k, v]) => [k, /^[A-F]$/.test(v) ? String(parseInt(v, 16)) : v]); if (!aula.uma || !foco?.includes("rom")) V[4] = [], V[5] = []; if (!V[2].length && !V[3].length && !V[0].some(([k]) => /^(irpc|pcsr|srpc)$/.test(k))) V[0] = [], V[1] = []; return V; }
+const legivel = (t, ms) => Math.max(ms, (t?.length ?? 0) * 52) * aula.fator;
+async function viaja(list, ms, e) {
+  const antes = list.filter(([k]) => ["kcki", "ircki", "xram", "yram"].includes(k)), depois = list.filter(x => !antes.includes(x)), et = list[0]?.[0] === "ao" ? list.map(x => [x]) : antes.length && depois.length ? [antes, depois] : [list];
+  for (const l of et) { if (pressa) return; light(l, 0, e); const m = svg.getScreenCTM(), k = m ? Math.max(1, 21 / 13 / m.a) : 1, gs = [...$("#tags", svg).children].slice(-l.filter(([, v]) => v !== "" && v != null).length || Infinity), com = l.filter(([, v]) => v !== "" && v != null), t0 = performance.now(), meu = playing;
+    const q = t => { if (playing !== meu || pressa || !gs[0]?.isConnected) return; const f = PARADO ? 1 : Math.min(1, Math.max(0, (t - t0) / ms)), s = (1 - Math.cos(Math.PI * f)) / 2; com.forEach(([p], i) => { const b = paths[p].b, len = b.getTotalLength(), z = b.getPointAtLength(len * s), c = b.getPointAtLength(len * .5); gs[i]?.setAttribute("transform", `translate(${z.x} ${z.y}) scale(${k}) translate(${-c.x} ${-c.y})`); }); if (f < 1) requestAnimationFrame(q); }; q(t0); await dorme(ms); }
+}
+async function ensina(e, final) {
+  const antes = { ...view }, T = caminhos(e, flows(e, antes)), fr = aula.narra?.(e, antes) ?? {}, conta = soma(e.ir), feito = new Set(); view = { ...view, phase: 0, ir: e.ir, ir_addr: e.ir_addr, ir_valid: true }; if (S.isa.ops[mn(e.ir)].micro.includes("AUTA")) ula = null; clear(); render(view);
+  const aplica = t => { if (feito.has(t)) return; feito.add(t); if (t === 0) { Object.assign(view, { k: e.k, p: e.p, n: e.n, cin: e.cin, mrd: e.mrd, pc: e.pc, pa: e.pa, sr: e.sr, cl: e.cl, rom_bus: null }); if (conta) ula = { p: e.p, n: e.n + e.cin, pronta: false }; } if (t === 1 && ula) ula.pronta = true; if (t === 2 && e.we && view.ram) { view.ram = [...view.ram]; view.ram[e.mar] = e.mwr; } if (t === 3) Object.assign(view, { a: e.a, x: e.x, y: e.y, s: e.s, sl: e.sl, pb: e.pb, o: e.o, r: e.r, opla: e.opla }); if (t === 4) view.rom_bus = nextOp(e); };
+  const vivas = [0, 1, 2, 3, 4, 5].filter(t => T[t].length), vai = aula.uma ? 1150 : 750, fica = aula.uma ? 750 : 350;
+  if (!vivas.length) { aula.diz?.(fr.geral); for (let t = 0; t < 6; t++) aplica(t); render(view); await dorme(legivel(fr.geral, 1300)); }
+  else if (!aula.uma) aula.diz?.(fr.geral);
+  for (const t of vivas) { for (let i = 0; i < t; i++) aplica(i); render(view); clear(); phase(t); const f = aula.uma ? fr[t] ?? fr.geral : null; if (f) aula.diz?.(f); await viaja(T[t], vai * aula.fator, e); aplica(t); render(view); await dorme(Math.max(fica * aula.fator, legivel(f, 0) - vai * aula.fator)); }
+  for (let t = 0; t < 6; t++) aplica(t); render(view); if (final) { await dorme(350 * aula.fator); clear(); view = { ...S.snap }; render(view); }
+}
+// uma batida por vez: s.phase conta as batidas ja' dadas
+async function batida(s) {
+  const t = s.phase - 1, e = { ...s }, meu = playing = {}, l = t < 4 ? flows(e, S.prev)[t].filter(ve) : [["pcrom", linhaDe(s.pc)], ["romir", "linha"]].filter(ve), f = (aula.narra?.(t < 4 ? e : S.prev, S.prev) ?? {})[t]; queue.length = 0; clear(); phase(t); if (f) aula.diz?.(f);
+  await viaja(l, 1150 * aula.fator, t < 4 ? e : null); if (meu !== playing) return; view = { ...s }; render(view); await dorme(Math.max(750 * aula.fator, legivel(f, 0) - 1150 * aula.fator)); if (meu === playing) playing = null;
+}
+async function pump() { if (playing) return; playing = {}; while (queue.length && host?.isConnected) { const e = queue.shift(), n = queue.length; if (aula && !S.snap?.running) await ensina(e, !n); else await play(e, Math.max(140, Math.min(2100 / speed, n ? 1000 / (n + 1) : 9e9, S.snap?.running ? 850 : 9e9)), !n); if (playing?.stop) break; } const st = playing?.stop; playing = null; if (st && queue.length) pump(); else if (S.snap && host?.isConnected) { view = { ...S.snap }; render(view); detail(); } }
 
 on("state", d => {
   if (!host?.isConnected || !svg) return; const s = d.snap, smp = $("#sampled");
   const m = innerWidth < 821; if (smp) smp.textContent = d.skipped && m ? `Amostrado: 1 em ${(d.skipped + 1).toLocaleString("pt-BR")} instruções` : d.skipped ? `Amostrado: 1 de cada ${(d.skipped + 1).toLocaleString("pt-BR")} instruções; a RAM é lida logo depois. Reduza a velocidade para ver todas.` : s.lagging ? "O simulador não alcança essa velocidade; roda no máximo possível." : "";
+  if (aula && !s.running) { const pulsos = faseAntes > 0; faseAntes = s.phase; if (mudo || pulsos && !s.phase) { queue.length = 0; if (playing) return; ula = null; view = { ...s }; render(view); clear(); return; } if (s.phase) return void batida(s); }
   if (d.skipped) { queue.length = 0; if (playing) return; const e = d.events.at(-1); view = { ...s, ...(e ? { ...e, rom_bus: null, ir_valid: true } : {}) }; render(view); clear(); if (e) { const T = flows(e, null); light(T.slice(0, 4).flat().map(([k]) => [k, ""]), 0, e); now(e, null); } detail(); return; }
   if (s.phase) { queue.length = 0; if (playing) playing.stop = true; view = { ...s }; render(view); clear(); phase(s.phase - 1); if (s.ir_valid || s.phase > 4) { const e = { ...s }; if (s.phase < 5) { const T = flows(e, S.prev); light(T[s.phase - 1], 700 / speed, e); now(e, S.prev, s.phase - 1); } else light(s.phase === 5 ? [["pcrom", ""], ["parom", ""], ["romir", hex(s.ir, 2)]] : [["irdec", ""]], 700 / speed); } detail(); return; }
   if (d.events.length) { queue.push(...d.events); if (queue.length > 14) queue.splice(0, queue.length - 14); pump(); }
@@ -133,7 +168,7 @@ const INFO = {
   cki: "Entrega à ALU uma constante da instrução, as entradas K ou uma máscara de bit, conforme o opcode.", kp: "Quatro entradas lidas por TKA e KNEZ. No modo físico, um pino solto vale 0.", r: "Treze travas individuais. Y escolhe a saída; SETR liga e RSTR desliga.", ram: "64 palavras de 4 bits: X escolhe um dos 4 arquivos, Y uma das 16 palavras. A moldura dourada marca o endereço atual.", x: "Dois bits que escolhem o arquivo da RAM.", y: "Endereça a RAM e as saídas R, e também serve de contador.",
   pmux: "Escolhe a entrada P da ALU: Y, constante ou RAM. Sem seleção vale 0.", nmux: "Escolhe a entrada N: A, A invertido, constante ou 15. Sem seleção vale 0.", alu: "Um somador/comparador de 4 bits. Subtrair é somar o complemento: inverter A e somar 1.", a: "O registrador de trabalho. É o único que pode ser invertido na entrada da ALU.", s: "Normalmente 1. Um teste ou carry pode levá-lo a 0 por um único ciclo. BR e CALL só agem quando ele é 1.", sl: "Trava do status, escrita só por YNEA. É o quinto bit das saídas O.",
   o: "Recebe SL e A juntos com TDO. CLO zera.", opla: "Converte os 5 bits de O em 8 saídas. No SE-1 isso era uma PROM externa SN74188 de 32 × 8; aqui é uma tabela regravável.", opad: "No perfil SE-1, os cinco bits saem direto: O1, O2, O4, O8 e OSL. No modo PLA, saem O0 a O7." };
-function select(id) { sel = id; $$(".blk.sel", svg).forEach(e => e.classList.remove("sel")); if (id) $("#b-" + id, svg)?.classList.add("sel"); detail(); }
+function select(id) { sel = id; $$(".blk.sel", svg).forEach(e => e.classList.remove("sel")); if (id) $("#b-" + id, svg)?.classList.add("sel"); detail(); if (id) aula?.toca?.(id); }
 function detail() {
   const d = $("#detail"), v = view; if (!d) return; if (!sel) { d.innerHTML = `<p class="dim">Toque em um bloco do diagrama para ver seus valores e o que ele faz.</p>`; return; } if (!v) return; const sum = v.p + v.n + v.cin, q = S.isa.seq.indexOf(v.pc);
   const KV = { clk: [["Oscilador", v.flags & 2 ? "externo" : ""], ["Fase", v.phase ? "T" + (v.phase - 1) + " concluído" : "entre instruções"], ["Ciclos", v.cycle.toLocaleString("pt-BR")], ["Pulsos", v.osc?.toLocaleString("pt-BR")]], rom: [["Endereço", `${hex(v.pa)}:${hex(v.pc, 2)} (${v.pa * 64 + v.pc})`], ["Dado", v.rom_bus == null ? "não amostrado" : `${hex(v.rom_bus, 2)} = ${bin(v.rom_bus, 8)}`], ["Instrução", v.rom_bus == null ? "não amostrada" : dec(v.rom_bus)]],
@@ -154,17 +189,21 @@ export function bench(main) {
   <aside id="side"><div id="now"></div><div class="row"><label>Animação <select id="anim"><option value=".5">lenta</option><option value="1">normal</option><option value="2.5">rápida</option></select></label><button id="simp" aria-pressed="${simple}">Modo didático</button></div><p class="dim" id="simpn" style="font-size:13.5px"></p><div id="detail"></div></aside></div>`;
   side = $("#side"); const z = $$("#zoom button"); z[0].onclick = () => zoom(.8); z[1].onclick = () => zoom(0); z[2].onclick = () => zoom(1.25); $("#anim").value = String(speed).replace(/^0/, ""); $("#anim").onchange = e => { speed = +e.target.value; localStorage.anim = speed; };
   const sn = () => $("#simpn").textContent = simple ? "Modo didático: etapas em sequência, para aprender. No chip real, a busca da próxima instrução acontece junto com a execução." : ""; sn(); $("#simp").onclick = e => { simple = !simple; localStorage.simple = simple ? "1" : "0"; e.target.setAttribute("aria-pressed", simple); sn(); };
-  queue = []; build($("#die")); if (S.history.length && S.snap?.cycle > 1) now(S.history.at(-1), null); else now(null);
+  queue = []; aula = null; foco = null; pressa = false; build($("#die")); if (S.history.length && S.snap?.cycle > 1) now(S.history.at(-1), null); else now(null);
   let tall = $("#die").clientWidth < 700; new ResizeObserver(() => { const d = $("#die"); if (d && d.clientWidth && (d.clientWidth < 700) !== tall) { tall = !tall; build(d); } }).observe($("#die"));
 }
 
 // ---- uso pelas licoes ----
 export const busy = () => !!playing || queue.length > 0;
-export function mount(box) { simple = false; sel = null; queue = []; build(box); }
+export const quieto = v => { mudo = v; };                                  // leva o chip a um ponto sem animar
+export const apressa = v => { pressa = v; if (v) solta?.(); };             // "Adiantar"
+export const ritmo = o => { if (aula) Object.assign(aula, o); };           // { uma, fator }
+export function mount(box, o) { simple = false; aula = { uma: true, fator: 1, ...o }; ula = null; pressa = false; mudo = false; faseAntes = S.snap?.phase ?? 0; sel = null; queue = []; build(box); }
 // mostra so' os blocos pedidos e enquadra a regiao deles
-export function focusOn(ids) {
+export function focusOn(ids, todas) {
+  if (aula) ids = (ids ?? ["rom", "pc", "ir", "ram", "y", "alu", "a", "s", "kp", "opad"]).filter(i => !["pmux", "nmux", "cki", "sr", "pa", "pb", "dec", "sl", "opla"].includes(i));   // pecas sem nome: so' contorno
+  foco = ids ?? null; svg.classList.toggle("todas", !!todas);
   $$(".blk", svg).forEach(b => b.classList.toggle("dim", !!ids && !ids.includes(b.id.slice(2)))); svg.classList.toggle("focado", !!ids); if (!ids) return zoom(0);
   const R = ids.map(i => L.b[i]), x0 = Math.min(...R.map(r => r[0])) - 26, y0 = Math.min(...R.map(r => r[1])) - 26, x1 = Math.max(...R.map(r => r[0] + r[2])) + 26, y1 = Math.max(...R.map(r => r[1] + r[3])) + 26;
   vb = [x0, y0, Math.max(x1 - x0, L.vb[0] * .4), y1 - y0]; vb[0] -= (vb[2] - (x1 - x0)) / 2; setvb();
 }
-export const setSpeed = v => { speed = v; };
