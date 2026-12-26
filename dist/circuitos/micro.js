@@ -29,6 +29,7 @@ import { MODULO_BIN, MODULO_MEM } from './licoes-tempo.js';
 const UNIDADES = [MODULO_BIT, MODULO_NOT, MODULO_AND, MODULO_OR, MODULO_XOR];
 const TODAS = [...UNIDADES, MODULO_BIN, MODULO_SOMA, MODULO_CONV, MODULO_SUB, MODULO_HEX, MODULO_HEXBYTE, MODULO_OCTAL, MODULO_HEXDEC, MODULO_NAND, MODULO_NANDTUDO, MODULO_NORTUDO, MODULO_XNOR, MODULO_TAB3, MODULO_EXPR, MODULO_C2E, MODULO_E2C, MODULO_GEMEOS, MODULO_REGRAS, MODULO_DEMORGAN, MODULO_KARNAUGH, MODULO_MEIO, MODULO_COMPLETO, MODULO_SOMA4, MODULO_ULA, MODULO_MUX, MODULO_DEC, MODULO_SEG7, MODULO_CODCOMP, MODULO_MEM, MODULO_FREQ, MODULO_SR, MODULO_ENRST, MODULO_FFD, MODULO_REG4, MODULO_DESLOCA, MODULO_CARGA, MODULO_CONT, MODULO_DIVIDE, MODULO_MILHOES, MODULO_DECADA, MODULO_ESTADO, MODULO_SETAS, MODULO_SINAL, MODULO_SENHA, MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA, MODULO_VMOD, MODULO_VASSIGN, MODULO_VALWAYS, MODULO_VPISCA, MODULO_PECAS, MODULO_INSTR, MODULO_CICLO, MODULO_PROGR];
 import { tocar, sons, alternarMudo } from './sons.js';
+import { encaixar, aoMudarJanela } from './encaixe.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
@@ -168,7 +169,7 @@ function avaliar(circ) {
 // (para ligar fios sobra mais espaço entre os pinos)
 const escala = () => (estado.t.tipo === 'montar' ? [0.8, 1.45] : [0.62, 1.25]);
 const estiloNovo = () => estado && MODULOS.findIndex(m => m.id === modDe(estado.u)) >= 4; // módulos 5 a 15
-const emPe = () => estiloNovo() && matchMedia('(max-width:760px)').matches;
+const emPe = () => !!estado && matchMedia('(max-width:760px)').matches;
 // blocos prontos e circuitos com peças muito juntas ficam no desenho deitado
 // uma caixa pronta no meio (bloco ou display), só chaves de um lado e luzes do outro: também cabe em pé
 const umaCaixa = circ => { const meio = circ.nos.filter(n => n.tipo !== 'chave' && n.tipo !== 'luz'); return meio.length === 1 && (meio[0].tipo === 'bloco' || (meio[0].tipo === 'display' && meio[0].caixa)) && circ.nos.every(n => n.tipo !== 'chave' || n.x < 200); };
@@ -1685,6 +1686,7 @@ function render() {
     corpo = corpo.replace(/<div class="ppalco([^"]*)">/, (_, cl) => `<div class="ppalco${cl} comcena${t.soCena ? ' solta' : ''}"><div class="pcena">${soCena(nome, ents, sai, op)}</div>`);
   }
   app.innerHTML = `<div class="pjogo${estiloNovo() ? ' novo' : ''}">${barra()}${corpo}${rod}</div>`;
+  encaixar(app, t); aoMudarJanela(() => { if (estado && estado.t === t) encaixar(app, t); });
   ligarTela();
 }
 // as peças da cena também podem ser pressionadas: elas usam as mesmas classes do circuito
