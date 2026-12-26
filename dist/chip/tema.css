@@ -1,0 +1,17 @@
+/* Tema claro do FPGA EDU sobre o estilo do RetroMCU. 1 = laranja, 0 = azul, como no resto do site. */
+:root{--base:#e5f5ff;--well:#fff;--sheet:#fff;--line:#bcd3e7;--text:#103765;--dim:#4a6b91;--gold:#c96f00;--addr:#c96f00;--code:#d93025;--data:#007d8b;--res:#7d3fd0;--io:#148a32;--bad:#d93025;color-scheme:light}
+body{font-family:'Segoe UI',system-ui,-apple-system,'Nunito',sans-serif;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"top" "main"}
+a{color:#007d8b}#top{justify-content:space-between}#top em{font-style:normal;color:#0097a7}#top b{font-size:19px;color:#103765}.volta{font-weight:700;text-decoration:none;padding:8px 0}
+.jogando #top{display:none}.view{margin:0 auto}
+button,.ltop button{border-radius:12px}button.go{background:#0097a7;border-color:#0097a7;color:#fff}button.go:hover{background:#007d8b}button.on,button[aria-pressed=true]{background:#fff1dd;border-color:#ff8a00}#ls[aria-pressed=true]{background:none;border-color:transparent}
+.trilha button{background:#fff;box-shadow:0 3px 16px #5b9fca14;border-radius:14px}.trilha .feita{background:#e1f9e9}.trilha li:nth-child(n){--cor:#0097a7}.trilha li button{--cor:#0097a7!important}#lic{--cor:#0097a7!important}
+.blk rect.b,.blk path.b{fill:#fff;stroke:#86acc9}.blk.hot rect.b,.blk.hot path.b{fill:#fff6e2}.blk:hover rect.b,.blk:focus-visible rect.b,.blk.sel rect.b{stroke:#0097a7}
+.bit{fill:#3d7bff;stroke:none}.bit.on{fill:#ff8a00}.pad{fill:#cfdbe6;stroke:#8aa5bb}.pad.on{fill:#ff8a00;stroke:#b35f00;filter:drop-shadow(0 0 5px #ff8a00)}.ph{fill:#eaf3fa;stroke:#86acc9}.ph.on{fill:#ffcc13;stroke:#c96f00}text.pht.on{fill:#103765!important}
+.cell{fill:#f3f9fd;stroke:#bcd3e7}.cell.nz{fill:#ffe0b5}.cell.rd{fill:#7fd6de}.cell.wr{fill:#d3b6f7}.cell.cur{stroke:#c96f00}.tag{fill:#fff}.bus{opacity:.4}.blk.dim{opacity:.22}
+#lr{background:#fff;color:#103765;border:1px solid #dcecf7}#lr li{border-color:#e4eff7}#lr li code{color:#7d3fd0}#lr li.at{background:#fff1c9;border-left-color:#ff8a00}
+.fb.certo{background:#d6f5df}.fb.quase{background:#ffe9d6}.fb.neutro:has(p){background:#fff}.fb:has(p){border:1px solid #dcecf7}.zona{color:#103765;background:none;border-color:color-mix(in srgb,var(--z) 75%,#103765)}
+.ct1{fill:#103765}.ct2{fill:#4a6b91}.cena rect[fill="#7a5a78"]{fill:#2b2f4a}.cena rect[fill="#7a5a78"]~.ct1{fill:#fff}.cena rect[fill="#1b4a55"]{fill:#fff1dd;stroke:#d97a00}.cena rect[fill="#4b3d1c"]{fill:#fff1c9}.cena rect[fill="#16303b"],.cena circle[fill="#24485a"]{fill:#e8f1ff}.cai{fill:#c96f00}
+.cartao{background:#fff;color:#103765;box-shadow:0 8px 28px #2b75a422}.bt circle{fill:#e8f1ff;animation-name:batc}@keyframes batc{0%,14%{fill:#ffcc13}18%,100%{fill:#e8f1ff}}
+.l4 button{color:#2456c9;background:#fff}.l4 i{background:#3d7bff;border-color:#2456c9}.l4 .um{color:#b35f00}.l4 .um i{background:#ff8a00;border-color:#b35f00}.cam li.ok{background:#fff1c9;color:#103765}
+@media(max-width:820px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"top" "main"}}
+@media(min-width:1500px){.view{max-width:1500px;font-size:19px;padding-top:40px}.view h1{font-size:34px}.trilha{grid-template-columns:repeat(4,1fr);gap:18px}.trilha button{padding:24px}.trilha i{font-size:30px}}

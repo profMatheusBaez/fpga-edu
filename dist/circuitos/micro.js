@@ -45,6 +45,7 @@ const salvar = () => localStorage.setItem(CHAVE, JSON.stringify(prog));
 // ---------- módulos da home ----------
 const ic = (c) => `<g transform="translate(150,92)">${c}</g>`;
 const BREVE = {
+  chip: ['o chip da calculadora', '#0097a7', '#e0f6f8', ic(`<g stroke="#c99a2e" stroke-width="8">${[0, 1, 2, 3, 4].map(k => `<path d="M${-56 + k * 28},-58 V58"/>`).join('')}</g><rect x="-78" y="-40" width="156" height="80" rx="8" fill="#2b2f4a"/><rect x="-44" y="-24" width="88" height="48" rx="4" fill="#0097a7"/><text y="9" text-anchor="middle" style="font:900 24px var(--ui);fill:#fff">5 + 3</text>`)],
   tabela: ['A · B = ?', '#2f80ed', '#e8f1ff', ic(`<rect x="-90" y="-58" width="180" height="116" rx="12" fill="#fff" stroke="#2f80ed" stroke-width="4"/>${[0, 1, 2, 3].map(r => `<path d="M-90,${-29 + r * 29} H90" stroke="#c9d6e3" stroke-width="2"/>`).join('')}<path d="M-30,-58 V58 M30,-58 V58" stroke="#c9d6e3" stroke-width="2"/>`)],
   simplificar: ['menos portas', '#1fa463', '#e1f9e9', ic(`${[-70, -25].map(y => `<rect x="-110" y="${y}" width="40" height="30" rx="6" fill="#bfe8cc"/>`).join('')}<path d="M-60,-10 H-20" stroke="#1fa463" stroke-width="6"/><path d="M-30,-22 l14,12 l-14,12" fill="none" stroke="#1fa463" stroke-width="6"/><rect x="0" y="-40" width="56" height="44" rx="8" fill="#1fa463"/>`)],
   somador: ['1 + 1 = 10', '#d97a00', '#fff1dd', ic(`<rect x="-70" y="-60" width="140" height="110" rx="16" fill="#3c4a59"/><rect x="-56" y="-46" width="112" height="34" rx="6" fill="#cfe6ff"/><text x="44" y="-21" text-anchor="end" style="font:900 22px var(--ui);fill:#103765">10</text>${[0, 1, 2].map(k => `<rect x="${-56 + k * 40}" y="2" width="32" height="34" rx="6" fill="${k === 1 ? COR.um : '#8a96a3'}"/>`).join('')}`)],
@@ -71,6 +72,7 @@ const MODULOS = [
   { id: 'placa', titulo: 'Conhecendo a Tang Primer 20K', txt: 'A placa, os pinos e a diferença entre SRAM e Flash.', unidades: [MODULO_PARTES, MODULO_PINOS, MODULO_GRAVAR, MODULO_SEGURA] },
   { id: 'verilog', titulo: 'Do circuito ao código', txt: 'Ler o Verilog: o circuito escrito com palavras.', unidades: [MODULO_VMOD, MODULO_VASSIGN, MODULO_VALWAYS, MODULO_VPISCA] },
   { id: 'cpu', titulo: 'Projeto final: a CPU', txt: 'Juntar tudo e ver um processador funcionando.', unidades: [MODULO_PECAS, MODULO_INSTR, MODULO_CICLO, MODULO_PROGR] },
+  { id: 'chip', cor: '#0097a7', fundo: '#e0f6f8', titulo: 'Um chip por dentro', txt: 'Comande o chip de uma calculadora antiga fazendo 5 + 3.', link: 'chip/', licoes: 8 }, // página própria em dist/chip
 ].map((m, i) => ({ cor: BREVE[m.id] ? BREVE[m.id][1] : '#8b4fd8', fundo: BREVE[m.id] ? BREVE[m.id][2] : '#f1ecfb', ...m, tag: `MÓDULO ${i + 1}` }));
 const capaDe = m => CAPAS[m.id] ? CAPAS[m.id]() : capaBreve(...BREVE[m.id]);
 const modDe = u => (MODULOS.find(m => m.unidades && m.unidades.includes(u)) || MODULOS[0]).id;
@@ -82,14 +84,15 @@ function topoApp(voltar) {
 }
 function ligarSom() { const b = $('.msom'); if (b) b.addEventListener('click', () => { alternarMudo(); b.innerHTML = `${icone(sons.mudo ? 'pausa' : 'play')} Som ${sons.mudo ? 'desligado' : 'ligado'}`; tocar('clique'); }); }
 
+const licoesDoChip = () => { try { return JSON.parse(localStorage.getItem('retromcu-licoes') || '[]').length; } catch { return 0; } };
 function home() {
   app.innerHTML = topoApp() + `<section class="mhero"><small>OFICINA DE CIRCUITOS</small><h1>Do bit ao processador</h1><p>Escolha um módulo. Um passo de cada vez.</p></section>
   <section class="mmods">${MODULOS.map((m, i) => {
-    const total = m.unidades ? m.unidades.reduce((t, u) => t + u.fases.length, 0) : 0, feitas = m.unidades ? m.unidades.reduce((t, u) => t + feitasDe(u), 0) : 0;
+    const total = m.unidades ? m.unidades.reduce((t, u) => t + u.fases.length, 0) : m.licoes || 0, feitas = m.unidades ? m.unidades.reduce((t, u) => t + feitasDe(u), 0) : m.licoes ? licoesDoChip() : 0;
     const bt = m.breve ? 'Em breve' : feitas ? 'Continuar' : 'Explorar';
-    return `<a class="mmod${i === 0 ? ' atual' : ''}${m.breve ? ' trava' : ''}" ${m.breve ? 'aria-disabled="true"' : `href="${m.oficina ? 'oficina.html#' + m.oficina : '#m/' + m.id}"`}>
+    return `<a class="mmod${i === 0 ? ' atual' : ''}${m.breve ? ' trava' : ''}" ${m.breve ? 'aria-disabled="true"' : `href="${m.link ? m.link : m.oficina ? 'oficina.html#' + m.oficina : '#m/' + m.id}"`}>
       <span class="mtag" style="background:${m.fundo};color:${m.cor}">${m.tag}</span>${capaDe(m)}<h2>${m.titulo}</h2><p>${m.txt}</p>
-      ${m.unidades ? `<div class="mmeta">${total} fases · ${feitas}/${total}</div><div class="mpb"><i style="width:${total ? feitas / total * 100 : 0}%;background:${m.cor}"></i></div>` : `<div class="mmeta">${m.breve ? 'em construção' : 'no simulador da Oficina'}</div><div class="mpb"></div>`}
+      ${m.unidades || m.licoes ? `<div class="mmeta">${total} ${m.licoes ? 'lições' : 'fases'} · ${feitas}/${total}</div><div class="mpb"><i style="width:${total ? feitas / total * 100 : 0}%;background:${m.cor}"></i></div>` : `<div class="mmeta">${m.breve ? 'em construção' : 'no simulador da Oficina'}</div><div class="mpb"></div>`}
       <span class="mbt" style="background:${m.breve ? '#a9b6c3' : m.cor}">${bt}${icone('dir')}</span></a>`;
   }).join('')}</section>`;
   ligarSom();
