@@ -32,6 +32,7 @@ export function tocar(nome, nivel = 0) {
     const k = 2 ** (Math.min(nivel, 6) * 2 / 12);
     nota(660 * k, 0, 0.12, 'sine'); nota(880 * k, 0.1, 0.12, 'sine'); nota(1320 * k, 0.2, 0.22, 'sine', 0.14);
   }
+  else if (nome === 'campainha') [[659, 0, 1], [523, 0.42, 1.3]].forEach(([f, i, d]) => { nota(f, i, d, 'sine', 0.16); nota(f * 2, i, d * 0.6, 'sine', 0.05); nota(f * 3.01, i, d * 0.3, 'sine', 0.025); }); // ding-dong
   else if (nome === 'erro') { nota(330, 0, 0.16, 'triangle', 0.12); nota(247, 0.14, 0.28, 'triangle', 0.12); }
   else if (nome === 'desliga') { nota(700, 0, 0.08, 'triangle', 0.09); nota(440, 0.06, 0.12, 'triangle', 0.09); }
   else if (nome === 'tecla') { nota(1800, 0, 0.03, 'square', 0.03); nota(1200, 0.012, 0.03, 'triangle', 0.05); }
